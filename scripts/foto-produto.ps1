@@ -1,7 +1,7 @@
 # Prepara a foto de um produto para o painel: corta as bordas vazias, reduz para 110 px de altura
 # e salva em JPEG com fundo branco em produtos/<codigo>.jpg
 #   .\scripts\foto-produto.ps1 -Src C:\caminho\foto.png -Codigo 113263
-param([Parameter(Mandatory)][string]$Src, [Parameter(Mandatory)][string]$Codigo, [int]$Altura = 110)
+param([Parameter(Mandatory)][string]$Src, [Parameter(Mandatory)][string]$Codigo, [int]$Altura = 110, [switch]$TirarFundo)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase, System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
@@ -11,6 +11,13 @@ $dec = [Windows.Media.Imaging.BitmapDecoder]::Create([Uri](Resolve-Path $Src).Pa
 $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add($dec.Frames[0])
 $fs = [IO.File]::Create($tmp); $enc.Save($fs); $fs.Close()
 $b = New-Object Drawing.Bitmap $tmp
+# -TirarFundo: troca por branco a cor do canto (fundo colorido liso, ex.: amarelo)
+if ($TirarFundo) {
+  $bg = $b.GetPixel(2, 2)
+  for ($y = 0; $y -lt $b.Height; $y++) { for ($x = 0; $x -lt $b.Width; $x++) {
+    $p = $b.GetPixel($x, $y)
+    if ([math]::Abs($p.R - $bg.R) + [math]::Abs($p.G - $bg.G) + [math]::Abs($p.B - $bg.B) -lt 40) { $b.SetPixel($x, $y, [Drawing.Color]::White) } } }
+}
 $minX = $b.Width; $minY = $b.Height; $maxX = 0; $maxY = 0
 for ($y = 0; $y -lt $b.Height; $y += 2) { for ($x = 0; $x -lt $b.Width; $x += 2) {
   $p = $b.GetPixel($x, $y)
