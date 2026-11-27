@@ -429,6 +429,27 @@
   .kh-mixt tr.somas th.sku { font-size: 14px; text-transform: none; }
   .kh-mixt thead tr.cod th:last-child, .kh-mixt thead tr:first-child th:first-child { border-radius: 0; }
   .kh-mixt thead tr.cod th.marca { border-radius: 12px 0 0 0; } .kh-mixt thead tr.cod th.tot-grande { border-radius: 0 12px 0 0; }
+  /* Mix: tabela cabe na largura da tela (sem rolagem lateral nem interna) */
+  .kh-mixcard .kh-tw { overflow: visible; max-height: none; border: 0; background: transparent; }
+  .kh-mixt { table-layout: fixed; width: 100%; font-size: 11.5px; }
+  .kh-mixt col.c-sup { width: 11%; } .kh-mixt col.c-vend { width: 9%; } .kh-mixt col.c-sup-l { width: 17%; }
+  .kh-mixt col.c-num { width: 4.6%; } .kh-mixt col.c-tot { width: 5.4%; }
+  .kh-mixt th, .kh-mixt td { padding: 5px 3px; white-space: normal; overflow-wrap: anywhere; }
+  .kh-mixt tbody th.l, .kh-mixt tr.somas th.l { padding-left: 8px; }
+  .kh-mixt thead tr.nome th { min-width: 0; max-width: none; font-size: 9.5px; padding: 4px 3px; }
+  .kh-mixt thead tr.cod th { font-size: 10px; padding: 4px 2px; }
+  .kh-mixt thead tr.foto th { height: 58px; padding: 4px 2px; }
+  .kh-mixt thead tr.foto img { height: 50px; max-width: 100%; }
+  .kh-mixt .sem-foto { width: 32px; height: 46px; font-size: 8px; }
+  .kh-mixt thead tr.cod th.marca { padding: 10px 12px; }
+  .kh-mixt th.marca img { height: 30px; max-width: 100%; }
+  .kh-mixt th.marca span { font-size: 9.5px; }
+  .kh-mixt th.tot-grande b { font-size: 22px; }
+  .kh-mixt th.tot-grande small { font-size: 9px; }
+  .kh-mixt tr.somas th { font-size: 10px; }
+  .kh-mixt tr.somas th.sku { font-size: 13px; }
+  .kh-mixt tbody th.sup, .kh-mixt tbody th.vend { font-size: 10.5px; }
+  .kh-mixt tr.estoque th { font-size: 10px; }
 </style>
 
 <div class="kh">
@@ -1962,6 +1983,12 @@
       const linhas = d.data.filter((r) => r.nivel === view);
       const estoque = d.data.filter((r) => r.nivel === 'estoque');
       const t = el('table', 'kh-mixt'); t.setAttribute('data-row-key', 'chave');
+      // larguras fixas: tudo cabe na tela, sem rolar para o lado
+      const cg = el('colgroup');
+      (view === 'rca' ? ['c-sup', 'c-vend', 'c-num', 'c-num'] : ['c-sup-l', 'c-num', 'c-num']).forEach((k) => cg.appendChild(el('col', k)));
+      SKUS.forEach(() => cg.appendChild(el('col', 'c-sku')));
+      cg.appendChild(el('col', 'c-tot'));
+      t.appendChild(cg);
       // cabeçalho no formato da planilha: código, nome e foto de cada SKU; à esquerda a logo; à direita o total OBGT
       const thead = el('thead');
       const nEsq = view === 'rca' ? 4 : 3;
@@ -1999,7 +2026,7 @@
       linhas.forEach((r) => {
         const tr = el('tr', view === 'rca' && r.grupo !== grupoAnt ? 'novo-grupo' : null); tr.setAttribute('data-key', r.chave);
         grupoAnt = r.grupo;
-        tr.appendChild(el('th', 'l sup', view === 'rca' ? r.grupo : r.nome));
+        tr.appendChild(el('th', 'l sup', view === 'rca' ? (tr.classList.contains('novo-grupo') ? r.grupo : '') : r.nome));
         if (view === 'rca') tr.appendChild(el('th', 'l vend', r.nome));
         tr.appendChild(el('td', 'num', fInt(r.base_total))); tr.appendChild(el('td', 'num', fInt(r.base_ativa)));
         SKUS.forEach(([cod]) => { const x = r['s_' + cod]; tr.appendChild(el('td', 'sku' + (x ? '' : ' zero'), fInt(x))); });
