@@ -1853,7 +1853,7 @@
 <script>
   (function () {
     const { fInt, fBrl, fPct, ok, tone } = window.kh;
-    const IMGS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778' };
+    const IMGS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778', '113265': '/_blob/4638d6c6a79383714a760a5184d2e603', '115460': '/_blob/1f72b01328cb03d0f627085ff676c77e', '117031': '/_blob/13850300c83757e03b16c853ea4fcae2' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('pbp_board', (host) => {
       const d = dash.data('pbp');
@@ -1965,7 +1965,7 @@
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
-    const FOTOS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778' };
+    const FOTOS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778', '113265': '/_blob/4638d6c6a79383714a760a5184d2e603', '115460': '/_blob/1f72b01328cb03d0f627085ff676c77e', '117031': '/_blob/13850300c83757e03b16c853ea4fcae2' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
