@@ -1,6 +1,7 @@
 # Painel gerencial Kraft Heinz (C&S, sem integração)
 
 **Painel online:** https://dhemylisousa68-cloud.github.io/PAINEL---HEINZ/
+
 Acompanhamento interno de sell-out, cobertura, mix e top contas da Kraft Heinz, montado a partir da planilha **ACOMP C&S - KRAFT - HEINZ INTEGRAÇÃO.xlsx** (base da rotina 8184).
 
 > `index.html` (raiz) é a versão do GitHub Pages: a página do painel + `dash-runtime.js`, que carrega os CSVs de `dados/` e faz os cálculos no navegador. `painel/index.html` é a mesma página no formato do Claude. Depois de alterar `painel/index.html`, rode `.\scripts\build-pages.ps1` para regerar o `index.html`.
