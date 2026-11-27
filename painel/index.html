@@ -1,0 +1,1651 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  /* Layout: faixa vermelha Heinz no topo, 5 KPIs coloridos lado a lado, gráficos em linha e ranking. Paleta clara fixa, a pedido. */
+  .kh {
+    --kh-ground: #f5f5f3; --kh-card: #ffffff; --kh-fg: #1d2433; --kh-muted: #667085; --kh-line: #e6e3de;
+    --kh-red: #d6001c; --kh-burgundy: #9b1b30; --kh-mustard: #f2a900; --kh-tomato: #e0452b; --kh-navy: #1f3b6e;
+    --kh-ok: #1b7f3e; --kh-warn: #b26a00; --kh-bad: #c0392b; --kh-grid: #eceae6; --kh-soft: #f1efeb;
+    --color-fg: var(--kh-fg); --color-fg-muted: var(--kh-muted); --color-panel: var(--kh-card); --color-bg: var(--kh-ground); --color-border-line: var(--kh-line);
+    --color-ok: var(--kh-ok); --color-warn: var(--kh-warn); --color-bad: var(--kh-bad);
+    --cds-chart-grid: var(--kh-grid); --cds-chart-axis: #cfcac2; --cds-text-secondary: var(--kh-muted); --cds-chart-reference: #8a8f99; --cds-chart-muted: #d5d9e1;
+    --cds-surface-popover: #ffffff; --cds-border: var(--kh-line);
+    color-scheme: light;
+    container-type: inline-size;
+    display: grid; gap: 18px; padding: 18px; border-radius: 16px;
+    background: var(--kh-ground); color: var(--kh-fg); font-family: var(--font-anthropic-sans);
+  }
+  .kh b { font-weight: 700; }
+  .kh :focus-visible { outline: 2px solid var(--kh-navy); outline-offset: 2px; }
+
+  /* header */
+  .kh-head { background: var(--kh-red); color: #fff; border-radius: 14px; padding: 16px 20px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 22px; align-items: center; box-shadow: 0 6px 18px rgba(214, 0, 28, .18); }
+  .kh-logo { background: #fff; border-radius: 12px; padding: 10px 16px; display: grid; gap: 2px; justify-items: start; min-width: 0; }
+  .kh-logo-word { font-family: var(--font-anthropic-serif); font-size: 24px; line-height: 1; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+  .kh-logo-word .k { color: var(--kh-navy); }
+  .kh-logo-word .h { color: var(--kh-red); font-style: italic; }
+  .kh-logo-by { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--kh-muted); font-weight: 700; }
+  .kh-titles { display: grid; gap: 4px; min-width: 0; }
+  .kh-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 800; font-size: 26px; line-height: 1.1; letter-spacing: .01em; text-transform: uppercase; }
+  .kh-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: rgba(255, 255, 255, .85); }
+  .kh-meta b { color: #fff; font-variant-numeric: tabular-nums; }
+  .kh-chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .kh-chip { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 12px; padding: 8px 14px; display: grid; gap: 1px; min-width: 130px; }
+  .kh-chip-l { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .85); font-weight: 700; }
+  .kh-chip-v { font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; }
+  @container (max-width: 860px) { .kh-head { grid-template-columns: auto minmax(0, 1fr); } .kh-chips { grid-column: 1 / -1; justify-content: flex-start; } }
+  @container (max-width: 520px) { .kh-head { grid-template-columns: 1fr; } .kh-title { font-size: 20px; } .kh-chip { flex: 1 1 120px; min-width: 0; } }
+
+  /* toolbar */
+  .kh-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; }
+  .kh-bar label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); min-width: 0; }
+  .kh-bar .dash-select { min-width: 230px; max-width: 100%; background-color: var(--kh-card); color: var(--kh-fg); border-color: var(--kh-line); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .kh-clear { font: inherit; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--kh-red); background-color: var(--kh-card); color: var(--kh-red); cursor: pointer; }
+  .kh-lede { margin: 0 0 0 auto; font-size: 13px; color: var(--kh-muted); max-width: 60ch; line-height: 1.5; }
+  .kh-lede b { color: var(--kh-fg); font-variant-numeric: tabular-nums; }
+  @container (max-width: 760px) { .kh-lede { margin: 0; flex: 1 1 100%; } }
+  @container (max-width: 520px) { .kh-bar label { flex: 1 1 100%; } .kh-bar .dash-select { min-width: 0; width: 100%; } }
+
+  /* KPI strip */
+  .kh-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 980px) { .kh-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container (max-width: 640px) { .kh-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (max-width: 420px) { .kh-kpis { grid-template-columns: 1fr; } }
+  .kpi { --acc: var(--kh-navy); --acc-ink: #fff; background: var(--kh-card); border-radius: 14px; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); min-width: 0; }
+  .kpi.c-total { --acc: var(--kh-navy); }
+  .kpi.c-heinz { --acc: var(--kh-red); }
+  .kpi.c-inno { --acc: var(--kh-mustard); --acc-ink: #3a2a00; }
+  .kpi.c-cond { --acc: var(--kh-tomato); }
+  .kpi.c-top { --acc: var(--kh-burgundy); }
+  .kpi-h { margin: 0; background: var(--acc); color: var(--acc-ink); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 8px 14px; }
+  .kpi-body { padding: 12px 14px 10px; display: grid; gap: 8px; align-content: start; }
+  .kpi-big { margin: 0; font-family: var(--font-anthropic-serif); font-size: 26px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em; }
+  .kpi-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .kpi-ring { width: 58px; height: 58px; }
+  .kpi-ring svg { display: block; width: 58px; height: 58px; }
+  .kpi-lines { display: grid; gap: 2px; font-size: 12px; color: var(--kh-muted); font-variant-numeric: tabular-nums; min-width: 0; }
+  .kpi-lines b { color: var(--kh-fg); }
+  .kpi-foot { background: var(--kh-soft); padding: 9px 14px 11px; display: grid; gap: 6px; }
+  .kpi-foot-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--kh-muted); font-variant-numeric: tabular-nums; }
+  .kpi-foot-top .lbl { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-fg); margin-right: auto; }
+  .kpi-foot-top .num { font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); }
+  .kh-meter { height: 6px; border-radius: 3px; background: #e4e0d9; overflow: hidden; }
+  .kh-meter > span { display: block; height: 100%; border-radius: 3px; }
+  .kh [data-tone="ok"] { color: var(--kh-ok); }
+  .kh [data-tone="warn"] { color: var(--kh-warn); }
+  .kh [data-tone="bad"] { color: var(--kh-bad); }
+
+  /* sections */
+  .kh-sec { display: grid; gap: 12px; min-width: 0; }
+  .kh-sec-t { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--kh-navy); }
+  .kh-sec-t::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--kh-red); }
+  .kh-sec-t::after { content: ""; flex: 1; height: 1px; background: var(--kh-line); }
+  .kh-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .kh-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 900px) { .kh-grid3 { grid-template-columns: 1fr; } }
+  @container (max-width: 760px) { .kh-grid2 { grid-template-columns: 1fr; } }
+  .kh-card { background: var(--kh-card); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); min-width: 0; }
+  .kh-card-t { margin: 0; font-size: 14px; font-weight: 800; color: var(--kh-fg); }
+  .kh-note { margin: 0; font-size: 12px; color: var(--kh-muted); line-height: 1.5; }
+  .kh-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--kh-muted); margin: 0; padding: 0; list-style: none; }
+  .kh-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .kh-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .kh-sw.meta { background: var(--kh-red); } .kh-sw.real { background: var(--kh-navy); } .kh-sw.y25 { background: #d5d9e1; }
+  .kh-sw.mix1 { background: var(--kh-navy); } .kh-sw.mix2 { background: var(--kh-mustard); } .kh-sw.mix3 { background: var(--kh-tomato); } .kh-sw.mix4 { background: #e4e0d9; }
+  .kh-sw.dash { height: 0; width: 14px; border-top: 2px dashed #8a8f99; border-radius: 0; } .kh-sw.dot { height: 0; width: 16px; border-top: 3px dotted var(--kh-red); border-radius: 0; }
+
+  .kh-chart { position: relative; min-height: 230px; }
+  .kh-chart svg { display: block; width: 100%; overflow: visible; }
+  .kh-chart text { fill: var(--kh-muted); font-size: 11px; font-family: var(--font-anthropic-sans); }
+  .kh-chart .kh-vl { fill: var(--kh-fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kh-chart .kh-xl { fill: var(--kh-fg); font-weight: 800; font-size: 12px; }
+  .kh-chart .domain { stroke: #cfcac2; }
+  .kh-chart .tick line { stroke: var(--kh-grid); }
+  .kh-tip { position: absolute; pointer-events: none; z-index: 5; background: #fff; border: 1px solid var(--kh-line); box-shadow: 0 10px 24px rgba(16, 24, 40, .14); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.5; color: var(--kh-fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kh-tip span { color: var(--kh-muted); }
+  .kh-empty { color: var(--kh-muted); font-size: 12px; padding: 12px 0; }
+
+  /* tables */
+  .kh-tw { overflow-x: auto; border-radius: 12px; border: 1px solid var(--kh-line); background: var(--kh-card); }
+  .kh-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .kh-table th, .kh-table td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--kh-line); }
+  .kh-table th { background: var(--kh-navy); color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; position: sticky; top: 0; z-index: 1; }
+  .kh-table th.l, .kh-table td.l { text-align: left; }
+  .kh-table tbody tr:last-child td { border-bottom: 0; }
+  .kh-table tbody tr:hover td { background: #fbfaf8; }
+  .kh-vs th.grp { text-align: center; background: #163a63; border-left: 2px solid #fff; }
+  .kh-vs thead tr:nth-child(2) th { background: #1d4f86; }
+  .kh-vs thead th.cur { background: #4a8ad8; }
+  .kh-vs td.cur { background: #f2f6fc; font-weight: 700; }
+  .kh-vs td.cat { font-weight: 800; color: #163a63; }
+  .kh-vs td.pc[data-tone="bad"] { background: #fde3e6; color: #b3001a; font-weight: 700; }
+  .kh-vs td.pc[data-tone="ok"] { background: #dff3e6; color: #1b7f3e; font-weight: 700; }
+  .kh-vs tr.tot td { background: #163a63; color: #fff; font-weight: 800; border-top: 2px solid #163a63; }
+  .kh-vs tr.tot td.cat { color: #fff; }
+  .kh-vs tr.tot td.pc[data-tone="bad"] { background: #fde3e6; color: #b3001a; } .kh-vs tr.tot td.pc[data-tone="ok"] { background: #dff3e6; color: #1b7f3e; }  /* Categorias: quadro meta x real por categoria, cores das colunas como na planilha */
+  .kh-catcard .kh-tw { border: 0; background: transparent; }
+  .kh-cat { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 0 -8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .kh-cat th, .kh-cat td { padding: 9px 10px; text-align: center; white-space: nowrap; }
+  .kh-cat thead th { padding: 10px; border-radius: 14px 14px 0 0; }
+  .kh-cat thead th.l { background: transparent; }
+  .kh-cat thead th.c-total { background: #163a63; } .kh-cat thead th.c-heinz { background: #2a64a8; } .kh-cat thead th.c-condimentos { background: #b9541a; }
+  .kh-cat thead th.c-hemmer { background: #102a63; } .kh-cat thead th.c-quero { background: #2f6b1f; } .kh-cat thead th.c-inno { background: #e88a00; }
+  .kh-cat-tile { display: grid; place-items: center; height: 50px; min-width: 128px; padding: 4px 10px; box-sizing: border-box; border-radius: 10px; background: #fff; color: #163a63; font-size: 13px; font-weight: 900; letter-spacing: .04em; }
+  .kh-cat tbody td { background: #fff; border-bottom: 1px solid #eef0f4; color: #344054; }
+  .kh-cat tbody tr:nth-child(even) td { background: #f8f9fb; }
+  .kh-cat tbody tr:last-child td { border-bottom: 0; }
+  .kh-cat tbody tr:last-child td:not(:first-child) { border-radius: 0 0 14px 14px; }
+  .kh-cat tbody td.c-total { font-weight: 800; color: #163a63; background: #f1f5fb; }
+  .kh-cat tbody tr:nth-child(even) td.c-total { background: #e9eff8; }
+  .kh-cat th.rot { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #667085; background: transparent; padding-left: 4px; }
+  .kh-cat th.rot.gap { color: #c0392b; }
+  .kh-cat td.gp { font-weight: 800; } .kh-cat td.gp[data-tone="bad"] { color: #c0392b; } .kh-cat td.gp[data-tone="ok"] { color: #1b7f3e; }
+  /* quadro das categorias: fundo do cartão azul-marinho, logos coloridas sobre branco sem moldura */
+  .kh-catcard { background: #163a63; border-color: #163a63; }
+  .kh-catcard .kh-card-t { color: #fff; }
+  .kh-cat thead th:not(.l) { background: #fff; padding: 6px; }
+  .kh-cat-tile { background: #fff; box-shadow: none; }
+  .kh-cat th.rot { color: #c9d1dc; }
+  .kh-cat th.rot.gap { color: #ff6b6b; }  .kh-pct { display: inline-block; min-width: 46px; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+  .kh-pct[data-tone="bad"] { background: #fde8ea; color: #b3001a; } .kh-pct[data-tone="warn"] { background: #fff3dc; color: #8a5a00; } .kh-pct[data-tone="ok"] { background: #e3f4e8; color: #1b7f3e; } .kh-pct[data-tone="none"] { color: #667085; }
+  .kh-cat-tile small { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #c8102e; line-height: 1; margin-top: 1px; }
+  .kh-cat-tile:has(small) img { max-height: 28px; }
+  .kh-cat-tile img { max-height: 38px; max-width: 120px; width: auto; display: block; }
+  .kh-mixgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .kh-mix { background: var(--kh-card); border: 1px solid var(--kh-line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; }
+  .kh-mix h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #163a63; }
+  .kh-mix-g { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); gap: 6px 10px; align-items: center; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .kh-mix-g .h { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); text-align: right; }
+  .kh-mix-g .rot { font-weight: 700; color: var(--kh-fg); }
+  .kh-mix-g .v { text-align: right; } .kh-mix-g .v.real { font-weight: 800; color: #163a63; }
+  .kh-mix-g .pc { text-align: center; padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+  .kh-mix-g .pc[data-tone="bad"] { background: #fde8ea; color: #b3001a; } .kh-mix-g .pc[data-tone="warn"] { background: #fff3dc; color: #8a5a00; } .kh-mix-g .pc[data-tone="ok"] { background: #e3f4e8; color: #1b7f3e; }
+  .kh-mix-g .pc[data-tone="none"], .kh-mix-g b.pc:not([data-tone]) { color: var(--kh-muted); }
+  .kh-table tr.sup td { background: #fdf0f1; font-weight: 800; color: var(--kh-fg); border-top: 2px solid var(--kh-red); }
+  .kh-table tr.rca td.l:first-child { padding-left: 24px; }
+  .kh-scroll { max-height: 560px; overflow: auto; }
+  .kh-bar-in { display: inline-block; vertical-align: middle; width: 46px; height: 6px; margin-right: 8px; border-radius: 3px; background: #ece8e2; overflow: hidden; }
+  .kh-bar-in > i { display: block; height: 100%; background: currentColor; }
+  .kh-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.5; }
+  .kh-pill[data-tone="ok"] { background: #e7f4ec; } .kh-pill[data-tone="warn"] { background: #fff3dc; } .kh-pill[data-tone="bad"] { background: #fde9e7; }
+  .kh-pill[data-tone="none"] { background: #eef0f3; color: var(--kh-muted); }
+
+  details.kh-defs { font-size: 12px; color: var(--kh-muted); line-height: 1.6; }
+  details.kh-defs summary { cursor: pointer; color: var(--kh-navy); font-weight: 800; }
+  details.kh-defs dl { display: grid; grid-template-columns: minmax(130px, max-content) 1fr; gap: 4px 16px; margin: 8px 0 0; }
+  details.kh-defs dt { color: var(--kh-fg); font-weight: 700; }
+  details.kh-defs dd { margin: 0; }
+  @container (max-width: 520px) { details.kh-defs dl { grid-template-columns: 1fr; } }
+  @media print { .kh-scroll { max-height: none; } .kh-bar label, .kh-clear { display: none; } }
+
+  /* app shell: menu lateral + conteúdo */
+  .kh { padding: 0; gap: 0; overflow: clip; }
+  .kh-app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 640px; }
+  @container (max-width: 820px) { .kh-app { grid-template-columns: 1fr; } }
+  .kh-nav { background: #faf9f7; border-right: 1px solid var(--kh-line); display: grid; align-content: start; }
+  @container (max-width: 820px) { .kh-nav { border-right: 0; border-bottom: 1px solid var(--kh-line); } }
+  .kh-nav-head { background: linear-gradient(135deg, #163a63 0%, #1d4f86 100%); color: #fff; padding: 22px 18px 26px; position: relative; display: grid; gap: 4px; }
+  .kh-nav-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, #4a8ad8 0 46px, transparent 46px 92px); }
+  .kh-nav-eyebrow { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
+  .kh-nav-title { margin: 0; font-family: var(--font-anthropic-serif); font-size: 22px; font-weight: 800; line-height: 1.15; }
+  .kh-menu { list-style: none; margin: 0; padding: 14px 12px 18px; display: grid; gap: 10px; }
+  @container (max-width: 820px) { .kh-menu { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+  .kh-menu li { min-width: 0; }
+  .kh-item { width: 100%; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: #fff; border: 1px solid var(--kh-line); border-radius: 14px; color: var(--kh-fg); transition: border-color .15s, box-shadow .15s; }
+  .kh-item:hover { border-color: #d8d2c9; box-shadow: 0 2px 8px rgba(16, 24, 40, .06); }
+  .kh-item[aria-current="page"], .kh-item.is-active { border-color: #2f6fc0; box-shadow: 0 0 0 1px #2f6fc0 inset; }
+  .kh-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .kh-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .kh-ico.y { background: #fdf1cf; color: #8a6200; } .kh-ico.r { background: #fde3e6; color: var(--kh-red); } .kh-ico.v { background: #ece9fb; color: #5b4bc4; }
+  .kh-ico.b { background: #e2eef7; color: #1f5f8b; } .kh-ico.g { background: #e3f3e8; color: #1b7f3e; }
+  .kh-txt { display: grid; gap: 2px; min-width: 0; }
+  .kh-txt b { font-size: 15px; font-weight: 800; }
+  .kh-txt small { font-size: 12px; color: var(--kh-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kh-chev { width: 34px; align-self: stretch; display: grid; place-items: center; border-left: 1px solid var(--kh-line); margin: -10px -12px -10px 0; color: var(--kh-muted); }
+  .kh-chev svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .15s; }
+  .kh-item[aria-expanded="true"] .kh-chev svg { transform: rotate(90deg); }
+  .kh-sub { list-style: none; margin: 6px 0 0 22px; padding: 0 0 0 16px; border-left: 2px solid var(--kh-line); display: grid; gap: 2px; }
+  .kh-subitem { width: 100%; font: inherit; font-size: 13px; text-align: left; cursor: pointer; padding: 7px 10px; border-radius: 8px; border: 0; background: transparent; color: var(--kh-muted); }
+  .kh-subitem:hover { background: #f1efeb; color: var(--kh-fg); }
+  .kh-subitem[aria-current="page"] { background: #e3edf9; color: #2f6fc0; font-weight: 800; }
+  @media (prefers-reduced-motion: reduce) { .kh-item, .kh-chev svg { transition: none; } }
+
+  .kh-main { padding: 18px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+  /* Cabeçalho no estilo do painel da planilha: faixa azul-marinho, logos em PNG brancos, pílula Fat/Real e linha de contexto. */
+  .kh-top { display: block; margin: -18px -18px 0; border-radius: 0; overflow: hidden; background: #163a63; color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 4px 14px rgba(16, 24, 40, .18); }
+  .kh-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 12px 18px; }
+  .kh-hero .kh-menu-btn { grid-column: 1 / -1; justify-self: start; }
+  .kh-logo-cs { height: 38px; width: auto; display: block; filter: brightness(0) invert(1); }
+  .kh-logo-kh { height: 30px; width: auto; display: block; filter: brightness(0) invert(1); }
+  .kh-hero-t { margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 26px; font-weight: 700; letter-spacing: .04em; color: #fff; line-height: 1.1; text-align: center; }
+  .kh-hero-sep { font-family: var(--font-anthropic-sans); }
+  .kh-pill-fr { margin: 0; display: flex; align-items: center; gap: 10px; padding: 10px 22px; border-radius: 10px; background: linear-gradient(180deg, #4a8ad8, #2f6fc0); border: 1px solid rgba(255, 255, 255, .35); font-size: 17px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kh-pill-fr b { font-weight: 800; color: #fff; }
+  .kh-fr { display: flex; align-items: stretch; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px); }
+  .kh-fr-i { display: grid; gap: 2px; padding: 6px 16px; border-radius: 10px; min-width: 0; }
+  .kh-fr-i.real { background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+  .kh-fr-l { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+  .kh-fr-l i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .kh-fr-l i.f { background: #7fb2f0; } .kh-fr-l i.r { background: #f2a900; }
+  .kh-fr-i b { font-family: var(--font-anthropic-sans); font-size: 21px; font-weight: 800; letter-spacing: -.01em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  @container (max-width: 900px) { .kh-fr { grid-column: 1 / -1; justify-self: start; } }
+  @container (max-width: 560px) { .kh-fr-i { padding: 5px 12px; } .kh-fr-i b { font-size: 17px; } }
+  .kh-strip { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 0; padding: 5px 12px; background: #1d4f86; font-size: 12px; font-weight: 700; color: #fff; }
+  .kh-strip span + span::before { content: '|'; margin: 0 12px; opacity: .7; }
+  .kh-strip b { font-weight: 800; color: #fff; text-transform: uppercase; }
+  @container (max-width: 900px) { .kh-hero { grid-template-columns: auto minmax(0, 1fr); } .kh-pill-fr { grid-column: 1 / -1; justify-self: start; } .kh-hero-t { font-size: 20px; justify-content: flex-end; } .kh-logo-kh { height: 24px; } }
+  @container (max-width: 560px) { .kh-hero { grid-template-columns: 1fr; justify-items: start; } .kh-hero-t { justify-content: flex-start; font-size: 17px; gap: 10px; } .kh-logo-cs { height: 30px; } .kh-pill-fr { font-size: 15px; padding: 8px 14px; } .kh-strip { justify-content: flex-start; } }
+  .kh-top-meta { margin: 0 auto 0 0; display: grid; gap: 2px; font-size: 12px; color: var(--kh-muted); min-width: 0; }
+  .kh-top-meta b { color: var(--kh-fg); font-variant-numeric: tabular-nums; }
+  .kh-top .kh-chip { background: #fff; border-color: var(--kh-line); }
+  .kh-top .kh-chip-l { color: var(--kh-muted); }
+  .kh-top .kh-chip-v { color: var(--kh-fg); }
+  .kh-chip.red { background: var(--kh-red); border-color: var(--kh-red); }
+  .kh-top .kh-chip.red .kh-chip-l { color: rgba(255, 255, 255, .85); }
+  .kh-top .kh-chip.red .kh-chip-v { color: #fff; }
+  .kh-page { display: grid; gap: 14px; min-width: 0; }
+  .kh-page-t { margin: 0; font-family: var(--font-anthropic-serif); font-size: 22px; font-weight: 800; color: var(--kh-fg); }
+  .kh-page-d { margin: -8px 0 0; font-size: 13px; color: var(--kh-muted); max-width: 80ch; line-height: 1.5; }
+  .kh-block { display: grid; gap: 12px; min-width: 0; margin-top: 6px; } .kh-sec-t { margin: 0; font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); } .kh-block .kh-page-d { margin: -6px 0 0; }
+  .kh-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .kh-tag[data-tone="bad"] { background: #fde9e7; } .kh-tag[data-tone="warn"] { background: #fff3dc; } .kh-tag[data-tone="ok"] { background: #e7f4ec; }
+  .kh-count { font-size: 12px; color: var(--kh-muted); margin: 0; }
+  .kh-count b { color: var(--kh-fg); }
+
+  /* menu recolhível: faixa de ícones que abre ao passar o mouse e fecha sozinha */
+  .kh-app { position: relative; grid-template-columns: 72px minmax(0, 1fr); }
+  .kh-main { grid-column: 2; grid-row: 1; }
+  .kh-nav { position: sticky; z-index: 30; top: 0; height: 100vh; align-self: start; grid-column: 1; grid-row: 1; width: 72px; overflow-x: hidden; overflow-y: auto; border-right: 1px solid var(--kh-line); border-bottom: 0; transition: width .2s ease, box-shadow .2s ease; }
+  .kh-nav:hover, .kh-nav:focus-within, .kh-nav.is-open { width: 300px; box-shadow: 14px 0 32px rgba(16, 24, 40, .16); }
+  .kh-nav-head { width: 300px; height: var(--kh-head-h, 100px); min-height: 0; box-sizing: border-box; align-content: center; padding-top: 0; padding-bottom: 6px; }
+  .kh-nav-burger { position: absolute; left: 0; top: 0; width: 72px; height: calc(var(--kh-head-h, 100px) - 6px); display: grid; place-items: center; color: #fff; transition: opacity .15s; }
+  .kh-nav-burger svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .kh-nav-eyebrow, .kh-nav-title { white-space: nowrap; opacity: 0; transition: opacity .15s; }
+  .kh-nav:hover .kh-nav-burger, .kh-nav:focus-within .kh-nav-burger, .kh-nav.is-open .kh-nav-burger { opacity: 0; }
+  .kh-nav:hover .kh-nav-eyebrow, .kh-nav:hover .kh-nav-title, .kh-nav:focus-within .kh-nav-eyebrow, .kh-nav:focus-within .kh-nav-title, .kh-nav.is-open .kh-nav-eyebrow, .kh-nav.is-open .kh-nav-title { opacity: 1; }
+  .kh-menu { width: 300px; box-sizing: border-box; padding: 14px 14px 18px; grid-template-columns: 1fr; }
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item { background: transparent; border-color: transparent; box-shadow: none; padding-left: 0; }
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item[aria-current="page"] .kh-ico,
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item.is-active .kh-ico { box-shadow: 0 0 0 2px #2f6fc0; }
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-sub { display: none; }
+  .kh-menu-btn { display: none; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 800; padding: 9px 14px; border-radius: 10px; border: 0; background-color: #2f6fc0; color: #fff; cursor: pointer; }
+  .kh-menu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  @container (max-width: 820px) {
+    .kh-app { grid-template-columns: 1fr; }
+    .kh-main { grid-column: 1; }
+    .kh-nav { position: absolute; top: 0; left: 0; bottom: 0; height: auto; }
+    .kh-menu { grid-template-columns: 1fr; }
+    .kh-nav, .kh-nav:hover, .kh-nav:focus-within { width: 0; border-right: 0; box-shadow: none; }
+    .kh-nav.is-open { width: min(300px, 92%); border-right: 1px solid var(--kh-line); box-shadow: 14px 0 32px rgba(16, 24, 40, .2); }
+    .kh-menu-btn { display: inline-flex; }
+  }
+  @media (prefers-reduced-motion: reduce) { .kh-nav, .kh-nav-burger, .kh-nav-eyebrow, .kh-nav-title { transition: none; } }
+
+  /* estilo C: ícones neutros, só o ativo em vermelho com barra lateral */
+  .kh-ico, .kh-ico.y, .kh-ico.r, .kh-ico.v, .kh-ico.b, .kh-ico.g { background: transparent; color: #5f6673; }
+  .kh-ico svg { stroke-width: 1.6; }
+  .kh-item[aria-current="page"], .kh-item.is-active { border-color: var(--kh-line); box-shadow: inset 4px 0 0 #2f6fc0; }
+  .kh-item[aria-current="page"] .kh-ico, .kh-item.is-active .kh-ico { color: #2f6fc0; }
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item[aria-current="page"] .kh-ico,
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item.is-active .kh-ico { box-shadow: none; }
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item[aria-current="page"],
+  .kh-nav:not(:hover):not(:focus-within):not(.is-open) .kh-item.is-active { box-shadow: inset 3px 0 0 #2f6fc0; }
+  .kh-subitem[aria-current="page"] { background: #f1efeb; color: #2f6fc0; }  .kh-cat th.c-hemmer .kh-cat-tile { padding: 2px 10px; } .kh-cat th.c-hemmer .kh-cat-tile img { max-height: 46px; max-width: 140px; }
+  /* cartões de mix: indicadores empilhados com barra de progresso */
+  .kh-mixgrid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+  .kh-mix { gap: 12px; padding: 16px 18px; }
+  .kh-mix-sub { margin: 2px 0 -4px; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--kh-muted); }
+  .kh-mix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kh-kv { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: #f6f8fb; min-width: 0; }
+  .kh-kv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kh-kv-top .lbl { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #163a63; }
+  .kh-kv-tag { font-size: 10px; font-weight: 700; color: var(--kh-muted); background: #eceff4; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .kh-kv-val { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .kh-kv-val b { font-size: 22px; font-weight: 800; color: #163a63; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kh-kv-val span { font-size: 12px; color: var(--kh-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kh-kv-bar { height: 5px; border-radius: 3px; background: #e3e7ee; overflow: hidden; }
+  .kh-kv-bar i { display: block; height: 100%; border-radius: 3px; background: #2f6fc0; }</style>
+
+<div class="kh">
+  <div class="kh-app">
+    <nav class="kh-nav" id="menu" aria-label="Seções do painel">
+      <div class="kh-nav-head">
+        <span class="kh-nav-burger" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+        <p class="kh-nav-eyebrow">Cabral &amp; Sousa · Kraft Heinz</p>
+        <p class="kh-nav-title">Painel gerencial</p>
+      </div>
+      <ul class="kh-menu">
+        <li>
+          <button type="button" class="kh-item" data-page="visao-geral" aria-current="page">
+            <span class="kh-ico y"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span>
+            <span class="kh-txt"><b>Visão geral</b><small>Sell-out, cobertura e marcas</small></span>
+            <span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="kh-item" data-group="g-categorias" aria-expanded="false" aria-controls="g-categorias">
+            <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg></span>
+            <span class="kh-txt"><b>Categorias</b><small>1 aba</small></span>
+            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+          <ul class="kh-sub" id="g-categorias" hidden>
+            <li><button type="button" class="kh-subitem" data-page="cat-geral">Dashboard geral</button></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" class="kh-item" data-group="g-equipes" aria-expanded="false" aria-controls="g-equipes">
+            <span class="kh-ico r"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.3c2.6-.4 4.4 1.3 5 4.7"/></svg></span>
+            <span class="kh-txt"><b>Equipes</b><small>2 abas</small></span>
+            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+          <ul class="kh-sub" id="g-equipes" hidden>
+            <li><button type="button" class="kh-subitem" data-page="ranking-equipe">Ranking por equipe</button></li>
+            <li><button type="button" class="kh-subitem" data-page="ranking-rca">Ranking de RCAs</button></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" class="kh-item" data-group="g-oportunidades" aria-expanded="false" aria-controls="g-oportunidades">
+            <span class="kh-ico v"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
+            <span class="kh-txt"><b>Oportunidades</b><small>3 abas</small></span>
+            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+          <ul class="kh-sub" id="g-oportunidades" hidden>
+            <li><button type="button" class="kh-subitem" data-page="top-contas">Top contas</button></li>
+            <li><button type="button" class="kh-subitem" data-page="a-positivar">Clientes a positivar</button></li>
+            <li><button type="button" class="kh-subitem" data-page="mix-obrigatorio">Mix obrigatório</button></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" class="kh-item" data-group="g-analises" aria-expanded="false" aria-controls="g-analises">
+            <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg></span>
+            <span class="kh-txt"><b>Análises</b><small>3 abas</small></span>
+            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+          <ul class="kh-sub" id="g-analises" hidden>
+            <li><button type="button" class="kh-subitem" data-page="evolucao">Evolução do mês</button></li>
+            <li><button type="button" class="kh-subitem" data-page="ano-anterior">Ano anterior</button></li>
+            <li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>
+          </ul>
+        </li>
+        <li>
+          <button type="button" class="kh-item" data-group="g-devolucoes" aria-expanded="false" aria-controls="g-devolucoes">
+            <span class="kh-ico g"><svg viewBox="0 0 24 24"><path d="M9 7H5V3"/><path d="M5.5 7A8 8 0 1 1 4 12"/></svg></span>
+            <span class="kh-txt"><b>Devoluções</b><small>2 abas</small></span>
+            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+          <ul class="kh-sub" id="g-devolucoes" hidden>
+            <li><button type="button" class="kh-subitem" data-page="devol-rca">Por RCA</button></li>
+            <li><button type="button" class="kh-subitem" data-page="devol-produto">Por produto</button></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="kh-main">
+      <header class="kh-top" id="topo">
+        <div class="kh-hero">
+          <button type="button" class="kh-menu-btn" id="abrir-menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+          <img class="kh-logo-cs" id="logo" src="data:image/png;base64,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" alt="Cabral &amp; Sousa">
+          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="data:image/png;base64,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" alt="Kraft Heinz"></h1>
+          <div class="kh-fr" role="group" aria-label="Faturado e real do mês">
+            <div class="kh-fr-i" id="chip-faturado"><span class="kh-fr-l"><i class="f"></i>Faturado</span><b id="chip-real-fat" data-draw="pv" data-source="kpis" data-field="faturado" data-row="0" data-fmt="brl">—</b></div>
+            <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real" data-row="0" data-fmt="brl">—</b></div>
+          </div>
+        </div>
+        <p class="kh-strip"><span>Sell-out &amp; Cobertura</span><span>Mês: <b data-draw="mes" data-source="calendario" data-field="ultima_venda" data-row="0">—</b></span><span>Dia útil <b data-draw="pv" data-source="calendario" data-field="dias_decorridos" data-row="0" data-fmt="int">—</b> de <b data-draw="pv" data-source="calendario" data-field="dias_mes" data-row="0" data-fmt="int">—</b></span><span>Seleção: <b data-draw="selecao">—</b></span></p>
+      </header>
+
+      <div class="kh-bar" id="filtros">
+        <label for="f-gerente">Gerência
+          <select class="dash-select" id="f-gerente" data-draw="f_gerente" data-source="vendas_2026" aria-label="Gerência"></select>
+        </label>
+        <label for="f-supervisor">Equipe / supervisão
+          <select class="dash-select" id="f-supervisor" data-draw="f_supervisor" data-source="vendas_2026" aria-label="Equipe ou supervisão"></select>
+        </label>
+        <button type="button" class="kh-clear" id="f-limpar" hidden>Limpar filtros</button>
+      </div>
+
+      <section class="kh-page" id="visao-geral">
+        <h2 class="kh-page-t">Visão geral</h2>
+        <p class="kh-page-d" id="resumo">Sell-out em <b data-draw="pv" data-source="kpis" data-field="pct" data-row="0" data-fmt="pct" data-tone="pct">—</b> da meta, cobertura em <b data-draw="pv" data-source="kpis" data-field="pos_pct" data-row="0" data-fmt="pct" data-tone="pct">—</b> e <b data-draw="pv" data-source="kpis" data-field="cresc" data-row="0" data-fmt="pctsigned" data-tone="growth">—</b> sobre a base do ano anterior.</p>
+        <section class="kh-kpis" id="indicadores" data-fetchpriority="high">
+    <article class="kpi c-total" id="pilar-total">
+      <h2 class="kpi-h">Sell-out total</h2>
+      <div class="kpi-body">
+        <p class="kpi-big" data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=total" data-fmt="brlshort">—</p>
+        <div class="kpi-row">
+          <div class="kpi-ring" data-draw="ring" data-where="pilar=total"></div>
+          <div class="kpi-lines">
+            <span>Meta <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=total" data-fmt="brlshort">—</b></span>
+            <span>Tend. <b data-draw="pv" data-source="pilares" data-field="tend_pct" data-where="pilar=total" data-fmt="pct1" data-tone="pct">—</b></span>
+            <span>Gap <b data-draw="pv" data-source="pilares" data-field="gap" data-where="pilar=total" data-fmt="brlshortsigned" data-tone="sign">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kpi-foot-top"><span class="lbl">Cobertura</span><span class="num" data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=total" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=total" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="cob_pct" data-where="pilar=total" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="cob_pct" data-where="pilar=total"></div>
+      </div>
+    </article>
+
+    <article class="kpi c-heinz" id="pilar-heinz">
+      <h2 class="kpi-h">Sell-out Heinz</h2>
+      <div class="kpi-body">
+        <p class="kpi-big" data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=heinz" data-fmt="brlshort">—</p>
+        <div class="kpi-row">
+          <div class="kpi-ring" data-draw="ring" data-where="pilar=heinz"></div>
+          <div class="kpi-lines">
+            <span>Meta <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=heinz" data-fmt="brlshort">—</b></span>
+            <span>Tend. <b data-draw="pv" data-source="pilares" data-field="tend_pct" data-where="pilar=heinz" data-fmt="pct1" data-tone="pct">—</b></span>
+            <span>Gap <b data-draw="pv" data-source="pilares" data-field="gap" data-where="pilar=heinz" data-fmt="brlshortsigned" data-tone="sign">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kpi-foot-top"><span class="lbl">Cobertura</span><span class="num" data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=heinz" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=heinz" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="cob_pct" data-where="pilar=heinz" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="cob_pct" data-where="pilar=heinz"></div>
+      </div>
+    </article>
+
+    <article class="kpi c-inno" id="pilar-inovacoes">
+      <h2 class="kpi-h">Sell-out INNO</h2>
+      <div class="kpi-body">
+        <p class="kpi-big" data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=inno" data-fmt="brlshort">—</p>
+        <div class="kpi-row">
+          <div class="kpi-ring" data-draw="ring" data-where="pilar=inno"></div>
+          <div class="kpi-lines">
+            <span>Meta <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=inno" data-fmt="brlshort">—</b></span>
+            <span>Tend. <b data-draw="pv" data-source="pilares" data-field="tend_pct" data-where="pilar=inno" data-fmt="pct1" data-tone="pct">—</b></span>
+            <span>Gap <b data-draw="pv" data-source="pilares" data-field="gap" data-where="pilar=inno" data-fmt="brlshortsigned" data-tone="sign">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kpi-foot-top"><span class="lbl">Cobertura</span><span class="num" data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=inno" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=inno" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="cob_pct" data-where="pilar=inno" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="cob_pct" data-where="pilar=inno"></div>
+      </div>
+    </article>
+
+    <article class="kpi c-cond" id="pilar-condimentos">
+      <h2 class="kpi-h">Sell-out condimentos</h2>
+      <div class="kpi-body">
+        <p class="kpi-big" data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=condimentos" data-fmt="brlshort">—</p>
+        <div class="kpi-row">
+          <div class="kpi-ring" data-draw="ring" data-where="pilar=condimentos"></div>
+          <div class="kpi-lines">
+            <span>Meta <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=condimentos" data-fmt="brlshort">—</b></span>
+            <span>Tend. <b data-draw="pv" data-source="pilares" data-field="tend_pct" data-where="pilar=condimentos" data-fmt="pct1" data-tone="pct">—</b></span>
+            <span>Gap <b data-draw="pv" data-source="pilares" data-field="gap" data-where="pilar=condimentos" data-fmt="brlshortsigned" data-tone="sign">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kpi-foot-top"><span class="lbl">Cobertura</span><span class="num" data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=condimentos" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=condimentos" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="cob_pct" data-where="pilar=condimentos" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="cob_pct" data-where="pilar=condimentos"></div>
+      </div>
+    </article>
+
+    <article class="kpi c-top" id="pilar-top-contas">
+      <h2 class="kpi-h">Top contas sell-out</h2>
+      <div class="kpi-body">
+        <p class="kpi-big" data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=top_contas" data-fmt="brlshort">—</p>
+        <div class="kpi-row">
+          <div class="kpi-ring" data-draw="ring" data-where="pilar=top_contas"></div>
+          <div class="kpi-lines">
+            <span>Meta <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=top_contas" data-fmt="brlshort">—</b></span>
+            <span>Clientes <b data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=top_contas" data-fmt="int">—</b> de <b data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=top_contas" data-fmt="int">—</b></span>
+            <span>Gap <b data-draw="pv" data-source="pilares" data-field="gap" data-where="pilar=top_contas" data-fmt="brlshortsigned" data-tone="sign">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-foot">
+        <div class="kpi-foot-top"><span class="lbl">Mix obrig.</span><span class="num" data-draw="pv" data-source="pilares" data-field="mix_real" data-where="pilar=top_contas" data-fmt="num2">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="mix_meta" data-where="pilar=top_contas" data-fmt="int">—</span> SKUs</span><b data-draw="pv" data-source="pilares" data-field="mix_pct" data-where="pilar=top_contas" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="mix_pct" data-where="pilar=top_contas"></div>
+      </div>
+    </article>
+  </section>
+        <div class="kh-grid3">
+          <article class="kh-card" id="card-sellout-marca">
+            <h3 class="kh-card-t">Sell-out: meta x realizado</h3>
+            <ul class="kh-legend"><li><span class="kh-sw meta"></span>Meta</li><li><span class="kh-sw real"></span>Realizado</li><li><span class="kh-sw dot"></span>Tendência %</li></ul>
+            <div class="kh-chart" id="grafico-sellout-marca" data-source="marcas" data-draw="c_marca" data-kind="sellout"></div>
+          </article>
+          <article class="kh-card" id="card-cobertura-marca">
+            <h3 class="kh-card-t">Cobertura: meta x realizado</h3>
+            <ul class="kh-legend"><li><span class="kh-sw meta"></span>Meta</li><li><span class="kh-sw real"></span>Clientes</li><li><span class="kh-sw dot"></span>Tendência %</li></ul>
+            <div class="kh-chart" id="grafico-cobertura-marca" data-source="marcas" data-draw="c_marca" data-kind="cobertura"></div>
+          </article>
+          <article class="kh-card" id="card-ano-resumo">
+            <h3 class="kh-card-t">Crescimento vs ano anterior</h3>
+            <ul class="kh-legend"><li><span class="kh-sw y25"></span>2025</li><li><span class="kh-sw real"></span>2026</li><li><span class="kh-sw dot"></span>Cresc. %</li></ul>
+            <div class="kh-chart" id="grafico-ano-resumo" data-source="categorias_ano" data-draw="c_ano"></div>
+          </article>
+        </div>
+        <div class="kh-block" id="ranking-supervisao-vg">
+          <h3 class="kh-sec-t">Ranking por supervisão</h3>
+          <p class="kh-page-d">Meta x realizado de cada supervisão, do maior para o menor % atingido.</p>
+          <ul class="kh-legend"><li><span class="kh-sw meta"></span>Meta</li><li><span class="kh-sw real"></span>Realizado</li></ul>
+          <div class="kh-grid3">
+            <article class="kh-card" id="rank-sellout"><h3 class="kh-card-t">Sell-out total (R$)</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="sellout"></div></article>
+            <article class="kh-card" id="rank-heinz"><h3 class="kh-card-t">Sell-out Heinz (R$)</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="heinz"></div></article>
+            <article class="kh-card" id="rank-cobertura"><h3 class="kh-card-t">Cobertura total (clientes)</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="cob"></div></article>
+            <article class="kh-card" id="rank-condimentos"><h3 class="kh-card-t">Positivação condimentos Heinz</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="cond"></div></article>
+            <article class="kh-card" id="rank-inovacoes"><h3 class="kh-card-t">Positivação INNO</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="inno"></div></article>
+            <article class="kh-card" id="rank-mix"><h3 class="kh-card-t">Mix obrigatório (SKUs por cliente)</h3><div class="kh-chart kh-rank" data-source="ranking_sup" data-draw="c_rank" data-metric="mix"></div></article>
+          </div>
+          <p class="kh-note">Mix obrigatório: soma, entre os 8 SKUs do mix geral da planilha, dos clientes que compraram cada SKU, dividida pela cobertura da supervisão (SKUs por cliente). Meta de 3, como no painel da planilha.</p>
+        </div>
+      </section>
+
+      <section class="kh-page" id="cat-geral" hidden>
+        <h2 class="kh-page-t">Categorias · dashboard geral</h2>
+        <p class="kh-page-d">Meta, realizado, evolução, gap e tendência do mês por categoria, em sell-out e cobertura, como o dashboard da planilha.</p>
+        <article class="kh-card kh-catcard" id="cat-sellout">
+          <h3 class="kh-card-t">Sell-out (R$)</h3>
+          <div class="kh-tw kh-scroll"><div data-source="cat_pilares" data-draw="cat_board" data-kind="sellout"></div></div>
+        </article>
+        <article class="kh-card kh-catcard" id="cat-cobertura">
+          <h3 class="kh-card-t">Cobertura (clientes)</h3>
+          <div class="kh-tw kh-scroll"><div data-source="cat_pilares" data-draw="cat_board" data-kind="cobertura"></div></div>
+        </article>
+        <div class="kh-block" id="cat-mix">
+          <h3 class="kh-sec-t">Mix, SKUs e top contas</h3>
+          <div class="kh-mixgrid" data-source="cat_mix" data-draw="cat_mix_board"></div>
+          <p class="kh-note">1 - 4 e 5 - 9 checks: a planilha ainda não apura o realizado (as fórmulas estão vazias), por isso aparecem só as metas. Mix geral: soma dos clientes que compraram cada um dos 8 SKUs do mix geral, dividida pela cobertura. As metas de mix e SKU são fixas, como na planilha, e não mudam com o filtro.</p>
+        </div>
+      </section>
+
+      <section class="kh-page" id="ranking-equipe" hidden>
+        <h2 class="kh-page-t">Ranking por equipe</h2>
+        <p class="kh-page-d">Supervisões pelo % da meta de sell-out, com seus RCAs abaixo. Situação: meta batida; no ritmo (tendência de bater); atenção (tendência entre 85% e 100%); abaixo (menos de 85%).</p>
+        <div class="kh-tw kh-scroll">
+          <table class="kh-table" id="tabela-equipes" data-source="equipes" data-row-key="chave">
+            <thead><tr><th class="l" data-field="nome">Equipe / RCA</th><th data-field="meta">Meta</th><th data-field="real">Realizado</th><th data-field="pct">% meta</th><th data-field="tend_pct">Tend.</th><th data-field="cob_meta">Cob. meta</th><th data-field="cob">Cobertura</th><th data-field="cob_pct">% cob.</th><th data-field="heinz_pct">Heinz</th><th data-field="cond_pct">Condim.</th><th data-field="inno_pct">Inov.</th><th class="l" data-field="situacao">Situação</th></tr></thead>
+            <tbody data-draw="t_equipes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="ranking-rca" hidden>
+        <h2 class="kh-page-t">Ranking de RCAs</h2>
+        <p class="kh-page-d">Todos os RCAs em uma lista só, do maior para o menor % da meta de sell-out.</p>
+        <div class="kh-tw kh-scroll">
+          <table class="kh-table" id="tabela-rcas" data-source="ranking_rca" data-row-key="chave">
+            <thead><tr><th data-field="posicao">#</th><th class="l" data-field="nome">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="meta">Meta</th><th data-field="real">Realizado</th><th data-field="pct">% meta</th><th data-field="cob">Cobertura</th><th data-field="cob_pct">% cob.</th><th class="l" data-field="situacao">Situação</th></tr></thead>
+            <tbody data-draw="t_rcas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="top-contas" hidden>
+        <h2 class="kh-page-t">Top contas</h2>
+        <p class="kh-page-d">Os clientes da lista de top contas, começando pelos que não compraram no mês e pelos maiores gaps de meta.</p>
+        <p class="kh-count"><b data-draw="pv" data-source="pilares" data-field="cob" data-where="pilar=top_contas" data-fmt="int">—</b> de <b data-draw="pv" data-source="pilares" data-field="cob_meta" data-where="pilar=top_contas" data-fmt="int">—</b> top contas compraram · realizado <b data-draw="pv" data-source="pilares" data-field="real" data-where="pilar=top_contas" data-fmt="brl">—</b> de <b data-draw="pv" data-source="pilares" data-field="meta" data-where="pilar=top_contas" data-fmt="brl">—</b></p>
+        <div class="kh-tw kh-scroll">
+          <table class="kh-table" id="tabela-top-contas" data-source="top_contas_status" data-row-key="cod_cliente">
+            <thead><tr><th class="l" data-field="cliente">Cliente</th><th class="l" data-field="rca">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="meta">Meta</th><th data-field="real">Realizado</th><th data-field="pct">% meta</th><th data-field="gap">Gap</th><th data-field="skus">SKUs obrig.</th><th class="l" data-field="status">Status</th></tr></thead>
+            <tbody data-draw="t_top"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="a-positivar" hidden>
+        <h2 class="kh-page-t">Clientes a positivar</h2>
+        <p class="kh-page-d">Clientes da carteira sem compra no mês. Primeiro os que compraram na base do ano anterior, pelo valor comprado, porque são os mais fáceis de recuperar.</p>
+        <p class="kh-count"><b data-draw="pv" data-source="a_positivar_resumo" data-field="total" data-row="0" data-fmt="int">—</b> clientes sem compra, <b data-draw="pv" data-source="a_positivar_resumo" data-field="compraram_2025" data-row="0" data-fmt="int">—</b> deles compraram em 2025 (<b data-draw="pv" data-source="a_positivar_resumo" data-field="valor_2025" data-row="0" data-fmt="brl">—</b>). A lista mostra os 300 primeiros.</p>
+        <div class="kh-tw kh-scroll">
+          <table class="kh-table" id="tabela-a-positivar" data-source="a_positivar" data-row-key="cod_cliente">
+            <thead><tr><th class="l" data-field="cliente">Cliente</th><th class="l" data-field="cidade">Cidade</th><th class="l" data-field="rca">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="valor_2025">Comprou em 2025</th></tr></thead>
+            <tbody data-draw="t_positivar"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="mix-obrigatorio" hidden>
+        <h2 class="kh-page-t">Mix obrigatório</h2>
+        <p class="kh-page-d">Clientes da carteira de cada supervisão pela compra dos 8 SKUs obrigatórios no mês.</p>
+        <article class="kh-card" id="card-mix">
+          <ul class="kh-legend"><li><span class="kh-sw mix1"></span>Mix + Kraft</li><li><span class="kh-sw mix2"></span>Só obrigatório</li><li><span class="kh-sw mix3"></span>Só Kraft</li><li><span class="kh-sw mix4"></span>A positivar</li></ul>
+          <div class="kh-chart" id="grafico-mix" data-source="mix" data-draw="c_mix"></div>
+        </article>
+      </section>
+
+      <section class="kh-page" id="evolucao" hidden>
+        <h2 class="kh-page-t">Evolução do mês</h2>
+        <p class="kh-page-d">Sell-out acumulado dia a dia contra o ritmo necessário para bater a meta.</p>
+        <article class="kh-card" id="card-diario">
+          <ul class="kh-legend"><li><span class="kh-sw real"></span>Acumulado</li><li><span class="kh-sw dash"></span>Ritmo da meta</li><li><span class="kh-sw meta"></span>Meta do mês</li></ul>
+          <div class="kh-chart" id="grafico-diario" data-source="diario" data-draw="c_diario"></div>
+        </article>
+      </section>
+
+      <section class="kh-page" id="ano-anterior" hidden>
+        <h2 class="kh-page-t">Ano anterior</h2>
+        <p class="kh-page-d">Sell-out por categoria no mês atual comparado com a base do ano anterior (aba 2025 da planilha).</p>
+        <article class="kh-card" id="card-ano-anterior">
+          <ul class="kh-legend"><li><span class="kh-sw y25"></span>2025</li><li><span class="kh-sw real"></span>2026</li><li><span class="kh-sw dot"></span>Cresc. %</li></ul>
+          <div class="kh-chart" id="grafico-ano-anterior" data-source="categorias_ano" data-draw="c_ano"></div>
+        </article>
+        <div class="kh-block" id="vs-ano-anterior">
+          <h3 class="kh-sec-t">Vs ano anterior</h3>
+          <p class="kh-page-d">Sell-out, positivação e caixas vendidas por categoria, mês atual contra a aba 2025 da planilha.</p>
+          <div class="kh-tw kh-scroll">
+            <table class="kh-table kh-vs" id="tabela-vs-ano" data-source="categorias_ano" data-row-key="categoria">
+              <thead>
+                <tr><th class="l" rowspan="2" data-field="categoria">Categoria</th><th colspan="3" class="grp">Sell-out</th><th colspan="3" class="grp">Positivação</th><th colspan="3" class="grp">Vendido em CX</th></tr>
+                <tr><th data-field="real_2025">2025</th><th data-field="real_2026" class="cur">2026</th><th data-field="cresc">%</th><th data-field="pos_2025">2025</th><th data-field="pos_2026" class="cur">2026</th><th data-field="pos_cresc">%</th><th data-field="cx_2025">2025</th><th data-field="cx_2026" class="cur">2026</th><th data-field="cx_cresc">%</th></tr>
+              </thead>
+              <tbody data-draw="t_vs_ano"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="kh-page" id="cidades" hidden>
+        <h2 class="kh-page-t">Cidades</h2>
+        <p class="kh-page-d">As 15 cidades com maior sell-out no mês, comparadas com a base do ano anterior.</p>
+        <div class="kh-tw">
+          <table class="kh-table" id="tabela-cidades" data-source="cidades" data-row-key="cidade">
+            <thead><tr><th class="l" data-field="cidade">Cidade</th><th data-field="real_2026">2026</th><th data-field="real_2025">2025</th><th data-field="cresc">Cresc.</th><th data-field="pos_2026">Cli. 26</th><th data-field="pos_2025">Cli. 25</th></tr></thead>
+            <tbody data-draw="t_cidades"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="devol-rca" hidden>
+        <h2 class="kh-page-t">Devoluções por RCA</h2>
+        <p class="kh-page-d">Total devolvido no mês: <b data-draw="pv" data-source="kpis" data-field="devolucao" data-row="0" data-fmt="brl">—</b>, <b data-draw="pv" data-source="kpis" data-field="devol_pct" data-row="0" data-fmt="pct1">—</b> do faturado. Linhas de devolução da base.</p>
+        <div class="kh-tw">
+          <table class="kh-table" id="tabela-devol-rca" data-source="devol_rca" data-row-key="rca">
+            <thead><tr><th class="l" data-field="rca">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="valor">Valor</th><th data-field="clientes">Clientes</th></tr></thead>
+            <tbody data-draw="t_devol_rca"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kh-page" id="devol-produto" hidden>
+        <h2 class="kh-page-t">Produtos mais devolvidos</h2>
+        <p class="kh-page-d">Os produtos com maior valor devolvido no mês.</p>
+        <div class="kh-tw">
+          <table class="kh-table" id="tabela-devol-prod" data-source="devol_produto" data-row-key="produto">
+            <thead><tr><th class="l" data-field="produto">Produto</th><th data-field="qtd">Unid.</th><th data-field="valor">Valor</th></tr></thead>
+            <tbody data-draw="t_devol_prod"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="kh-defs" id="definicoes">
+    <summary>Como os números são calculados</summary>
+    <dl>
+      <dt>Faturado</dt><dd>Igual ao "Fat" da planilha: faturado líquido de devolução, ou seja, o real sem o que ainda está a faturar (rotina 8184, com bonificação).</dd>
+      <dt>Real / sell-out</dt><dd>Faturado + a faturar − devoluções, como o REAL da planilha.</dd>
+      <dt>Metas</dt><dd>Aba METAS RCA. A meta de cada marca e de cobertura é a soma das metas dos RCAs; gerência e supervisão de cada RCA vêm dessa aba.</dd>
+      <dt>Cobertura</dt><dd>Clientes distintos com qualquer movimento no mês na base com FILTRO GERÊNCIA = 1, como na planilha (inclui quem só teve devolução), no total ou no recorte.</dd>
+      <dt>Tendência</dt><dd>Realizado ÷ dias úteis passados até a última venda × dias úteis do mês (segunda a sexta, como na planilha).</dd>
+      <dt>INNO e condimentos</dt><dd>Produtos marcados como INNO e como CONDIMENTOS na base; são recortes dentro das marcas.</dd>
+      <dt>Top contas</dt><dd>Os 59 clientes da lista de top contas em METAS RCA, com a meta de cada um. O realizado é o sell-out desses clientes.</dd>
+      <dt>Mix top contas</dt><dd>Média de SKUs distintos, entre os 10 obrigatórios de top contas, por cliente top que comprou. Meta de 6 SKUs.</dd>
+      <dt>vs 2025</dt><dd>Aba 2025 da planilha, usada como base do ano anterior (hoje com vendas de outubro/2025). Vendas de 2025 sem supervisão não entram quando há filtro de equipe.</dd>
+    </dl>
+  </details>
+    </main>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
+    const fInt = loc.format(',.0f'), fBrl = loc.format('$,.0f'), fBrl2 = loc.format('$,.2f'), fPct = loc.format('.0%'), fPct1 = loc.format('.1%'), fPctS = loc.format('+.1%'), fNum2 = loc.format(',.2f');
+    const ok = (v) => v != null && typeof v === 'number' && isFinite(v);
+    const brlShort = (v) => {
+      const a = Math.abs(v), s = v < 0 ? '−' : '';
+      if (a >= 1e6) return s + 'R$ ' + loc.format(',.2f')(a / 1e6) + ' mi';
+      if (a >= 1e4) return s + 'R$ ' + loc.format(',.0f')(a / 1e3) + ' mil';
+      return s + fBrl(a);
+    };
+    const fmt = {
+      int: fInt, pct: fPct, pct1: fPct1, pctsigned: fPctS, num2: fNum2, brl: fBrl, brlshort: brlShort,
+      brlshortsigned: (v) => (v > 0 ? '+' : '') + brlShort(v),
+      date: (v) => { const [y, m, d] = String(v).split('-'); return d + '/' + m + '/' + y; }
+    };
+    const tone = (p) => !ok(p) ? 'none' : p >= 1 ? 'ok' : p >= 0.85 ? 'warn' : 'bad';
+    const tones = { pct: tone, sign: (v) => (!ok(v) ? 'none' : v >= 0 ? 'ok' : 'bad'), growth: (v) => (!ok(v) ? 'none' : v >= 0 ? 'ok' : 'bad') };
+    const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const C = { red: '#d6001c', navy: '#1f3b6e', mustard: '#f2a900', tomato: '#e0452b', burgundy: '#9b1b30', y25: '#d5d9e1', track: '#ece8e2', ok: '#1b7f3e', warn: '#b26a00', bad: '#c0392b', ref: '#8a8f99', fg: '#1d2433', muted: '#667085' };
+    window.kh = { loc, fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fNum2, fmt, brlShort, tone, tones, ok, MESES, C };
+  })();
+</script>
+
+<script>
+  dash.calc('calendario', {
+    title: 'Dias úteis do mês',
+    description: 'Dias úteis (segunda a sexta, como o DIATRABALHOTOTAL da planilha) do mês da base e quantos já passaram até hoje, como o NETWORKDAYS até TODAY() da planilha.',
+    inputs: ['vendas_2026'],
+    fn: (vendas) => {
+      const FERIADOS = [];
+      const ultima = vendas.reduce((m, r) => (r.data > m ? r.data : m), '');
+      if (!ultima) return [];
+      const [y, mo] = ultima.split('-').map(Number);
+      const util = (d) => { const wd = d.getUTCDay(); return wd > 0 && wd < 6 && !FERIADOS.includes(d.toISOString().slice(0, 10)); };
+      // Igual à planilha: dias úteis do dia 1 até HOJE (NETWORKDAYS até TODAY()); mês já fechado conta o mês inteiro.
+      const n = new Date();
+      const hoje = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+      const corte = hoje.slice(0, 7) === ultima.slice(0, 7) ? hoje : hoje > ultima ? '9999-12-31' : ultima;
+      let uteis = 0, mes = 0;
+      for (let d = new Date(Date.UTC(y, mo - 1, 1)); d.getUTCMonth() === mo - 1; d.setUTCDate(d.getUTCDate() + 1)) {
+        if (!util(d)) continue;
+        mes++;
+        if (d.toISOString().slice(0, 10) <= corte) uteis++;
+      }
+      return [{ ultima_venda: ultima, dias_mes: mes, dias_decorridos: Math.max(1, uteis), feriados: FERIADOS.join(',') }];
+    }
+  });
+
+  dash.calc('kpis', {
+    title: 'Totais do mês',
+    description: 'Faturado, sell-out, meta, cobertura, crescimento vs 2025 e devoluções, com os filtros aplicados.',
+    inputs: ['vendas_2026', 'vendas_2025', 'metas_rca', 'calendario', 'devolucoes'],
+    fn: (vendas, vendas2025, metas, calendario, devolucoes) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+      const clientes = (rows) => new Set(rows.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
+      const cal = calendario[0];
+      if (!cal) return [];
+      const v = vendas.filter(noFiltro), a = vendas2025.filter(noFiltro), m = metas.filter(noFiltro), dv = devolucoes.filter(noFiltro);
+      const real = soma(v, 'valor_real'), meta = soma(m, 'meta_sellout'), real25 = soma(a, 'valor_real'), faturado = soma(v.filter((r) => r.origem !== 'A_FATURAR'), 'valor_real'), bruto = soma(v, 'valor_vendido');
+      const pos = clientes(v), pos_meta = Math.round(soma(m, 'meta_pos')), pos25 = clientes(a), devol = soma(dv, 'valor');
+      const tendencia = real / cal.dias_decorridos * cal.dias_mes;
+      return [{ faturado, real, meta, pct: meta ? real / meta : null, tendencia, tend_pct: meta ? tendencia / meta : null, pos, pos_meta, pos_pct: pos_meta ? pos / pos_meta : null,
+        real_2025: real25, cresc: real25 ? real / real25 - 1 : null, pos_2025: pos25, devolucao: devol, devol_pct: bruto ? devol / bruto : null }];
+    }
+  });
+
+  dash.calc('pilares', {
+    title: 'Indicadores por pilar',
+    description: 'Sell-out e cobertura do total, Heinz, INNO, condimentos e top contas contra as metas; mix obrigatório das top contas.',
+    inputs: ['vendas_2026', 'metas_rca', 'top_contas', 'calendario'],
+    fn: (vendas, metas, topContas, calendario) => {
+      const MIX_META = 6;
+      const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+      const cal = calendario[0];
+      if (!cal) return [];
+      const k = cal.dias_mes / cal.dias_decorridos;
+      const v = vendas.filter(noFiltro), m = metas.filter(noFiltro);
+      const linha = (pilar, nome, rows, meta, cob_meta) => {
+        const real = soma(rows, 'valor_real');
+        const cob = new Set(rows.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
+        cob_meta = Math.round(cob_meta);
+        return { pilar, nome, meta, real, gap: real - meta, pct: meta ? real / meta : null, tend_pct: meta ? real * k / meta : null,
+          cob_meta, cob, cob_gap: cob - cob_meta, cob_pct: cob_meta ? cob / cob_meta : null, cob_tend_pct: cob_meta ? cob * k / cob_meta : null };
+      };
+      const tops = topContas.filter(noFiltro);
+      const idsTop = new Set(tops.map((t) => t.cod_cliente));
+      const vTop = vendas.filter((r) => idsTop.has(r.cod_cliente));
+      const top = linha('top_contas', 'Top contas', vTop, soma(tops, 'meta_sellout'), soma(tops, 'meta_pos'));
+      const skusPorCliente = d3.rollup(vTop.filter((r) => r.filtro_gerencia === '1'), (g) => new Set(g.filter((r) => SKUS_TOP.includes(r.produto)).map((r) => r.produto)).size, (r) => r.cod_cliente);
+      top.mix_meta = MIX_META;
+      top.mix_real = skusPorCliente.size ? d3.mean(Array.from(skusPorCliente.values())) : 0;
+      top.mix_pct = top.mix_real / MIX_META;
+      return [
+        linha('total', 'Total', v, soma(m, 'meta_sellout'), soma(m, 'meta_pos')),
+        linha('heinz', 'Heinz', v.filter((r) => r.marca === 'HEINZ'), soma(m, 'meta_heinz'), soma(m, 'pos_heinz')),
+        linha('inno', 'INNO', v.filter((r) => r.inno === '1'), soma(m, 'meta_inno'), soma(m, 'pos_inno')),
+        linha('condimentos', 'Condimentos Heinz', v.filter((r) => r.condimentos === '1'), soma(m, 'meta_condimentos'), soma(m, 'pos_condimentos')),
+        top
+      ];
+    }
+  });
+
+  dash.calc('marcas', {
+    title: 'Meta x realizado por marca',
+    description: 'Sell-out e cobertura de Heinz, Quero e Hemmer contra a soma das metas dos RCAs, com a tendência do mês.',
+    inputs: ['vendas_2026', 'metas_rca', 'calendario'],
+    fn: (vendas, metas, calendario) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+      const cal = calendario[0];
+      if (!cal) return [];
+      const k = cal.dias_mes / cal.dias_decorridos;
+      const v = vendas.filter(noFiltro), m = metas.filter(noFiltro);
+      return [['HEINZ', 'heinz'], ['QUERO', 'quero'], ['HEMMER', 'hemmer']].map(([marca, key]) => {
+        const s = v.filter((r) => r.marca === marca);
+        const real = soma(s, 'valor_real'), meta = soma(m, 'meta_' + key);
+        const cob = new Set(s.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size, cob_meta = Math.round(soma(m, 'pos_' + key));
+        return { marca, meta, real, pct: meta ? real / meta : null, tendencia: real * k, cob_meta, cob, cob_pct: cob_meta ? cob / cob_meta : null, cob_tendencia: cob * k };
+      });
+    }
+  });
+
+  dash.calc('categorias_ano', {
+    title: 'Crescimento vs 2025 por categoria',
+    description: 'Sell-out, positivação (clientes) e caixas vendidas por categoria no mês, em 2026 e no ano anterior, como a tabela VS ANO ANTERIOR da planilha. Categorias sem sobreposição: INNO; Condimentos (exceto Promopack); o resto pela marca (Heinz, Hemmer, Quero). A última linha é o total.',
+    inputs: ['vendas_2026', 'vendas_2025'],
+    fn: (vendas, vendas2025) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const cat = (r) => (r.inno === '1' ? 'INNO' : r.condimentos === '1' && r.categoria !== 'PROMOPACK' ? 'CONDIMENTOS' : r.marca);
+      const ORDEM = ['HEINZ', 'CONDIMENTOS', 'HEMMER', 'QUERO', 'INNO'];
+      const v = vendas.filter(noFiltro), a = vendas2025.filter(noFiltro);
+      const tx = (x, y) => (y ? x / y - 1 : null);
+      const linha = (categoria, s26, s25) => {
+        const real_2026 = d3.sum(s26, (r) => +r.valor_real || 0), real_2025 = d3.sum(s25, (r) => +r.valor_real || 0);
+        const pos_2026 = new Set(s26.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size, pos_2025 = new Set(s25.map((r) => r.cod_cliente)).size;
+        const cx_2026 = d3.sum(s26, (r) => +r.caixas || 0), cx_2025 = d3.sum(s25, (r) => +r.caixas || 0);
+        return { categoria, real_2025, real_2026, cresc: tx(real_2026, real_2025), pos_2025, pos_2026, pos_cresc: tx(pos_2026, pos_2025), cx_2025, cx_2026, cx_cresc: tx(cx_2026, cx_2025) };
+      };
+      return [...ORDEM.map((c) => linha(c, v.filter((r) => cat(r) === c), a.filter((r) => cat(r) === c))), linha('TOTAL', v, a)];
+    }
+  });
+
+  dash.calc('equipes', {
+    title: 'Ranking por equipe',
+    description: 'Cada supervisão com o total da equipe e, abaixo, seus RCAs: sell-out, cobertura e % das metas de Heinz, condimentos e INNO.',
+    inputs: ['vendas_2026', 'metas_rca', 'calendario'],
+    fn: (vendas, metas, calendario) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const cal = calendario[0];
+      if (!cal) return [];
+      const k = cal.dias_mes / cal.dias_decorridos;
+      const v = vendas.filter(noFiltro), m = metas.filter(noFiltro);
+      const linha = (chave, tipo, nome, sup, vs, ms) => {
+        const sum = (rows, f) => d3.sum(rows, (r) => r[f]);
+        const real = sum(vs, 'valor_real'), meta = sum(ms, 'meta_sellout'), cob_meta = Math.round(sum(ms, 'meta_pos'));
+        const cob = new Set(vs.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
+        const pctDe = (f, key) => { const mt = sum(ms, key); return mt ? d3.sum(vs.filter(f), (r) => r.valor_real) / mt : null; };
+        const pct = meta ? real / meta : null, tend_pct = meta ? real * k / meta : null;
+        const situacao = !meta ? 'Sem meta' : pct >= 1 ? 'Meta batida' : tend_pct >= 1 ? 'No ritmo' : tend_pct >= 0.85 ? 'Atenção' : 'Abaixo';
+        return { chave, tipo, nome, supervisor: sup, meta, real, pct, tend_pct, cob_meta, cob, cob_pct: cob_meta ? cob / cob_meta : null,
+          heinz_pct: pctDe((r) => r.marca === 'HEINZ', 'meta_heinz'), cond_pct: pctDe((r) => r.condimentos === '1', 'meta_condimentos'), inno_pct: pctDe((r) => r.inno === '1', 'meta_inno'), situacao };
+      };
+      const sups = Array.from(new Set([...m.map((r) => r.supervisor), ...v.map((r) => r.supervisor)]));
+      const blocos = sups.map((sup) => {
+        const vs = v.filter((r) => r.supervisor === sup), ms = m.filter((r) => r.supervisor === sup);
+        const cab = linha('SUP|' + sup, 'supervisao', sup, sup, vs, ms);
+        const rcas = Array.from(new Set([...ms.map((r) => r.cod_rca), ...vs.map((r) => r.cod_rca)])).map((cod) => {
+          const mr = ms.filter((r) => r.cod_rca === cod), vr = vs.filter((r) => r.cod_rca === cod);
+          return linha('RCA|' + cod, 'rca', (mr[0] || vr[0]).rca, sup, vr, mr);
+        }).sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.real - a.real);
+        return { cab, rcas };
+      }).sort((a, b) => (b.cab.pct ?? -1) - (a.cab.pct ?? -1) || b.cab.real - a.cab.real);
+      return blocos.flatMap((b) => [b.cab, ...b.rcas]);
+    }
+  });
+
+  dash.calc('diario', {
+    title: 'Sell-out por dia',
+    description: 'Venda de cada dia, acumulado do mês e ritmo da meta por dia útil.',
+    inputs: ['vendas_2026', 'metas_rca', 'calendario'],
+    fn: (vendas, metas, calendario) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const cal = calendario[0];
+      if (!cal) return [];
+      const feriados = String(cal.feriados).split(',');
+      const meta = metas.filter(noFiltro).reduce((s, r) => s + (+r.meta_sellout || 0), 0);
+      const porDia = d3.rollup(vendas.filter(noFiltro), (g) => d3.sum(g, (r) => r.valor_real), (r) => r.data);
+      const ultima = cal.ultima_venda;
+      const [y, mo] = ultima.split('-').map(Number);
+      const out = [];
+      let acumulado = 0, uteis = 0;
+      for (let d = new Date(Date.UTC(y, mo - 1, 1)); d.toISOString().slice(0, 10) <= ultima; d.setUTCDate(d.getUTCDate() + 1)) {
+        const iso = d.toISOString().slice(0, 10), wd = d.getUTCDay();
+        if (wd > 0 && wd < 6 && !feriados.includes(iso)) uteis++;
+        const dia = porDia.get(iso) || 0;
+        acumulado += dia;
+        const du = Math.min(uteis, cal.dias_mes);
+        out.push({ data: iso, dia, acumulado, dia_util: du, ritmo_meta: meta / cal.dias_mes * du, meta });
+      }
+      return out;
+    }
+  });
+
+  dash.calc('cidades', {
+    title: 'Cidades: 2026 x 2025',
+    description: 'Sell-out e clientes das 15 cidades que mais venderam no mês, comparados com a base do ano anterior.',
+    inputs: ['vendas_2026', 'vendas_2025'],
+    fn: (vendas, vendas2025) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const agrega = (rows) => d3.rollup(rows.filter(noFiltro), (g) => ({ real: d3.sum(g, (r) => r.valor_real), pos: new Set(g.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size }), (r) => (r.cidade && r.cidade !== '0' ? r.cidade : 'SEM CIDADE'));
+      const c26 = agrega(vendas), c25 = agrega(vendas2025);
+      return Array.from(c26, ([cidade, x]) => {
+        const y = c25.get(cidade);
+        return { cidade, real_2026: x.real, real_2025: y ? y.real : 0, cresc: y && y.real ? x.real / y.real - 1 : null, pos_2026: x.pos, pos_2025: y ? y.pos : 0 };
+      }).sort((a, b) => b.real_2026 - a.real_2026).slice(0, 15);
+    }
+  });
+
+  dash.calc('mix', {
+    title: 'Mix obrigatório por supervisão',
+    description: 'Clientes da carteira por situação no mix obrigatório (8 SKUs), conforme as compras do mês.',
+    inputs: ['mix_obrigatorio', 'vendas_2026'],
+    fn: (carteira, vendas) => {
+      const OBRIGATORIOS = ['K.HEINZ KETCHUP HEINZ FP 260 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MAIONESE HEINZ FP 215 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR', 'K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ EXT DE TOMATE QUERO TP 130 GR'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const compras = d3.rollup(vendas.filter((r) => r.filtro_gerencia === '1'), (g) => ({ obg: g.some((r) => OBRIGATORIOS.includes(r.produto)), outros: g.some((r) => !OBRIGATORIOS.includes(r.produto)) }), (r) => r.cod_cliente);
+      const status = (c) => { const x = compras.get(c.cod_cliente); if (!x) return 'a_positivar'; if (x.obg && x.outros) return 'mix_kraft'; if (x.obg) return 'apenas_obgt'; return 'apenas_kraft'; };
+      const linhas = new Map();
+      for (const c of carteira.filter(noFiltro)) {
+        if (!linhas.has(c.supervisor)) linhas.set(c.supervisor, { supervisor: c.supervisor, carteira: 0, mix_kraft: 0, apenas_obgt: 0, apenas_kraft: 0, a_positivar: 0 });
+        const l = linhas.get(c.supervisor);
+        l.carteira++; l[status(c)]++;
+      }
+      return Array.from(linhas.values()).map((l) => ({ ...l, pct_com_obrigatorio: l.carteira ? (l.mix_kraft + l.apenas_obgt) / l.carteira : null }))
+        .sort((a, b) => (b.pct_com_obrigatorio ?? 0) - (a.pct_com_obrigatorio ?? 0));
+    }
+  });
+
+  dash.calc('devol_rca', {
+    title: 'Devoluções por RCA',
+    description: 'Os 10 RCAs com maior valor devolvido no mês.',
+    inputs: ['devolucoes'],
+    fn: (devolucoes) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      return Array.from(d3.rollup(devolucoes.filter(noFiltro), (g) => ({ rca: g[0].rca, supervisor: g[0].supervisor, valor: d3.sum(g, (r) => r.valor), clientes: new Set(g.map((r) => r.cod_cliente)).size }), (r) => r.cod_rca).values())
+        .sort((a, b) => b.valor - a.valor).slice(0, 10);
+    }
+  });
+
+  dash.calc('devol_produto', {
+    title: 'Produtos mais devolvidos',
+    description: 'Os 8 produtos com maior valor devolvido no mês.',
+    inputs: ['devolucoes'],
+    fn: (devolucoes) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      return Array.from(d3.rollup(devolucoes.filter(noFiltro), (g) => ({ produto: g[0].produto.replace(/^K\.HEINZ /, ''), qtd: d3.sum(g, (r) => r.qtd), valor: d3.sum(g, (r) => r.valor) }), (r) => r.cod_produto).values())
+        .sort((a, b) => b.valor - a.valor).slice(0, 8);
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fmt, brlShort, tone, tones, ok, MESES, C } = window.kh;
+    const toneColor = (t) => (t === 'ok' ? C.ok : t === 'warn' ? C.warn : t === 'bad' ? C.bad : C.muted);
+    const ACC = { total: C.navy, heinz: C.red, inno: C.mustard, condimentos: C.tomato, top_contas: C.burgundy };
+
+    function rowFor(el, rows) {
+      if (el.dataset.where) {
+        const [k, v] = el.dataset.where.split('=');
+        return rows.find((r) => String(r[decodeURIComponent(k)]) === decodeURIComponent(v));
+      }
+      return rows[+(el.dataset.row || 0)];
+    }
+    dash.draw('pv', (el) => {
+      const d = dash.data(el.dataset.source);
+      const row = d.status === 'ok' && Array.isArray(d.data) ? rowFor(el, d.data) : null;
+      const v = row ? row[el.dataset.field] : null;
+      const f = fmt[el.dataset.fmt] || String;
+      el.textContent = ok(v) || (typeof v === 'string' && v) ? f(v) : '—';
+      if (el.dataset.tone && tones[el.dataset.tone]) el.setAttribute('data-tone', tones[el.dataset.tone](v));
+    });
+    dash.draw('meter', (el) => {
+      const d = dash.data('pilares');
+      const row = d.status === 'ok' ? rowFor(el, d.data) : null;
+      const v = row ? row[el.dataset.field] : null;
+      el.replaceChildren();
+      if (!ok(v)) return;
+      const s = document.createElement('span');
+      s.style.width = Math.max(0, Math.min(1, v)) * 100 + '%';
+      s.style.background = toneColor(tone(v));
+      el.appendChild(s);
+    });
+    dash.draw('ring', (el) => {
+      const d = dash.data('pilares');
+      const row = d.status === 'ok' ? rowFor(el, d.data) : null;
+      el.replaceChildren();
+      if (!row || !ok(row.pct)) return;
+      const p = row.pct, R = 24, c = 2 * Math.PI * R;
+      const svg = d3.select(el).append('svg').attr('viewBox', '0 0 58 58').attr('role', 'img').attr('aria-label', `${fPct(p)} da meta atingido`);
+      svg.append('circle').attr('cx', 29).attr('cy', 29).attr('r', R).attr('fill', 'none').attr('stroke', C.track).attr('stroke-width', 6);
+      svg.append('circle').attr('cx', 29).attr('cy', 29).attr('r', R).attr('fill', 'none').attr('stroke', ACC[row.pilar] || C.navy).attr('stroke-width', 6)
+        .attr('stroke-linecap', 'round').attr('stroke-dasharray', `${c * Math.min(1, Math.max(0, p))} ${c}`).attr('transform', 'rotate(-90 29 29)');
+      svg.append('text').attr('x', 29).attr('y', 30).attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
+        .style('font-size', p >= 10 ? '10px' : '12px').style('font-weight', 800).style('fill', toneColor(tone(p))).style('font-family', 'var(--font-anthropic-sans)').text(fPct(p));
+    });
+    dash.draw('mes', (el) => {
+      const d = dash.data('calendario');
+      const v = d.status === 'ok' && d.data[0] ? d.data[0].ultima_venda : '';
+      if (!v) { el.textContent = '—'; return; }
+      const [y, m] = v.split('-');
+      el.textContent = MESES[+m - 1] + '/' + y;
+    });
+    dash.draw('selecao', (el) => { const p = dash.params(); el.textContent = p.supervisor || p.gerente || 'todas'; });
+
+    dash.draw('f_gerente', (sel) => {
+      const d = dash.data('metas_rca');
+      const nomes = d.status === 'ok' ? Array.from(new Set(d.data.map((r) => r.gerente))).sort() : [];
+      sel.replaceChildren(new Option('TODAS', ''), ...nomes.map((n) => new Option(n, n)));
+      sel.value = dash.params().gerente || '';
+      sel.onchange = () => dash.setParams({ gerente: sel.value || null, supervisor: null });
+    });
+    dash.draw('f_supervisor', (sel) => {
+      const d = dash.data('metas_rca');
+      const g = dash.params().gerente || '';
+      const nomes = d.status === 'ok' ? Array.from(new Set(d.data.filter((r) => !g || r.gerente === g).map((r) => r.supervisor))).sort() : [];
+      sel.replaceChildren(new Option('Todas as equipes', ''), ...nomes.map((n) => new Option(n, n)));
+      sel.value = dash.params().supervisor || '';
+      sel.onchange = () => dash.setParams({ supervisor: sel.value || null });
+    });
+    document.querySelectorAll('#f-limpar').forEach((b) => b.addEventListener('click', () => dash.setParams({ gerente: null, supervisor: null })));
+    dash.onData(() => { const p = dash.params(); document.querySelectorAll('#f-limpar').forEach((b) => { b.hidden = !(p.gerente || p.supervisor); }); });
+
+    function td(text, cls, t) { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; if (t) c.setAttribute('data-tone', t); return c; }
+    function pctCell(v, bar) {
+      const c = document.createElement('td');
+      if (!ok(v)) { c.textContent = '—'; return c; }
+      c.setAttribute('data-tone', tone(v));
+      if (bar) { const b = document.createElement('span'); b.className = 'kh-bar-in'; const i = document.createElement('i'); i.style.width = Math.min(1, Math.max(0, v)) * 100 + '%'; b.appendChild(i); c.appendChild(b); }
+      c.appendChild(document.createTextNode(fPct(v)));
+      return c;
+    }
+    function tableDraw(name, src, rowFn, cols) {
+      dash.draw(name, (tb) => {
+        const d = dash.data(src);
+        tb.replaceChildren();
+        const msg = (t) => { const tr = document.createElement('tr'); const c = td(t, 'l kh-empty'); c.colSpan = cols; tr.appendChild(c); tb.appendChild(tr); };
+        if (d.status === 'loading') return msg('Carregando…');
+        if (d.status === 'error') return msg('Não foi possível carregar estes dados.');
+        if (d.status !== 'ok') return msg('—');
+        if (!d.data.length) return msg('Nenhum dado para o filtro escolhido.');
+        d.data.forEach((r) => tb.appendChild(rowFn(r)));
+      });
+    }
+    const sitTone = { 'Meta batida': 'ok', 'No ritmo': 'ok', 'Atenção': 'warn', 'Abaixo': 'bad', 'Sem meta': 'none' };
+    tableDraw('t_equipes', 'equipes', (r) => {
+      const tr = document.createElement('tr');
+      tr.className = r.tipo === 'supervisao' ? 'sup' : 'rca';
+      tr.setAttribute('data-key', encodeURIComponent(r.chave));
+      const sit = document.createElement('td'); sit.className = 'l';
+      const pill = document.createElement('span'); pill.className = 'kh-pill'; pill.setAttribute('data-tone', sitTone[r.situacao] || 'none'); pill.textContent = r.situacao; sit.appendChild(pill);
+      tr.append(td(r.nome, 'l'), td(r.meta ? fBrl(r.meta) : '—'), td(fBrl(r.real)), pctCell(r.pct, true), td(ok(r.tend_pct) ? fPct(r.tend_pct) : '—', '', tone(r.tend_pct)),
+        td(r.cob_meta ? fInt(r.cob_meta) : '—'), td(fInt(r.cob)), pctCell(r.cob_pct, true), pctCell(r.heinz_pct), pctCell(r.cond_pct), pctCell(r.inno_pct), sit);
+      return tr;
+    }, 12);
+    tableDraw('t_vs_ano', 'categorias_ano', (r) => {
+      const tr = document.createElement('tr');
+      if (r.categoria === 'TOTAL') tr.className = 'tot';
+      tr.setAttribute('data-key', encodeURIComponent(r.categoria));
+      const pc = (x) => td(ok(x) ? fPct(x) : '—', 'pc', ok(x) ? (x >= 0 ? 'ok' : 'bad') : '');
+      tr.append(td(r.categoria, 'l cat'), td(fBrl2(r.real_2025)), td(fBrl2(r.real_2026), 'cur'), pc(r.cresc), td(fInt(r.pos_2025)), td(fInt(r.pos_2026), 'cur'), pc(r.pos_cresc), td(fInt(r.cx_2025)), td(fInt(r.cx_2026), 'cur'), pc(r.cx_cresc));
+      return tr;
+    }, 10);
+    tableDraw('t_cidades', 'cidades', (r) => {
+      const tr = document.createElement('tr');
+      tr.append(td(r.cidade, 'l'), td(fBrl(r.real_2026)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), td(ok(r.cresc) ? fPctS(r.cresc) : 'nova', '', ok(r.cresc) ? (r.cresc >= 0 ? 'ok' : 'bad') : ''), td(fInt(r.pos_2026)), td(fInt(r.pos_2025)));
+      return tr;
+    }, 6);
+    tableDraw('t_devol_rca', 'devol_rca', (r) => { const tr = document.createElement('tr'); tr.append(td(r.rca, 'l'), td(r.supervisor, 'l'), td(fBrl(r.valor)), td(fInt(r.clientes))); return tr; }, 4);
+    tableDraw('t_devol_prod', 'devol_produto', (r) => { const tr = document.createElement('tr'); tr.append(td(r.produto, 'l'), td(fInt(r.qtd)), td(fBrl(r.valor))); return tr; }, 3);
+
+    function chartState(el, d) {
+      if (d.status === 'ok' && d.data && d.data.length) return true;
+      el.replaceChildren();
+      const p = document.createElement('p'); p.className = 'kh-empty';
+      p.textContent = d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar este gráfico.' : d.status === 'ok' ? 'Nenhum dado para o filtro escolhido.' : '—';
+      el.appendChild(p);
+      return false;
+    }
+    function tooltip(el) {
+      const tip = document.createElement('div'); tip.className = 'kh-tip'; tip.hidden = true; el.appendChild(tip);
+      return {
+        show(lines, x, y) {
+          tip.replaceChildren(...lines.map(([a, b]) => { const div = document.createElement('div'); const s = document.createElement('span'); s.textContent = a + ' '; div.append(s, document.createTextNode(b)); return div; }));
+          tip.hidden = false;
+          const w = tip.offsetWidth;
+          tip.style.left = Math.max(0, Math.min(el.clientWidth - w, x - w / 2)) + 'px';
+          tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + 'px';
+        },
+        hide() { tip.hidden = true; }
+      };
+    }
+
+    // Linha pontilhada de % (tendência ou crescimento) sobre as barras, como no painel da planilha.
+    function pctLine(svg, pts, y0, y1) {
+      const vals = pts.filter((p) => ok(p.v));
+      if (!vals.length) return;
+      const lo = Math.min(0, d3.min(vals, (p) => p.v)), hi = Math.max(0.01, d3.max(vals, (p) => p.v));
+      const y = d3.scaleLinear().domain([lo, hi]).range([y0, y1]);
+      svg.append('path').datum(vals).attr('fill', 'none').attr('stroke', C.red).attr('stroke-width', 2.5).attr('stroke-dasharray', '1 4').attr('stroke-linecap', 'round')
+        .attr('d', d3.line().curve(d3.curveMonotoneX).x((p) => p.x).y((p) => y(p.v)));
+      vals.forEach((p) => {
+        const t = svg.append('text').attr('x', p.x).attr('y', y(p.v) - 8).attr('text-anchor', 'middle').style('font-size', '10px').style('font-weight', 800)
+          .style('fill', C.fg).style('paint-order', 'stroke').style('stroke', '#fff').style('stroke-width', '4px').style('stroke-linejoin', 'round').text(p.label);
+        if (y(p.v) - 18 < 0) t.attr('y', y(p.v) + 16);
+      });
+    }
+
+    dash.draw('c_marca', (el) => {
+      const d = dash.data('marcas');
+      if (!chartState(el, d)) return;
+      const cob = el.dataset.kind === 'cobertura';
+      const rows = d.data.map((r) => cob
+        ? { nome: r.marca, meta: r.cob_meta, real: r.cob, tend: r.cob_tendencia, pct: r.cob_pct, f: fInt, ff: fInt }
+        : { nome: r.marca, meta: r.meta, real: r.real, tend: r.tendencia, pct: r.pct, f: brlShort, ff: fBrl });
+      el.replaceChildren();
+      const W = el.clientWidth || 340, H = 240, top = 26, bottom = 42;
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', cob ? 'Barras de meta e clientes atendidos por marca' : 'Barras de meta e sell-out realizado por marca');
+      const x0 = d3.scaleBand().domain(rows.map((r) => r.nome)).range([0, W]).paddingInner(0.3).paddingOuter(0.06);
+      const x1 = d3.scaleBand().domain(['meta', 'real']).range([0, x0.bandwidth()]).padding(0.1);
+      const y = d3.scaleLinear().domain([0, (d3.max(rows, (r) => Math.max(r.meta, r.real)) || 1) * 1.1]).range([H - bottom, top]);
+      svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', H - bottom).attr('y2', H - bottom).attr('stroke', '#cfcac2');
+      const tip = tooltip(el);
+      rows.forEach((r) => {
+        const g = svg.append('g').attr('transform', `translate(${x0(r.nome)},0)`);
+        const probe = g.append('text').attr('class', 'kh-vl').style('font-size', '10px').text(r.f(Math.max(r.meta, r.real)));
+        const both = x1.bandwidth() >= probe.node().getComputedTextLength() + 4;
+        probe.remove();
+        if (!both) g.append('text').attr('class', 'kh-vl').attr('x', x0.bandwidth() / 2).attr('y', y(Math.max(r.meta, r.real, r.tend)) - 6).attr('text-anchor', 'middle').style('font-size', '10px').text(r.f(r.real));
+        [['meta', C.red], ['real', C.navy]].forEach(([k, color]) => {
+          const val = r[k];
+          g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth()).attr('y', y(val)).attr('height', Math.max(0, y(0) - y(val))).attr('rx', 4).attr('fill', color);
+          if (both) g.append('text').attr('class', 'kh-vl').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', y(val) - 5).attr('text-anchor', 'middle').style('font-size', '10px').text(r.f(val));
+        });
+        g.append('text').attr('class', 'kh-xl').attr('x', x0.bandwidth() / 2).attr('y', H - bottom + 16).attr('text-anchor', 'middle').text(r.nome);
+        g.append('text').attr('x', x0.bandwidth() / 2).attr('y', H - bottom + 32).attr('text-anchor', 'middle').style('font-weight', 800).style('fill', toneColor(tone(r.pct))).text(ok(r.pct) ? fPct1(r.pct) : '—');
+        g.append('rect').attr('x', 0).attr('y', 0).attr('width', x0.bandwidth()).attr('height', H).attr('fill', 'transparent')
+          .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.show([[r.nome, ''], ['Meta', r.ff(r.meta)], [cob ? 'Clientes' : 'Realizado', r.ff(r.real)], ['Tendência', r.ff(Math.round(r.tend))], ['Atingido', ok(r.pct) ? fPct1(r.pct) : '—']], px, py); })
+          .on('pointerleave', () => tip.hide());
+      });
+      pctLine(svg, rows.map((r) => { const v = r.meta ? r.tend / r.meta : null; return { x: x0(r.nome) + x0.bandwidth() / 2, v, label: ok(v) ? fPct(v) : '' }; }), H - bottom - 14, top + 4);
+    });
+
+    dash.draw('c_ano', (el) => {
+      const d = dash.data('categorias_ano');
+      if (!chartState(el, d)) return;
+      const rows = d.data.filter((r) => r.categoria !== 'TOTAL');
+      el.replaceChildren();
+      const W = el.clientWidth || 340, H = 240, top = 30, bottom = 26;
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', 'Barras de sell-out por categoria em 2025 e 2026, com o crescimento percentual');
+      const x0 = d3.scaleBand().domain(rows.map((r) => r.categoria)).range([0, W]).paddingInner(0.25).paddingOuter(0.04);
+      const x1 = d3.scaleBand().domain(['a', 'b']).range([0, x0.bandwidth()]).padding(0.1);
+      const y = d3.scaleLinear().domain([0, (d3.max(rows, (r) => Math.max(r.real_2025, r.real_2026)) || 1) * 1.05]).range([H - bottom, top]);
+      svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', H - bottom).attr('y2', H - bottom).attr('stroke', '#cfcac2');
+      const tip = tooltip(el);
+      const narrow = x0.bandwidth() < 56;
+      rows.forEach((r) => {
+        const g = svg.append('g').attr('transform', `translate(${x0(r.categoria)},0)`);
+        g.append('rect').attr('x', x1('a')).attr('width', x1.bandwidth()).attr('y', y(r.real_2025)).attr('height', Math.max(0, y(0) - y(r.real_2025))).attr('rx', 3).attr('fill', C.y25);
+        g.append('rect').attr('x', x1('b')).attr('width', x1.bandwidth()).attr('y', y(r.real_2026)).attr('height', Math.max(0, y(0) - y(r.real_2026))).attr('rx', 3).attr('fill', C.navy);
+        g.append('text').attr('class', 'kh-xl').attr('x', x0.bandwidth() / 2).attr('y', H - bottom + 16).attr('text-anchor', 'middle').style('font-size', narrow ? '9px' : null).text(narrow ? r.categoria.slice(0, 5) : r.categoria);
+        g.append('rect').attr('x', 0).attr('y', 0).attr('width', x0.bandwidth()).attr('height', H).attr('fill', 'transparent')
+          .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.show([[r.categoria, ''], ['2025', fBrl(r.real_2025)], ['2026', fBrl(r.real_2026)], ['Crescimento', ok(r.cresc) ? fPctS(r.cresc) : 'sem base em 2025']], px, py); })
+          .on('pointerleave', () => tip.hide());
+      });
+      pctLine(svg, rows.map((r) => ({ x: x0(r.categoria) + x0.bandwidth() / 2, v: r.cresc, label: ok(r.cresc) ? fPctS(r.cresc) : '' })), H - bottom - 14, top - 10);
+    });
+
+    dash.draw('c_diario', (el) => {
+      const d = dash.data('diario');
+      if (!chartState(el, d)) return;
+      const rows = d.data;
+      el.replaceChildren();
+      const W = el.clientWidth || 560, H = 260;
+      const meta = rows[0].meta;
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', 'Área do sell-out acumulado por dia do mês comparada ao ritmo necessário para bater a meta');
+      const y = d3.scaleLinear().domain([0, Math.max(d3.max(rows, (r) => r.acumulado), meta || 0) * 1.05 || 1]).nice().range([H - 26, 14]);
+      const yTicks = y.ticks(5);
+      const probe = svg.append('text').text(brlShort(yTicks[yTicks.length - 1]));
+      const lw = probe.node().getComputedTextLength() || 50; probe.remove();
+      const m = { l: lw + 10, r: 12 };
+      const parse = d3.utcParse('%Y-%m-%d');
+      const x = d3.scaleUtc().domain(d3.extent(rows, (r) => parse(r.data))).range([m.l, W - m.r]);
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(brlShort).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 70))).tickFormat(d3.utcFormat('%d/%m')).tickSizeOuter(0));
+      const grad = svg.append('defs').append('linearGradient').attr('id', 'kh-area').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+      grad.append('stop').attr('offset', '0%').attr('stop-color', C.navy).attr('stop-opacity', 0.22);
+      grad.append('stop').attr('offset', '100%').attr('stop-color', C.navy).attr('stop-opacity', 0.02);
+      svg.append('path').datum(rows).attr('fill', 'url(#kh-area)').attr('d', d3.area().x((r) => x(parse(r.data))).y0(y(0)).y1((r) => y(r.acumulado)));
+      if (meta) {
+        svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(meta)).attr('y2', y(meta)).attr('stroke', C.red).attr('stroke-width', 1.5);
+        svg.append('text').attr('x', m.l + 4).attr('y', y(meta) - 6).style('fill', C.red).style('font-weight', 800).text('Meta ' + brlShort(meta));
+        svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', C.ref).attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4').attr('d', d3.line().x((r) => x(parse(r.data))).y((r) => y(r.ritmo_meta)));
+      }
+      svg.append('path').datum(rows).attr('fill', 'none').attr('stroke', C.navy).attr('stroke-width', 2.5).attr('d', d3.line().x((r) => x(parse(r.data))).y((r) => y(r.acumulado)));
+      const last = rows[rows.length - 1];
+      svg.append('circle').attr('cx', x(parse(last.data))).attr('cy', y(last.acumulado)).attr('r', 4.5).attr('fill', C.navy);
+      svg.append('text').attr('class', 'kh-vl').attr('x', x(parse(last.data))).attr('y', y(last.acumulado) - 10).attr('text-anchor', 'end').text(brlShort(last.acumulado));
+      const tip = tooltip(el);
+      const focus = svg.append('circle').attr('r', 4).attr('fill', '#fff').attr('stroke', C.navy).attr('stroke-width', 2).style('display', 'none');
+      svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - 26).attr('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px] = d3.pointer(ev);
+          const r = rows[d3.bisector((q) => parse(q.data)).center(rows, x.invert(px))];
+          focus.style('display', null).attr('cx', x(parse(r.data))).attr('cy', y(r.acumulado));
+          const [cx, cy] = d3.pointer(ev, el);
+          tip.show([[fmt.date(r.data), ''], ['No dia', fBrl(r.dia)], ['Acumulado', fBrl(r.acumulado)], ['Ritmo da meta', fBrl(r.ritmo_meta)]], cx, cy);
+        })
+        .on('pointerleave', () => { focus.style('display', 'none'); tip.hide(); });
+    });
+
+    dash.draw('c_mix', (el) => {
+      const d = dash.data('mix');
+      if (!chartState(el, d)) return;
+      const rows = d.data;
+      el.replaceChildren();
+      const W = el.clientWidth || 560, band = 42, H = 8 + rows.length * band;
+      const keys = [['mix_kraft', 'Mix + Kraft', C.navy], ['apenas_obgt', 'Só obrigatório', C.mustard], ['apenas_kraft', 'Só Kraft', C.tomato], ['a_positivar', 'A positivar', '#e4e0d9']];
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', 'Barras empilhadas com a divisão dos clientes da carteira de cada supervisão por situação no mix obrigatório');
+      const tip = tooltip(el);
+      rows.forEach((r, i) => {
+        const y0 = 4 + i * band, g = svg.append('g');
+        if (W < 520) g.append('text').attr('x', 0).attr('y', y0 + 8).attr('dominant-baseline', 'middle').text(`${r.supervisor} · ${fPct(r.pct_com_obrigatorio)}`);
+        else {
+          g.append('text').attr('x', 0).attr('y', y0 + 8).attr('dominant-baseline', 'middle').style('fill', C.fg).style('font-weight', 700).text(r.supervisor);
+          g.append('text').attr('class', 'kh-vl').attr('x', W).attr('y', y0 + 8).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').text(`${fPct(r.pct_com_obrigatorio)} com obrigatório · ${fInt(r.carteira)} clientes`);
+        }
+        let acc = 0;
+        keys.forEach(([k, , color]) => {
+          const share = r.carteira ? r[k] / r.carteira : 0;
+          g.append('rect').attr('x', acc * W).attr('y', y0 + 17).attr('height', 14).attr('width', Math.max(0, share * W)).attr('fill', color);
+          acc += share;
+        });
+        g.append('rect').attr('x', 0).attr('y', y0).attr('width', W).attr('height', band).attr('fill', 'transparent')
+          .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); tip.show([[r.supervisor, `· ${fInt(r.carteira)} clientes`], ...keys.map(([k, label]) => [label, `${fInt(r[k])} (${fPct(r.carteira ? r[k] / r.carteira : 0)})`])], px, py); })
+          .on('pointerleave', () => tip.hide());
+      });
+    });
+  })();
+</script>
+
+<script>
+  dash.calc('ranking_rca', {
+    title: 'Ranking de RCAs',
+    description: 'Todos os RCAs com meta, do maior para o menor % da meta de sell-out.',
+    inputs: ['equipes'],
+    fn: (equipes) => equipes.filter((r) => r.tipo === 'rca' && r.meta > 0)
+      .sort((a, b) => b.pct - a.pct || b.real - a.real)
+      .map((r, i) => ({ posicao: i + 1, chave: r.chave, nome: r.nome, supervisor: r.supervisor, meta: r.meta, real: r.real, pct: r.pct, cob: r.cob, cob_pct: r.cob_pct, situacao: r.situacao }))
+  });
+
+  dash.calc('top_contas_status', {
+    title: 'Top contas por cliente',
+    description: 'Meta, realizado e SKUs obrigatórios de cada cliente top contas, começando pelos que não compraram.',
+    inputs: ['top_contas', 'vendas_2026'],
+    fn: (topContas, vendas) => {
+      const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const porCliente = d3.group(vendas.filter((r) => r.filtro_gerencia === '1'), (r) => r.cod_cliente);
+      const ordem = { 'Sem compra': 0, 'Abaixo da meta': 1, 'Meta batida': 2 };
+      return topContas.filter(noFiltro).map((t) => {
+        const vs = porCliente.get(t.cod_cliente) || [];
+        const meta = +t.meta_sellout || 0, real = d3.sum(vs, (r) => r.valor_real);
+        const skus = new Set(vs.filter((r) => SKUS_TOP.includes(r.produto)).map((r) => r.produto)).size;
+        const status = !vs.length ? 'Sem compra' : real >= meta ? 'Meta batida' : 'Abaixo da meta';
+        return { cod_cliente: t.cod_cliente, cliente: t.cliente, rca: t.rca, supervisor: t.supervisor, meta, real, pct: meta ? real / meta : null, gap: real - meta, skus, status };
+      }).sort((a, b) => ordem[a.status] - ordem[b.status] || a.gap - b.gap);
+    }
+  });
+
+  dash.calc('a_positivar', {
+    title: 'Clientes a positivar',
+    description: 'Clientes da carteira sem compra no mês, primeiro os que compraram na base do ano anterior, pelo valor (os 300 primeiros).',
+    inputs: ['mix_obrigatorio', 'vendas_2026', 'vendas_2025'],
+    fn: (carteira, vendas, vendas2025) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const compraram = new Set(vendas.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente));
+      const ano = d3.rollup(vendas2025, (g) => d3.sum(g, (r) => r.valor_real), (r) => r.cod_cliente);
+      return carteira.filter(noFiltro).filter((c) => !compraram.has(c.cod_cliente))
+        .map((c) => ({ cod_cliente: c.cod_cliente, cliente: c.cliente, cidade: c.cidade, rca: c.rca, supervisor: c.supervisor, valor_2025: ano.get(c.cod_cliente) || 0 }))
+        .sort((a, b) => b.valor_2025 - a.valor_2025 || a.cliente.localeCompare(b.cliente))
+        .slice(0, 300);
+    }
+  });
+
+  dash.calc('a_positivar_resumo', {
+    title: 'Resumo dos clientes a positivar',
+    description: 'Quantos clientes da carteira não compraram no mês e quantos deles compraram na base do ano anterior.',
+    inputs: ['mix_obrigatorio', 'vendas_2026', 'vendas_2025'],
+    fn: (carteira, vendas, vendas2025) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const compraram = new Set(vendas.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente));
+      const ano = d3.rollup(vendas2025, (g) => d3.sum(g, (r) => r.valor_real), (r) => r.cod_cliente);
+      const sem = carteira.filter(noFiltro).filter((c) => !compraram.has(c.cod_cliente));
+      const com25 = sem.filter((c) => (ano.get(c.cod_cliente) || 0) > 0);
+      return [{ total: sem.length, compraram_2025: com25.length, valor_2025: d3.sum(com25, (c) => ano.get(c.cod_cliente)) }];
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt, fBrl, fPct, tone, ok } = window.kh;
+    const td = (text, cls, t) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; if (t) c.setAttribute('data-tone', t); return c; };
+    const pctCell = (v) => { const c = document.createElement('td'); if (!ok(v)) { c.textContent = '—'; return c; } c.setAttribute('data-tone', tone(v)); const b = document.createElement('span'); b.className = 'kh-bar-in'; const i = document.createElement('i'); i.style.width = Math.min(1, Math.max(0, v)) * 100 + '%'; b.appendChild(i); c.append(b, document.createTextNode(fPct(v))); return c; };
+    function tableDraw(name, src, rowFn, cols) {
+      dash.draw(name, (tb) => {
+        const d = dash.data(src);
+        tb.replaceChildren();
+        const msg = (t) => { const tr = document.createElement('tr'); const c = td(t, 'l kh-empty'); c.colSpan = cols; tr.appendChild(c); tb.appendChild(tr); };
+        if (d.status === 'loading') return msg('Carregando…');
+        if (d.status === 'error') return msg('Não foi possível carregar estes dados.');
+        if (d.status !== 'ok') return msg('—');
+        if (!d.data.length) return msg('Nenhum cliente para o filtro escolhido.');
+        d.data.forEach((r) => tb.appendChild(rowFn(r)));
+      });
+    }
+    const pill = (text, t) => { const c = document.createElement('td'); c.className = 'l'; const s = document.createElement('span'); s.className = 'kh-pill'; s.setAttribute('data-tone', t); s.textContent = text; c.appendChild(s); return c; };
+    const sitTone = { 'Meta batida': 'ok', 'No ritmo': 'ok', 'Atenção': 'warn', 'Abaixo': 'bad', 'Sem meta': 'none' };
+
+    tableDraw('t_rcas', 'ranking_rca', (r) => {
+      const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.chave));
+      tr.append(td(fInt(r.posicao)), td(r.nome, 'l'), td(r.supervisor, 'l'), td(fBrl(r.meta)), td(fBrl(r.real)), pctCell(r.pct), td(fInt(r.cob)), pctCell(r.cob_pct), pill(r.situacao, sitTone[r.situacao] || 'none'));
+      return tr;
+    }, 9);
+    const topTone = { 'Sem compra': 'bad', 'Abaixo da meta': 'warn', 'Meta batida': 'ok' };
+    tableDraw('t_top', 'top_contas_status', (r) => {
+      const tr = document.createElement('tr');
+      tr.append(td(r.cliente, 'l'), td(r.rca, 'l'), td(r.supervisor, 'l'), td(fBrl(r.meta)), td(fBrl(r.real)), pctCell(r.pct), td((r.gap > 0 ? '+' : r.gap < 0 ? '−' : '') + fBrl(Math.abs(r.gap)), '', r.gap >= 0 ? 'ok' : 'bad'), td(fInt(r.skus)), pill(r.status, topTone[r.status]));
+      return tr;
+    }, 9);
+    tableDraw('t_positivar', 'a_positivar', (r) => {
+      const tr = document.createElement('tr');
+      tr.append(td(r.cliente, 'l'), td(r.cidade, 'l'), td(r.rca, 'l'), td(r.supervisor, 'l'), td(r.valor_2025 > 0 ? fBrl(r.valor_2025) : '—'));
+      return tr;
+    }, 5);
+
+    // navegação do menu
+    const pages = () => Array.from(document.querySelectorAll('.kh-page'));
+    function show(id) {
+      if (!pages().some((s) => s.id === id)) id = 'visao-geral';
+      pages().forEach((s) => { s.hidden = s.id !== id; });
+      document.querySelectorAll('[data-page]').forEach((b) => { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      document.querySelectorAll('[data-group]').forEach((gb) => {
+        const sub = document.getElementById(gb.dataset.group);
+        const has = !!(sub && sub.querySelector(`[data-page="${id}"]`));
+        gb.classList.toggle('is-active', has);
+        // só o grupo da aba aberta fica expandido, para o menu não crescer e rolar por cima da tela
+        if (sub) { sub.hidden = !has; gb.setAttribute('aria-expanded', String(has)); }
+      });
+      dash.setLink(id);
+    }
+    function fecharMenu() {
+      document.querySelectorAll('#menu').forEach((n) => n.classList.remove('is-open'));
+      document.querySelectorAll('#abrir-menu').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      const ativo = document.activeElement;
+      if (ativo && ativo.closest && ativo.closest('#menu')) ativo.blur();
+    }
+    document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.page); fecharMenu(); }));
+    document.querySelectorAll('#abrir-menu').forEach((b) => b.addEventListener('click', () => {
+      const nav = document.getElementById('menu');
+      if (!nav) return;
+      const abrir = !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', abrir);
+      b.setAttribute('aria-expanded', String(abrir));
+    }));
+    document.querySelectorAll('#menu').forEach((n) => n.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharMenu(); }));
+    document.querySelectorAll('[data-group]').forEach((gb) => gb.addEventListener('click', () => {
+      const sub = document.getElementById(gb.dataset.group);
+      if (!sub) return;
+      const open = gb.getAttribute('aria-expanded') === 'true';
+      if (open && gb.classList.contains('is-active')) { sub.hidden = true; gb.setAttribute('aria-expanded', 'false'); return; }
+      const first = sub.querySelector('[data-page]');
+      if (gb.classList.contains('is-active')) { sub.hidden = false; gb.setAttribute('aria-expanded', 'true'); return; }
+      if (first) show(first.dataset.page);
+      fecharMenu();
+      document.querySelectorAll('#menu').forEach((n) => { n.scrollTop = 0; });
+    }));
+    // o topo do menu lateral acompanha a altura do cabeçalho
+    const topo = document.getElementById('topo'), app = document.querySelector('.kh-app');
+    if (topo && app && window.ResizeObserver) new ResizeObserver(() => { app.style.setProperty('--kh-head-h', topo.offsetHeight + 'px'); }).observe(topo);    const inicial = (location.hash || '').slice(1);
+    if (inicial && inicial !== 'visao-geral') show(inicial);
+  })();
+</script>
+
+<script>
+  dash.calc('ranking_sup', {
+    title: 'Ranking por supervisão',
+    description: 'Meta e realizado de cada supervisão em sell-out total, sell-out Heinz, cobertura, positivação de condimentos e de INNO e mix obrigatório.',
+    inputs: ['vendas_2026', 'metas_rca'],
+    fn: (vendas, metas) => {
+      const MIX_META = 3;
+      const SKUS_MIX = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const v = vendas.filter(noFiltro), m = metas.filter(noFiltro);
+      const sum = (rows, f) => d3.sum(rows, (r) => +r[f] || 0);
+      const clientes = (rows) => new Set(rows.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
+      return Array.from(new Set(m.map((r) => r.supervisor))).map((sup) => {
+        const vs = v.filter((r) => r.supervisor === sup), ms = m.filter((r) => r.supervisor === sup);
+        const skus = d3.rollup(vs.filter((r) => r.filtro_gerencia === '1'), (g) => new Set(g.filter((r) => SKUS_MIX.includes(String(r.cod_produto))).map((r) => r.cod_produto)).size, (r) => r.cod_cliente);
+        return {
+          supervisor: sup,
+          sellout_meta: sum(ms, 'meta_sellout'), sellout_real: sum(vs, 'valor_real'),
+          heinz_meta: sum(ms, 'meta_heinz'), heinz_real: sum(vs.filter((r) => r.marca === 'HEINZ'), 'valor_real'),
+          cob_meta: Math.round(sum(ms, 'meta_pos')), cob_real: clientes(vs),
+          cond_meta: Math.round(sum(ms, 'pos_condimentos')), cond_real: clientes(vs.filter((r) => r.condimentos === '1')),
+          inno_meta: Math.round(sum(ms, 'pos_inno')), inno_real: clientes(vs.filter((r) => r.inno === '1')),
+          mix_meta: MIX_META, mix_real: skus.size ? d3.mean(Array.from(skus.values())) : 0
+        };
+      });
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt, fNum2, fPct, tone, ok, C } = window.kh;
+    const toneColor = (t) => (t === 'ok' ? C.ok : t === 'warn' ? C.warn : t === 'bad' ? C.bad : C.muted);
+    const NOMES = { sellout: 'Sell-out total', heinz: 'Sell-out Heinz', cob: 'Cobertura', cond: 'Positivação condimentos', inno: 'Positivação INNO', mix: 'Mix obrigatório' };
+    dash.draw('c_rank', (el) => {
+      const d = dash.data('ranking_sup');
+      el.replaceChildren();
+      const msg = (t) => { const p = document.createElement('p'); p.className = 'kh-empty'; p.textContent = t; el.appendChild(p); };
+      if (d.status === 'loading') return msg('Carregando…');
+      if (d.status === 'error') return msg('Não foi possível carregar este ranking.');
+      if (d.status !== 'ok' || !d.data.length) return msg('Nenhuma supervisão para o filtro escolhido.');
+      const k = el.dataset.metric;
+      const f = k === 'mix' ? fNum2 : fInt;
+      const rows = d.data.map((r) => ({ nome: r.supervisor, meta: r[k + '_meta'], real: r[k + '_real'] }))
+        .map((r) => ({ ...r, pct: r.meta ? r.real / r.meta : null }))
+        .sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+      const W = el.clientWidth || 340;
+      const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', `Ranking de supervisões em ${NOMES[k]}: barras de meta e realizado`);
+      const measure = (txt, cls) => { const t = svg.append('text').attr('class', cls || null).text(txt); const w = t.node().getComputedTextLength(); t.remove(); return w; };
+      const label = (r) => `${r.nome} · ${ok(r.pct) ? fPct(r.pct) : '—'}`;
+      const lw = d3.max(rows, (r) => measure(label(r))) || 100;
+      const vw = d3.max(rows, (r) => Math.max(measure(f(r.meta), 'kh-vl'), measure(f(r.real), 'kh-vl'))) || 40;
+      const stacked = W - lw < 170;
+      const band = stacked ? 52 : 44, x0 = stacked ? 0 : lw + 10, barTop = stacked ? 16 : 6, bh = 12;
+      const H = rows.length * band + 4;
+      svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+      const xMax = d3.max(rows, (r) => Math.max(r.meta, r.real)) || 1;
+      const x = d3.scaleLinear().domain([0, xMax]).range([0, Math.max(40, W - x0 - vw - 8)]);
+      const tip = document.createElement('div'); tip.className = 'kh-tip'; tip.hidden = true; el.appendChild(tip);
+      rows.forEach((r, i) => {
+        const y0 = 2 + i * band, g = svg.append('g');
+        const lab = g.append('text').attr('x', stacked ? 0 : lw).attr('y', stacked ? y0 + 8 : y0 + barTop + bh + 1).attr('text-anchor', stacked ? 'start' : 'end').attr('dominant-baseline', 'middle').style('fill', C.fg).style('font-weight', 700);
+        lab.append('tspan').text(r.nome + ' · ');
+        lab.append('tspan').style('fill', toneColor(tone(r.pct))).text(ok(r.pct) ? fPct(r.pct) : '—');
+        [['meta', C.red, 0], ['real', C.navy, 1]].forEach(([key, color, j]) => {
+          const yy = y0 + barTop + j * (bh + 2), w = Math.max(1, x(r[key]));
+          g.append('rect').attr('x', x0).attr('y', yy).attr('width', w).attr('height', bh).attr('rx', 2).attr('fill', color);
+          g.append('text').attr('class', 'kh-vl').attr('x', x0 + w + 4).attr('y', yy + bh / 2).attr('dominant-baseline', 'middle').style('font-size', '10px').text(f(r[key]));
+        });
+        g.append('rect').attr('x', 0).attr('y', y0).attr('width', W).attr('height', band).attr('fill', 'transparent')
+          .on('pointermove', (ev) => {
+            const [px, py] = d3.pointer(ev, el);
+            tip.replaceChildren(...[[r.nome, ''], ['Meta', f(r.meta)], ['Realizado', f(r.real)], ['Atingido', ok(r.pct) ? fPct(r.pct) : '—']].map(([a, b]) => { const div = document.createElement('div'); const s = document.createElement('span'); s.textContent = a + ' '; div.append(s, document.createTextNode(b)); return div; }));
+            tip.hidden = false;
+            tip.style.left = Math.max(0, Math.min(el.clientWidth - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px';
+            tip.style.top = Math.max(0, py - tip.offsetHeight - 12) + 'px';
+          })
+          .on('pointerleave', () => { tip.hidden = true; });
+      });
+    });
+  })();
+</script>
+
+<script>
+  dash.calc('cat_pilares', {
+    title: 'Dashboard geral por categoria',
+    description: 'Para o total Kraft Heinz e para Heinz, Condimentos, Hemmer, Quero e INNO: meta, realizado, evolução (% da meta), gap e tendência do mês, em sell-out e em cobertura (clientes com FILTRO GERÊNCIA = 1). Tendência = realizado ÷ dias úteis decorridos × dias úteis do mês.',
+    inputs: ['vendas_2026', 'metas_rca', 'calendario'],
+    fn: (vendas, metas, calendario) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const cal = calendario[0];
+      if (!cal) return [];
+      const k = cal.dias_mes / cal.dias_decorridos;
+      const v = vendas.filter(noFiltro), m = metas.filter(noFiltro);
+      const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+      const COLS = [
+        ['total', 'Kraft Heinz', () => true, 'meta_sellout', 'meta_pos'],
+        ['heinz', 'Heinz', (r) => r.marca === 'HEINZ', 'meta_heinz', 'pos_heinz'],
+        ['condimentos', 'Condimentos', (r) => r.condimentos === '1', 'meta_condimentos', 'pos_condimentos'],
+        ['hemmer', 'Hemmer', (r) => r.marca === 'HEMMER', 'meta_hemmer', 'pos_hemmer'],
+        ['quero', 'Quero', (r) => r.marca === 'QUERO', 'meta_quero', 'pos_quero'],
+        ['inno', 'INNO', (r) => r.inno === '1', 'meta_inno', 'pos_inno']
+      ];
+      return COLS.map(([coluna, nome, f, fm, fp]) => {
+        const s = v.filter(f);
+        const meta = soma(m, fm), real = soma(s, 'valor_real'), tend = real * k;
+        const cob_meta = Math.round(soma(m, fp)), cob = new Set(s.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size, cob_tend = Math.round(cob * k);
+        return { coluna, nome, meta, real, evol: meta ? real / meta : null, gap: real - meta, tend, tend_pct: meta ? tend / meta : null,
+          cob_meta, cob, cob_evol: cob_meta ? cob / cob_meta : null, cob_gap: cob - cob_meta, cob_tend, cob_tend_pct: cob_meta ? cob_tend / cob_meta : null };
+      });
+    }
+  });
+
+  dash.calc('cat_mix', {
+    title: 'Mix, SKUs e top contas',
+    description: 'Mix obrigatório geral (soma dos clientes de cada um dos 8 SKUs do mix geral ÷ cobertura, contra meta de 3 mix e 5.000 SKUs), top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs). Metas de 1 - 4 e 5 - 9 checks e do P.E como na planilha; o realizado desses cortes ainda não é apurado pela planilha.',
+    inputs: ['vendas_2026', 'top_contas'],
+    fn: (vendas, topContas) => {
+      const SKUS_GERAL = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
+      const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
+      const cob = new Set(v.map((r) => r.cod_cliente)).size;
+      const clientesPor = (rows, key, lista) => lista.reduce((s, x) => s + new Set(rows.filter((r) => r[key] === x).map((r) => r.cod_cliente)).size, 0);
+      const geral_sku = clientesPor(v, 'cod_produto', SKUS_GERAL);
+      const geral_mix = cob ? geral_sku / cob : 0;
+      const tops = topContas.filter(noFiltro);
+      const ids = new Set(tops.map((t) => t.cod_cliente));
+      const vt = vendas.filter((r) => ids.has(r.cod_cliente));
+      const top_meta = tops.reduce((s, t) => s + (+t.meta_sellout || 0), 0), top_real = vt.reduce((s, r) => s + (+r.valor_real || 0), 0);
+      const top_pos_meta = Math.round(tops.reduce((s, t) => s + (+t.meta_pos || 0), 0));
+      const vtOk = vt.filter((r) => r.filtro_gerencia === '1');
+      const top_pos = new Set(vtOk.map((r) => r.cod_cliente)).size;
+      const top_sku = clientesPor(vtOk, 'produto', SKUS_TOP);
+      const top_mix = top_pos ? top_sku / top_pos : 0;
+      return [{
+        c14_mix_meta: 2.73, c14_sku_meta: 3400, c59_mix_meta: 2.73, c59_sku_meta: 2600,
+        geral_mix_meta: 3, geral_sku_meta: 5000, geral_mix, geral_sku, geral_mix_pct: geral_mix / 3, geral_sku_pct: geral_sku / 5000,
+        top_meta, top_real, top_pct: top_meta ? top_real / top_meta : null, top_pos_meta, top_pos, top_pos_pct: top_pos_meta ? top_pos / top_pos_meta : null,
+        top_mix_meta: 6, top_sku_meta: 600, top_mix, top_sku, top_mix_pct: top_mix / 6, top_sku_pct: top_sku / 600,
+        pe14_mix_meta: 2.73, pe14_sku_meta: 1304, pe_geral_mix_meta: 4, pe_geral_sku_meta: 1644, pe_geral_mix_pct: geral_mix / 4, pe_geral_sku_pct: geral_sku / 1644
+      }];
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt, fBrl, fBrl2, fPct, fNum2, ok, tone } = window.kh;
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    // logos das categorias (PNG com fundo transparente)
+    const LOGO_HEINZ = 'data:image/png;base64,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';
+    const LOGO_KH = 'data:image/png;base64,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';
+    const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: 'data:image/png;base64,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', quero: 'data:image/png;base64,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', inno: LOGO_KH };
+    const LEGENDAS = { condimentos: 'Condimentos', inno: 'Inovação' };
+    const msgOf = (d, what) => (d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar ' + what + '.' : 'Nenhum dado para o filtro escolhido.');
+
+    dash.draw('cat_board', (host) => {
+      const d = dash.data('cat_pilares');
+      host.replaceChildren();
+      if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', msgOf(d, 'este quadro'))); return; }
+      const cob = host.dataset.kind === 'cobertura';
+      const money = (x) => fBrl2(x);
+      const gapTxt = (x) => (cob ? (x > 0 ? '+' : '') + fInt(x) : (x < 0 ? '−' : x > 0 ? '+' : '') + fBrl2(Math.abs(x)));
+      const ROWS = cob
+        ? [['Meta', 'cob_meta', fInt], ['Real', 'cob', fInt], ['Evol. %', 'cob_evol', 'pct'], ['Gap', 'cob_gap', 'gap'], ['Tend. mês', 'cob_tend', fInt], ['Tend. %', 'cob_tend_pct', 'pct']]
+        : [['Meta', 'meta', money], ['Real', 'real', money], ['Evol. %', 'evol', 'pct'], ['Gap', 'gap', 'gap'], ['Tend. mês', 'tend', money], ['Tend. %', 'tend_pct', 'pct']];
+      const t = el('table', 'kh-cat');
+      t.setAttribute('data-row-key', 'coluna');
+      const hr = el('tr');
+      hr.appendChild(el('th', 'l', ''));
+      d.data.forEach((c) => {
+        const th = el('th', 'c-' + c.coluna); th.setAttribute('data-field', c.coluna);
+        const tile = el('span', 'kh-cat-tile');
+        if (LOGOS[c.coluna]) { const img = document.createElement('img'); img.src = LOGOS[c.coluna]; img.alt = c.nome; tile.appendChild(img); if (LEGENDAS[c.coluna]) tile.appendChild(el('small', null, LEGENDAS[c.coluna])); } else tile.textContent = c.nome;
+        th.appendChild(tile); hr.appendChild(th);
+      });
+      const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+      const tb = el('tbody');
+      ROWS.forEach(([rot, f, fmt]) => {
+        const tr = el('tr');
+        tr.appendChild(el('th', 'l rot' + (fmt === 'gap' ? ' gap' : ''), rot));
+        d.data.forEach((c) => {
+          const v = c[f];
+          let td;
+          if (fmt === 'pct') { td = el('td', 'pc c-' + c.coluna); const pill = el('span', 'kh-pct', ok(v) ? fPct(v) : '—'); pill.setAttribute('data-tone', tone(v)); td.appendChild(pill); }
+          else if (fmt === 'gap') { td = el('td', 'gp c-' + c.coluna, gapTxt(v)); td.setAttribute('data-tone', v >= 0 ? 'ok' : 'bad'); }
+          else td = el('td', 'c-' + c.coluna, fmt(v));
+          td.setAttribute('data-key', c.coluna);
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      host.appendChild(t);
+    });
+
+    dash.draw('cat_mix_board', (host) => {
+      const d = dash.data('cat_mix');
+      host.replaceChildren();
+      if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', msgOf(d, 'estes indicadores'))); return; }
+      const r = d.data[0];
+      // cada indicador: rótulo + % no topo, realizado grande "de" meta e barra de progresso; sem apuração mostra só a meta
+      const kv = ([rot, meta, real, pct]) => {
+        const b = el('div', 'kh-kv');
+        const top = el('div', 'kh-kv-top');
+        top.appendChild(el('span', 'lbl', rot));
+        if (real != null) { const p = el('span', 'kh-pct', ok(pct) ? fPct(pct) : '—'); p.setAttribute('data-tone', ok(pct) ? tone(pct) : 'none'); top.appendChild(p); }
+        else top.appendChild(el('span', 'kh-kv-tag', 'sem apuração'));
+        b.appendChild(top);
+        const val = el('div', 'kh-kv-val');
+        val.appendChild(el('b', null, real != null ? real : '—'));
+        val.appendChild(el('span', null, 'meta ' + meta));
+        b.appendChild(val);
+        const bar = el('div', 'kh-kv-bar'); const i = el('i'); i.style.width = (real != null && ok(pct) ? Math.min(1, Math.max(0, pct)) * 100 : 0) + '%'; bar.appendChild(i); b.appendChild(bar);
+        return b;
+      };
+      const card = (titulo, grupos) => {
+        const a = el('article', 'kh-mix');
+        a.appendChild(el('h4', null, titulo));
+        grupos.forEach(([sub, linhas]) => {
+          if (sub) a.appendChild(el('p', 'kh-mix-sub', sub));
+          const g = el('div', 'kh-mix-row'); linhas.forEach((l) => g.appendChild(kv(l))); a.appendChild(g);
+        });
+        return a;
+      };
+      host.append(
+        card('Mix/SKU obrigatório geral', [[null, [['Mix', fNum2(r.geral_mix_meta), fNum2(r.geral_mix), r.geral_mix_pct], ['SKU', fInt(r.geral_sku_meta), fInt(r.geral_sku), r.geral_sku_pct]]]]),
+        card('Top contas', [[null, [['Sell-out', fBrl(r.top_meta), fBrl(r.top_real), r.top_pct], ['Positivação', fInt(r.top_pos_meta), fInt(r.top_pos), r.top_pos_pct]]]]),
+        card('Mix top contas', [[null, [['Mix', fNum2(r.top_mix_meta), fNum2(r.top_mix), r.top_mix_pct], ['SKU', fInt(r.top_sku_meta), fInt(r.top_sku), r.top_sku_pct]]]]),
+        card('Mix/SKU obrigatório P.E', [['Geral', [['Mix', fNum2(r.pe_geral_mix_meta), fNum2(r.geral_mix), r.pe_geral_mix_pct], ['SKU', fInt(r.pe_geral_sku_meta), fInt(r.geral_sku), r.pe_geral_sku_pct]]], ['1 - 4 checks', [['Mix', fNum2(r.pe14_mix_meta), null], ['SKU', fInt(r.pe14_sku_meta), null]]]]),
+        card('1 - 4 checks / obrigatório', [[null, [['Mix', fNum2(r.c14_mix_meta), null], ['SKU', fInt(r.c14_sku_meta), null]]]]),
+        card('5 - 9 checks / obrigatório', [[null, [['Mix', fNum2(r.c59_mix_meta), null], ['SKU', fInt(r.c59_sku_meta), null]]]])
+      );
+    });
+  })();
+</script>
+
