@@ -98,17 +98,28 @@ try {
   Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
   "devolucoes: $($devLines.Count)"
 
-  # ---- Mix obrigatório (carteira; agora com coluna RAMO na J) ----
+  # ---- Mix obrigatório / MSL por cliente (aba MIX OBRIGATORIO: G CNPJ, H cidade, I endereço, J ramo,
+  #      K:R os 8 SKUs, T mix do cliente, U status). Células com erro (#REF!) chegam como inteiro: contam zero e marcam a linha.
   $g = Get-Grid $wb.Worksheets.Item('MIX OBRIGATORIO')
   $lines = @()
+  function T0($v) { if ($v -is [int] -or $null -eq $v -or "$v" -eq '0') { return '' }; return $v }
   for ($r = 7; $r -le $g.r0 + $g.nr - 1; $r++) {
     $codrca = C $g $r 3
     if (-not ($codrca -is [double])) { continue }
     $tm = Resolve-Team $codrca 0 0 (C $g $r 1) (C $g $r 2) (C $g $r 4)
-    $skus = 0; for ($c = 11; $c -le 18; $c++) { if ((N (C $g $r $c)) -gt 0) { $skus++ } }
-    $lines += ((@($tm[0], $tm[1], $codrca, $tm[2], (C $g $r 5), (C $g $r 6), (C $g $r 8), $skus, (N (C $g $r 20)), (C $g $r 21)) | ForEach-Object { Q $_ }) -join ',')
+    $erro = 0; $sk = @()
+    for ($c = 11; $c -le 18; $c++) { $x = C $g $r $c; if ($x -is [int]) { $erro = 1; $sk += 0.0 } else { $sk += (N $x) } }
+    $skus = @($sk | Where-Object { $_ -gt 0 }).Count
+    $mixc = C $g $r 20; if ($mixc -is [int]) { $erro = 1; $mixc = 0.0 } else { $mixc = N $mixc }
+    $st = C $g $r 21
+    if ($erro -or -not ($st -is [string])) {
+      $tot = ($sk | Measure-Object -Sum).Sum
+      $st = if ($tot -ne 0 -and $mixc -ne 0) { 'MIX + KRAFT' } elseif ($mixc -ne 0) { 'APENAS KRAFT' } elseif ($tot -ne 0) { 'APENAS OBGT' } else { 'A POSITIVAR' }
+    }
+    $vals = @($tm[0], $tm[1], $codrca, $tm[2], (C $g $r 5), (C $g $r 6), (T0 (C $g $r 8)), $skus, $mixc, $st, (T0 (C $g $r 7)), (T0 (C $g $r 9)), (T0 (C $g $r 10))) + $sk + @($erro)
+    $lines += (($vals | ForEach-Object { Q $_ }) -join ',')
   }
-  Write-Csv "$OutDir\mix_obrigatorio.csv" @('gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','skus_obrigatorios','mix_cliente','status') $lines
+  Write-Csv "$OutDir\mix_obrigatorio.csv" @('gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','skus_obrigatorios','mix_cliente','status','cnpj','endereco','ramo','s_109596','s_109612','s_109611','s_112936','s_109598','s_109608','s_109615','s_110448','erro') $lines
   "mix: $($lines.Count)"
 
   # ---- Top contas (METAS RCA BB:BO) ----
