@@ -32,6 +32,9 @@ $head = @'
 <body>
 '@
 
+# imagens: no Claude ficam em /_blob/<id>; no GitHub, nos arquivos da pasta (assets-map.json)
+$map = Get-Content (Join-Path $root 'assets-map.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+foreach ($a in $map) { $body = $body.Replace('/_blob/' + $a.blob, $a.arquivo) }
 $html = $head + $body + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, (New-Object Text.UTF8Encoding $false))
 "index.html gerado ($([math]::Round($html.Length / 1KB)) KB)"
