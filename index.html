@@ -518,8 +518,8 @@
       <header class="kh-top" id="topo">
         <div class="kh-hero">
           <button type="button" class="kh-menu-btn" id="abrir-menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
-          <img class="kh-logo-cs" id="logo" src="logos/cabral-sousa.png" alt="Cabral &amp; Sousa">
-          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-cabecalho.png" alt="Kraft Heinz"></h1>
+          <img class="kh-logo-cs" id="logo" src="60740af2d2f7ac1b1d3bdc9c252134bd" alt="Cabral &amp; Sousa">
+          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="a68c7c012c359d609692e0fc1d3ed037" alt="Kraft Heinz"></h1>
           <div class="kh-fr" role="group" aria-label="Faturado e real do mês">
             <div class="kh-fr-i" id="chip-faturado"><span class="kh-fr-l"><i class="f"></i>Faturado</span><b id="chip-real-fat" data-draw="pv" data-source="kpis" data-field="faturado" data-row="0" data-fmt="brl">—</b></div>
             <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real" data-row="0" data-fmt="brl">—</b></div>
@@ -1725,9 +1725,9 @@
     const { fInt, fBrl, fBrl2, fPct, fNum2, ok, tone } = window.kh;
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     // logos das categorias (PNG com fundo transparente)
-    const LOGO_HEINZ = 'logos/heinz.png';
-    const LOGO_KH = 'logos/kraft-heinz.png';
-    const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: 'logos/hemmer.png', quero: 'logos/quero.png', inno: LOGO_KH };
+    const LOGO_HEINZ = '46b411a2f550312da8541511f3795915';
+    const LOGO_KH = '75d36095a29a92303c36fad987609d9b';
+    const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: '97d153e1c1452b52e9f01d48171acb62', quero: '80235bf3c6f4ebf6ea76f68ae440d46b', inno: LOGO_KH };
     const LEGENDAS = { condimentos: 'Condimentos', inno: 'Inovação' };
     const msgOf = (d, what) => (d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar ' + what + '.' : 'Nenhum dado para o filtro escolhido.');
 
@@ -1844,7 +1844,7 @@
 <script>
   (function () {
     const { fInt, fBrl, fPct, ok, tone } = window.kh;
-    const IMGS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg', '116979': 'produtos/ketchup-heinz-zero-373g.jpg', '109610': 'produtos/maionese-heinz-fp-400g.jpg', '113263': 'produtos/113263.jpg' };
+    const IMGS = { '116610': '56db55a932af0a7319aad90679ee51c1', '116979': '564d3dc0a7968b289ad1cd956157cc66', '109610': 'a51acef73585c8c693ffdbfb832cafe0', '113263': '18ee64056d7581870b5fb34c635aaa97', '115459': 'cfd9f8a32355f3b0947feff38b23e122', '117029': 'd5feed24aaef3a12da49d59a24fae8e0', '117030': '2ca32ec02545d9d1805bab0051e856ce', '117028': '7a1a3c9280eb55d78addca4182f7ce1a', '113264': '2b05a10543c6aec5e5d8b9973945e778' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('pbp_board', (host) => {
       const d = dash.data('pbp');
@@ -1950,7 +1950,7 @@
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
-    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg', '116979': 'produtos/ketchup-heinz-zero-373g.jpg', '109610': 'produtos/maionese-heinz-fp-400g.jpg', '113263': 'produtos/113263.jpg' };
+    const FOTOS = { '116610': '56db55a932af0a7319aad90679ee51c1', '116979': '564d3dc0a7968b289ad1cd956157cc66', '109610': 'a51acef73585c8c693ffdbfb832cafe0', '113263': '18ee64056d7581870b5fb34c635aaa97', '115459': 'cfd9f8a32355f3b0947feff38b23e122', '117029': 'd5feed24aaef3a12da49d59a24fae8e0', '117030': '2ca32ec02545d9d1805bab0051e856ce', '117028': '7a1a3c9280eb55d78addca4182f7ce1a', '113264': '2b05a10543c6aec5e5d8b9973945e778' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
@@ -1968,7 +1968,7 @@
       const totalGeral = linhas.reduce((s, r) => s + r.total, 0);
       const h0 = el('tr', 'cod');
       const marca = el('th', 'marca'); marca.colSpan = nEsq; marca.rowSpan = 3;
-      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz.png'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
+      const logo = document.createElement('img'); logo.src = '75d36095a29a92303c36fad987609d9b'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, view === 'rca' ? 'Mix obrigatório · visão RCA' : 'Mix obrigatório · visão supervisão'));
       h0.appendChild(marca);
       SKUS.forEach(([cod]) => h0.appendChild(el('th', 'sku', cod)));

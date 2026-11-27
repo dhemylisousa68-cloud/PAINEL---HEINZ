@@ -1,42 +1,67 @@
 ﻿[
     {
-        "blob":  "60740af2d2f7ac1b1d3bdc9c252134bd",
-        "arquivo":  "logos/cabral-sousa.png"
+        "value":  [
+                      {
+                          "blob":  "60740af2d2f7ac1b1d3bdc9c252134bd",
+                          "arquivo":  "logos/cabral-sousa.png"
+                      },
+                      {
+                          "blob":  "a68c7c012c359d609692e0fc1d3ed037",
+                          "arquivo":  "logos/kraft-heinz-cabecalho.png"
+                      },
+                      {
+                          "blob":  "75d36095a29a92303c36fad987609d9b",
+                          "arquivo":  "logos/kraft-heinz.png"
+                      },
+                      {
+                          "blob":  "46b411a2f550312da8541511f3795915",
+                          "arquivo":  "logos/heinz.png"
+                      },
+                      {
+                          "blob":  "97d153e1c1452b52e9f01d48171acb62",
+                          "arquivo":  "logos/hemmer.png"
+                      },
+                      {
+                          "blob":  "80235bf3c6f4ebf6ea76f68ae440d46b",
+                          "arquivo":  "logos/quero.png"
+                      },
+                      {
+                          "blob":  "56db55a932af0a7319aad90679ee51c1",
+                          "arquivo":  "produtos/extrato-tomate-heinz-sc-240g.jpg"
+                      },
+                      {
+                          "blob":  "564d3dc0a7968b289ad1cd956157cc66",
+                          "arquivo":  "produtos/ketchup-heinz-zero-373g.jpg"
+                      },
+                      {
+                          "blob":  "a51acef73585c8c693ffdbfb832cafe0",
+                          "arquivo":  "produtos/maionese-heinz-fp-400g.jpg"
+                      },
+                      {
+                          "blob":  "18ee64056d7581870b5fb34c635aaa97",
+                          "arquivo":  "produtos/113263.jpg"
+                      }
+                  ],
+        "Count":  10
     },
     {
-        "blob":  "a68c7c012c359d609692e0fc1d3ed037",
-        "arquivo":  "logos/kraft-heinz-cabecalho.png"
+        "blob":  "cfd9f8a32355f3b0947feff38b23e122",
+        "arquivo":  "produtos/115459.jpg"
     },
     {
-        "blob":  "75d36095a29a92303c36fad987609d9b",
-        "arquivo":  "logos/kraft-heinz.png"
+        "blob":  "d5feed24aaef3a12da49d59a24fae8e0",
+        "arquivo":  "produtos/117029.jpg"
     },
     {
-        "blob":  "46b411a2f550312da8541511f3795915",
-        "arquivo":  "logos/heinz.png"
+        "blob":  "2ca32ec02545d9d1805bab0051e856ce",
+        "arquivo":  "produtos/117030.jpg"
     },
     {
-        "blob":  "97d153e1c1452b52e9f01d48171acb62",
-        "arquivo":  "logos/hemmer.png"
+        "blob":  "7a1a3c9280eb55d78addca4182f7ce1a",
+        "arquivo":  "produtos/117028.jpg"
     },
     {
-        "blob":  "80235bf3c6f4ebf6ea76f68ae440d46b",
-        "arquivo":  "logos/quero.png"
-    },
-    {
-        "blob":  "56db55a932af0a7319aad90679ee51c1",
-        "arquivo":  "produtos/extrato-tomate-heinz-sc-240g.jpg"
-    },
-    {
-        "blob":  "564d3dc0a7968b289ad1cd956157cc66",
-        "arquivo":  "produtos/ketchup-heinz-zero-373g.jpg"
-    },
-    {
-        "blob":  "a51acef73585c8c693ffdbfb832cafe0",
-        "arquivo":  "produtos/maionese-heinz-fp-400g.jpg"
-    },
-    {
-        "blob":  "18ee64056d7581870b5fb34c635aaa97",
-        "arquivo":  "produtos/113263.jpg"
+        "blob":  "2b05a10543c6aec5e5d8b9973945e778",
+        "arquivo":  "produtos/113264.jpg"
     }
 ]
