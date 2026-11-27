@@ -567,7 +567,7 @@
         <div class="kh-hero">
           <button type="button" class="kh-menu-btn" id="abrir-menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
           <img class="kh-logo-cs" id="logo" src="logos/cabral-sousa.png" alt="Cabral &amp; Sousa">
-          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-cabecalho.png" alt="Kraft Heinz"></h1>
+          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-hd.png" alt="Kraft Heinz"></h1>
           <div class="kh-fr" role="group" aria-label="Faturado e real do mês">
             <div class="kh-fr-i" id="chip-faturado"><span class="kh-fr-l"><i class="f"></i>Faturado</span><b id="chip-real-fat" data-draw="pv" data-source="kpis" data-field="faturado" data-row="0" data-fmt="brl">—</b></div>
             <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real" data-row="0" data-fmt="brl">—</b></div>
@@ -1774,7 +1774,7 @@
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     // logos das categorias (PNG com fundo transparente)
     const LOGO_HEINZ = 'logos/heinz.png';
-    const LOGO_KH = 'logos/kraft-heinz.png';
+    const LOGO_KH = 'logos/kraft-heinz-hd.png';
     const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: 'logos/hemmer.png', quero: 'logos/quero.png', inno: LOGO_KH };
     const LEGENDAS = { condimentos: 'Condimentos', inno: 'Inovação' };
     const msgOf = (d, what) => (d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar ' + what + '.' : 'Nenhum dado para o filtro escolhido.');
@@ -2029,7 +2029,7 @@
       // nome do produto com o código em cinza embaixo (sem a faixa azul de códigos)
       const h1 = el('tr', 'nome');
       const marca = el('th', 'marca'); marca.colSpan = nEsq; marca.rowSpan = 2;
-      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz.png'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
+      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz-hd.png'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, view === 'rca' ? 'Mix obrigatório · visão RCA' : 'Mix obrigatório · visão supervisão'));
       h1.appendChild(marca);
       SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); th.appendChild(el('span', 'nm', nome)); h1.appendChild(th); });
