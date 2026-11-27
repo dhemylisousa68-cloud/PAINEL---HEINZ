@@ -358,6 +358,36 @@
   .kh-sub2 .kh-subitem { font-size: 12.5px; }
   .kh-soon { display: grid; gap: 4px; padding: 28px; border: 1px dashed #c9d1dc; border-radius: 14px; background: #fff; color: #667085; max-width: 560px; }
   .kh-soon b { color: #163a63; font-size: 15px; }
+  /* Mix obrigatório: quadro por supervisor / RCA */
+  .kh-mixcard { display: grid; gap: 10px; }
+  .kh-mixt { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .kh-mixt th, .kh-mixt td { padding: 6px 7px; text-align: center; white-space: nowrap; border-right: 1px solid #e8ebf0; border-bottom: 1px solid #e3e7ee; }
+  .kh-mixt th:last-child, .kh-mixt td:last-child { border-right: 0; }
+  .kh-mixt thead tr:first-child th { background: #163a63; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; border-right-color: rgba(255, 255, 255, .18); vertical-align: bottom; }
+  .kh-mixt thead tr:first-child th:first-child { border-radius: 10px 0 0 0; } .kh-mixt thead tr:first-child th:last-child { border-radius: 0 10px 0 0; }
+  .kh-mixt thead th.sku { white-space: normal; min-width: 78px; max-width: 96px; line-height: 1.25; text-transform: none; font-size: 10.5px; }
+  .kh-mixt thead th.sku .nm { display: block; }
+  .kh-mixt thead th.sku small { display: block; margin-top: 3px; font-size: 9.5px; font-weight: 700; color: rgba(255, 255, 255, .65); }
+  .kh-mixt thead th.tot { background: #2f6fc0; }
+  .kh-mixt tr.somas th { background: #1d4f86; color: #fff; font-weight: 800; font-size: 12px; border-right-color: rgba(255, 255, 255, .18); }
+  .kh-mixt tr.somas th.tot { background: #4a8ad8; }
+  .kh-mixt th.l { text-align: left; }
+  .kh-mixt tbody th { font-weight: 700; color: #163a63; background: #fff; }
+  .kh-mixt tbody th.sup { font-size: 11px; }
+  .kh-mixt td.num { color: #344054; font-weight: 600; }
+  .kh-mixt td.sku { color: #344054; }
+  .kh-mixt td.sku.zero { background: #fdecee; color: #c0392b; }
+  .kh-mixt td.tot { font-weight: 800; color: #163a63; background: #eef4fc; }
+  .kh-mixt tr.novo-grupo th, .kh-mixt tr.novo-grupo td { border-top: 2px solid #c9d1dc; }
+  .kh-mixt tr.estoque th { background: #163a63; color: #fff; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+  .kh-mixt tr.estoque td.tem { background: #e3f4e8; color: #1b7f3e; font-weight: 800; }
+  .kh-mixt tr.estoque td.zero { font-weight: 800; }
+  .kh-mixt tr.estoque td.tot { background: #163a63; }
+  .kh-mixt tr.estoque.primeiro th, .kh-mixt tr.estoque.primeiro td { border-top: 10px solid #fff; }
+  .kh-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e9edf3; justify-self: start; }
+  .kh-seg-b { font: inherit; font-size: 13px; font-weight: 800; padding: 8px 18px; border: 0; border-radius: 9px; background: transparent; color: #475467; cursor: pointer; }
+  .kh-seg-b:hover { color: #163a63; }
+  .kh-seg-b[aria-pressed="true"] { background: #163a63; color: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, .2); }
 </style>
 
 <div class="kh">
@@ -627,8 +657,19 @@
       </section>
       <section class="kh-page" id="cat-mix-inno" hidden>
         <h2 class="kh-page-t">Mix obrigatório INNO</h2>
-        <p class="kh-page-d">Categorias · Mix</p>
-        <div class="kh-soon"><b>Em montagem</b><span>Esta página vai receber o acompanhamento do mix obrigatório de inovações.</span></div>
+        <p class="kh-page-d">Clientes distintos que compraram cada SKU do mix obrigatório de inovações no mês, por supervisor e por RCA, com o estoque atual em caixas de cada filial.</p>
+        <div class="kh-seg" role="group" aria-label="Escolher visão">
+          <button type="button" class="kh-seg-b" data-mix-view="mix-inno-sup" aria-pressed="true">Visão supervisão</button>
+          <button type="button" class="kh-seg-b" data-mix-view="mix-inno-rca" aria-pressed="false">Visão RCA</button>
+        </div>        <article class="kh-card kh-mixcard" id="mix-inno-sup">
+          <h3 class="kh-card-t">Visão por supervisor</h3>
+          <div class="kh-tw kh-scroll"><div data-source="mix_inno" data-draw="mix_board" data-view="sup"></div></div>
+        </article>
+        <article class="kh-card kh-mixcard" id="mix-inno-rca" hidden>
+          <h3 class="kh-card-t">Visão por RCA</h3>
+          <div class="kh-tw kh-scroll"><div data-source="mix_inno" data-draw="mix_board" data-view="rca"></div></div>
+        </article>
+        <p class="kh-note">Cada SKU: clientes distintos do RCA que compraram o produto no mês (FILTRO GERÊNCIA = 1). Total OBGT: clientes distintos que compraram qualquer um dos 12 SKUs. Supervisor = soma dos seus RCAs, com a carteira de RCAs da aba MIX OBRIGATORIO INNO RCA da planilha. Base total e base ativa digitadas na planilha. Células em rosa: nenhum cliente (ou estoque zerado).</p>
       </section>
 
       <section class="kh-page" id="cat-mix-obrig" hidden>
@@ -1818,5 +1859,116 @@
     document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => setTimeout(sync, 0)));
     setTimeout(sync, 0);
   })();
+</script>
+<script>
+  dash.calc('mix_inno', {
+    title: 'Mix obrigatório INNO',
+    description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, total de clientes distintos com qualquer um deles, base total e base ativa; mais o estoque atual em caixas das filiais Oeste (9) e Extremo Sul (11).',
+    inputs: ['vendas_2026', 'metas_rca', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
+    fn: (vendas, metas, carteira, sups, estoque) => {
+      const SKUS = ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'];
+      const { gerente = '', supervisor = '' } = dash.params();
+      // gerência e supervisão de cada RCA (metas primeiro, depois a base de vendas)
+      const time = new Map();
+      vendas.forEach((r) => { if (!time.has(r.cod_rca)) time.set(r.cod_rca, { gerente: r.gerente, supervisor: r.supervisor }); });
+      metas.forEach((r) => time.set(r.cod_rca, { gerente: r.gerente, supervisor: r.supervisor }));
+      const passa = (cod) => { const t = time.get(cod) || {}; return (!gerente || t.gerente === gerente) && (!supervisor || t.supervisor === supervisor); };
+      const v = vendas.filter((r) => r.filtro_gerencia === '1' && SKUS.includes(r.cod_produto));
+      const out = [];
+      const rcas = carteira.filter((r) => passa(r.cod_rca)).map((r) => {
+        const vr = v.filter((x) => x.cod_rca === r.cod_rca);
+        const row = { nivel: 'rca', chave: 'rca-' + r.cod_rca, grupo: r.supervisor_mix, nome: r.vendedor, cod_rca: r.cod_rca, base_total: +r.base_total || 0, base_ativa: +r.base_ativa || 0 };
+        SKUS.forEach((sku) => { row['s_' + sku] = new Set(vr.filter((x) => x.cod_produto === sku).map((x) => x.cod_cliente)).size; });
+        row.total = new Set(vr.map((x) => x.cod_cliente)).size;
+        return row;
+      });
+      sups.forEach((s) => {
+        const meus = rcas.filter((r) => r.grupo === s.supervisor_mix);
+        if (!meus.length) return;
+        const row = { nivel: 'sup', chave: 'sup-' + s.supervisor_mix, grupo: s.supervisor_mix, nome: s.supervisor, base_total: +s.base_total || 0, base_ativa: +s.base_ativa || 0 };
+        SKUS.forEach((sku) => { row['s_' + sku] = meus.reduce((t, r) => t + r['s_' + sku], 0); });
+        row.total = meus.reduce((t, r) => t + r.total, 0);
+        out.push(row);
+      });
+      out.push(...rcas);
+      [['9', 'Estoque atual cx. · filial Oeste'], ['11', 'Estoque atual cx. · filial Extremo Sul']].forEach(([fil, nome]) => {
+        const row = { nivel: 'estoque', chave: 'estoque-' + fil, grupo: '', nome };
+        SKUS.forEach((sku) => { const e = estoque.find((x) => x.filial === fil && x.cod_produto === sku); row['s_' + sku] = e ? Math.round(+e.caixas || 0) : 0; });
+        out.push(row);
+      });
+      return out;
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt } = window.kh;
+    // SKUs de cada mix: código, nome curto e linha de cima
+    const MIXES = {
+      mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
+    };
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    dash.draw('mix_board', (host) => {
+      const src = host.getAttribute('data-source');
+      const d = dash.data(src);
+      host.replaceChildren();
+      if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar este quadro.' : 'Nenhum dado para o filtro escolhido.')); return; }
+      const SKUS = MIXES[src] || [];
+      const view = host.dataset.view;
+      const linhas = d.data.filter((r) => r.nivel === view);
+      const estoque = d.data.filter((r) => r.nivel === 'estoque');
+      const t = el('table', 'kh-mixt'); t.setAttribute('data-row-key', 'chave');
+      const thead = el('thead');
+      const h1 = el('tr');
+      const cab = view === 'rca' ? [['Supervisor', 'l sup'], ['Vendedor', 'l vend']] : [['Supervisor', 'l sup']];
+      cab.forEach(([x, c]) => h1.appendChild(el('th', c, x)));
+      h1.appendChild(el('th', 'num', 'Base total')); h1.appendChild(el('th', 'num', 'Base ativa'));
+      SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); th.appendChild(el('span', 'nm', nome)); th.appendChild(el('small', null, cod)); h1.appendChild(th); });
+      h1.appendChild(el('th', 'tot', 'Total OBGT'));
+      thead.appendChild(h1);
+      // linha de totais por coluna
+      const h2 = el('tr', 'somas');
+      h2.appendChild(el('th', 'l', 'Total')); if (view === 'rca') h2.appendChild(el('th', 'l', ''));
+      h2.appendChild(el('th', 'num', fInt(linhas.reduce((s, r) => s + r.base_total, 0)))); h2.appendChild(el('th', 'num', fInt(linhas.reduce((s, r) => s + r.base_ativa, 0))));
+      SKUS.forEach(([cod]) => h2.appendChild(el('th', 'sku', fInt(linhas.reduce((s, r) => s + r['s_' + cod], 0)))));
+      h2.appendChild(el('th', 'tot', fInt(linhas.reduce((s, r) => s + r.total, 0))));
+      thead.appendChild(h2);
+      t.appendChild(thead);
+      const tb = el('tbody');
+      let grupoAnt = null;
+      linhas.forEach((r) => {
+        const tr = el('tr', view === 'rca' && r.grupo !== grupoAnt ? 'novo-grupo' : null); tr.setAttribute('data-key', r.chave);
+        grupoAnt = r.grupo;
+        tr.appendChild(el('th', 'l sup', view === 'rca' ? r.grupo : r.nome));
+        if (view === 'rca') tr.appendChild(el('th', 'l vend', r.nome));
+        tr.appendChild(el('td', 'num', fInt(r.base_total))); tr.appendChild(el('td', 'num', fInt(r.base_ativa)));
+        SKUS.forEach(([cod]) => { const x = r['s_' + cod]; tr.appendChild(el('td', 'sku' + (x ? '' : ' zero'), fInt(x))); });
+        tr.appendChild(el('td', 'tot', fInt(r.total)));
+        tb.appendChild(tr);
+      });
+      estoque.forEach((r, i) => {
+        const tr = el('tr', 'estoque' + (i === 0 ? ' primeiro' : '')); tr.setAttribute('data-key', r.chave);
+        const th = el('th', 'l', r.nome); th.colSpan = view === 'rca' ? 4 : 3; tr.appendChild(th);
+        SKUS.forEach(([cod]) => { const x = r['s_' + cod]; tr.appendChild(el('td', 'sku ' + (x ? 'tem' : 'zero'), fInt(x))); });
+        tr.appendChild(el('td', 'tot', ''));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      host.appendChild(t);
+    });
+  })();
+</script>
+<script>
+  // botões de visão (supervisão / RCA) das páginas de mix
+  document.querySelectorAll('[data-mix-view]').forEach((b) => b.addEventListener('click', () => {
+    const grupo = b.closest('.kh-seg');
+    grupo.querySelectorAll('[data-mix-view]').forEach((x) => {
+      const ativo = x === b;
+      x.setAttribute('aria-pressed', String(ativo));
+      const alvo = document.getElementById(x.dataset.mixView);
+      if (alvo) alvo.hidden = !ativo;
+    });
+  }));
 </script>
 

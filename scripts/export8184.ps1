@@ -123,5 +123,35 @@ try {
   }
   Write-Csv "$OutDir\top_contas.csv" @('gerente','supervisor','cod_rca','rca','cod_cliente','cliente','meta_sellout','meta_pos') $lines
   "top_contas: $($lines.Count)"
+
+  # ---- Mix obrigatório INNO: carteira por RCA e por supervisor (base total/ativa digitadas na planilha) ----
+  $g = Get-Grid $wb.Worksheets.Item('MIX OBRIGATORIO INNO RCA')
+  $lines = @()
+  for ($r = 7; $r -le 80; $r++) {
+    $cod = C $g $r 1; $vend = "$(C $g $r 3)".Trim()
+    if (-not ($cod -is [double]) -or -not $vend) { continue }
+    $lines += ((@($cod, (C $g $r 2), $vend, (N (C $g $r 4)), (N (C $g $r 5))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\mix_inno_rca.csv" @('cod_rca','supervisor_mix','vendedor','base_total','base_ativa') $lines
+  "mix_inno_rca: $($lines.Count)"
+  $g = Get-Grid $wb.Worksheets.Item('MIX OBRIGATORIO SUP  INNO')
+  $lines = @()
+  for ($r = 8; $r -le 13; $r++) {
+    $nome = "$(C $g $r 2)".Trim(); if (-not $nome) { continue }
+    $lines += ((@((C $g $r 1), $nome, (C $g $r 18), (N (C $g $r 3)), (N (C $g $r 4))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\mix_inno_sup.csv" @('cod','supervisor','supervisor_mix','base_total','base_ativa') $lines
+  "mix_inno_sup: $($lines.Count)"
+
+  # ---- Estoque atual em caixas por filial (aba 105: filial, produto, caixas) ----
+  $g = Get-Grid $wb.Worksheets.Item('105')
+  $lines = @()
+  for ($r = 1; $r -le $g.r0 + $g.nr - 1; $r++) {
+    $fil = C $g $r 2; $prod = C $g $r 5
+    if (-not ($fil -is [double]) -or -not ($prod -is [double])) { continue }
+    $lines += ((@($fil, $prod, (C $g $r 6), (N (C $g $r 8))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\estoque.csv" @('filial','cod_produto','produto','caixas') $lines
+  "estoque: $($lines.Count)"
   $wb.Close($false)
 } finally { $xl.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl) }

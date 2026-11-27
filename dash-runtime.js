@@ -13,7 +13,10 @@
     metas_rca: 'dados/metas_rca.csv',
     devolucoes: 'dados/devolucoes.csv',
     mix_obrigatorio: 'dados/mix_obrigatorio.csv',
-    top_contas: 'dados/top_contas.csv'
+    top_contas: 'dados/top_contas.csv',
+    mix_inno_rca: 'dados/mix_inno_rca.csv',
+    mix_inno_sup: 'dados/mix_inno_sup.csv',
+    estoque: 'dados/estoque.csv'
   };
 
   var calcs = {};
