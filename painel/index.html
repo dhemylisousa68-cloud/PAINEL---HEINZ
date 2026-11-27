@@ -340,6 +340,15 @@
   .kh-pbp tr.r-cob th, .kh-pbp tr.r-cob td, .kh-pbp tr.r-sell th, .kh-pbp tr.r-sell td { background: #fafbfd; }
   .kh-pbp tr.r-cob th.prod, .kh-pbp tr.r-sell th.prod, .kh-pbp tr.r-soma th.prod { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
   .kh-pbp tr.r-cob { border-top: 8px solid transparent; }
+  /* PBP: linhas de grade entre colunas e código do produto */
+  .kh-pbp th, .kh-pbp td { border-right: 1px solid #e8ebf0; }
+  .kh-pbp th:last-child, .kh-pbp td:last-child { border-right: 0; }
+  .kh-pbp thead th { border-right-color: rgba(255, 255, 255, .18); }
+  .kh-pbp tbody td, .kh-pbp tbody th { border-bottom-color: #e3e7ee; }
+  .kh-pbp th.prod { border-right: 2px solid #d5dbe5; }
+  .kh-pbp td.tot { border-left: 2px solid #c9d6ea; border-right: 2px solid #c9d6ea; }
+  .kh-pbp .nm { display: grid; gap: 2px; }
+  .kh-pbp .nm small { font-size: 10px; font-weight: 600; color: #8a93a3; letter-spacing: .02em; }
 </style>
 
 <div class="kh">
@@ -1745,7 +1754,7 @@
         const f = r.tipo === 'sell' ? (x) => fBrl(x).replace('R$ ', '') : fInt;
         const nome = el('th', 'l prod');
         if (IMGS[r.chave]) { const img = document.createElement('img'); img.src = IMGS[r.chave]; img.alt = ''; nome.appendChild(img); }
-        nome.appendChild(el('span', null, r.nome));
+        const txt = el('span', 'nm', r.nome); if (r.tipo === 'sku') txt.appendChild(el('small', null, 'Cód. ' + r.chave)); nome.appendChild(txt);
         tr.appendChild(nome);
         tr.appendChild(el('td', 'meta', f(r.meta)));
         dias.forEach((dd) => { const x = r['d_' + dd]; tr.appendChild(el('td', 'dia' + (x ? '' : ' zero'), f(x))); });
