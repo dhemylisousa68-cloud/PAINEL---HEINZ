@@ -143,6 +143,24 @@ try {
   Write-Csv "$OutDir\mix_inno_sup.csv" @('cod','supervisor','supervisor_mix','base_total','base_ativa') $lines
   "mix_inno_sup: $($lines.Count)"
 
+  # ---- Mix obrigatório: carteira por RCA e por supervisor (abas MIX OBRIGATORIO RCA / SUP) ----
+  $g = Get-Grid $wb.Worksheets.Item('MIX OBRIGATORIO RCA')
+  $lines = @()
+  for ($r = 7; $r -le 80; $r++) {
+    $cod = C $g $r 1; $vend = "$(C $g $r 3)".Trim()
+    if (-not ($cod -is [double]) -or -not $vend) { continue }
+    $lines += ((@($cod, "$(C $g $r 2)".Trim(), $vend, (N (C $g $r 4)), (N (C $g $r 5))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\mix_obrig_rca.csv" @('cod_rca','supervisor_mix','vendedor','base_total','base_ativa') $lines
+  "mix_obrig_rca: $($lines.Count)"
+  $g = Get-Grid $wb.Worksheets.Item('MIX OBRIGATORIO SUP')
+  $lines = @()
+  for ($r = 7; $r -le 12; $r++) {
+    $nome = "$(C $g $r 2)".Trim(); if (-not $nome) { continue }
+    $lines += ((@((C $g $r 1), $nome, $nome, (N (C $g $r 3)), (N (C $g $r 4))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\mix_obrig_sup.csv" @('cod','supervisor','supervisor_mix','base_total','base_ativa') $lines
+  "mix_obrig_sup: $($lines.Count)"
   # ---- Estoque atual em caixas por filial (aba 105: filial, produto, caixas) ----
   $g = Get-Grid $wb.Worksheets.Item('105')
   $lines = @()

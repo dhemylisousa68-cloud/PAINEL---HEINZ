@@ -16,7 +16,9 @@
     top_contas: 'dados/top_contas.csv',
     mix_inno_rca: 'dados/mix_inno_rca.csv',
     mix_inno_sup: 'dados/mix_inno_sup.csv',
-    estoque: 'dados/estoque.csv'
+    estoque: 'dados/estoque.csv',
+    mix_obrig_rca: 'dados/mix_obrig_rca.csv',
+    mix_obrig_sup: 'dados/mix_obrig_sup.csv'
   };
 
   var calcs = {};
