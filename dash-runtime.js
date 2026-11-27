@@ -18,7 +18,8 @@
     mix_inno_sup: 'dados/mix_inno_sup.csv',
     estoque: 'dados/estoque.csv',
     mix_obrig_rca: 'dados/mix_obrig_rca.csv',
-    mix_obrig_sup: 'dados/mix_obrig_sup.csv'
+    mix_obrig_sup: 'dados/mix_obrig_sup.csv',
+    pex_rca: 'dados/pex_rca.csv'
   };
 
   var calcs = {};

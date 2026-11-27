@@ -161,6 +161,16 @@ try {
   }
   Write-Csv "$OutDir\mix_obrig_sup.csv" @('cod','supervisor','supervisor_mix','base_total','base_ativa') $lines
   "mix_obrig_sup: $($lines.Count)"
+  # ---- Programa de excelência (aba REALIZADO POR RCA): equipe, vendedor e meta de positivação digitada ----
+  $g = Get-Grid $wb.Worksheets.Item('REALIZADO POR RCA')
+  $lines = @()
+  for ($r = 7; $r -le 60; $r++) {
+    $cod = C $g $r 7; $vend = "$(C $g $r 8)".Trim()
+    if (-not ($cod -is [double]) -or -not $vend) { continue }
+    $lines += ((@($cod, $vend, "$(C $g $r 6)".Trim(), (N (C $g $r 12))) | ForEach-Object { Q $_ }) -join ',')
+  }
+  Write-Csv "$OutDir\pex_rca.csv" @('cod_rca','vendedor','equipe','meta_pos') $lines
+  "pex_rca: $($lines.Count)"
   # ---- Estoque atual em caixas por filial (aba 105: filial, produto, caixas) ----
   $g = Get-Grid $wb.Worksheets.Item('105')
   $lines = @()

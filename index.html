@@ -490,6 +490,33 @@
   .kh-mixt thead tr.nome th.tot-grande { border-right: 1.5px solid #2f6fc0; border-left: 1px solid #e8ebf0; }
   .kh-mixt thead tr.nome th.sku, .kh-mixt thead tr.foto th.sku { border-right-color: #eef0f4; }
   .kh-mixt thead tr.nome th.sku .grp { font-size: 7px; padding: 1px 5px; letter-spacing: .03em; margin-bottom: 3px; font-weight: 700; }
+  /* Ranking programa de excelência: pódio + tabela, melhores (azul) e ofensores (vermelho) */
+  .kh-pex { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @container (max-width: 1560px) { .kh-pex { grid-template-columns: 1fr; } .kh-pex-body { grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr); } }
+  .kh-pexcard { background: #fff; border: 1px solid var(--kh-line); border-radius: 16px; overflow: hidden; display: grid; align-content: start; }
+  .kh-pex-h { margin: 0; padding: 14px 18px; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
+  .kh-pexcard.top .kh-pex-h { background: #163a63; } .kh-pexcard.bad .kh-pex-h { background: #c8102e; }
+  .kh-pex-body { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr); gap: 14px; padding: 16px; align-items: end; }
+  @container (max-width: 640px) { .kh-pex-body { grid-template-columns: 1fr; } }
+  .kh-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; min-height: 260px; }
+  .kh-podio-col { display: grid; gap: 3px; justify-items: center; text-align: center; min-width: 0; }
+  .kh-podio-pct { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; }
+  .top .kh-podio-pct { background: #e3f4e8; color: #1b7f3e; } .bad .kh-podio-pct { background: #fde8ea; color: #b3001a; }
+  .kh-podio-nome { font-size: 12px; font-weight: 800; color: #163a63; line-height: 1.15; overflow-wrap: anywhere; }
+  .kh-podio-eq { font-size: 9.5px; font-weight: 700; color: #667085; text-transform: uppercase; letter-spacing: .02em; line-height: 1.2; overflow-wrap: anywhere; margin-bottom: 4px; }
+  .kh-podio-bloco { width: 100%; display: grid; place-items: center; color: #fff; font-size: 34px; font-weight: 900; border-radius: 10px 10px 0 0; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08); }
+  .top .kh-podio-bloco { background: linear-gradient(180deg, #f6c445, #e9a800); } .bad .kh-podio-bloco { background: linear-gradient(180deg, #e8505f, #c8102e); }
+  .kh-podio-col.p1 .kh-podio-bloco { height: 130px; } .kh-podio-col.p2 .kh-podio-bloco { height: 96px; } .kh-podio-col.p3 .kh-podio-bloco { height: 70px; }
+  .kh-pext { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .kh-pext th { color: #fff; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 6px 6px; }
+  .top .kh-pext th { background: #163a63; } .bad .kh-pext th { background: #c8102e; }
+  .kh-pext td { padding: 4px 6px; border-bottom: 1px solid #eef0f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+  .kh-pext th.l, .kh-pext td.l { text-align: left; } .kh-pext th.n, .kh-pext td.n { text-align: center; }
+  .kh-pext td.nome { font-weight: 700; color: #163a63; width: 30%; } .kh-pext td.eq { color: #475467; font-size: 10.5px; width: 34%; }
+  .kh-pext td.cod { color: #8a93a3; width: 10%; } .kh-pext td:first-child { width: 11%; color: #667085; font-weight: 700; }
+  .kh-pext td.pc { font-weight: 800; width: 15%; }
+  .top .kh-pext td.pc { background: #e3f4e8; color: #1b7f3e; } .bad .kh-pext td.pc { background: #fde8ea; color: #b3001a; }
+  .kh-pext tbody tr:nth-child(even) td:not(.pc) { background: #fafbfd; }
 </style>
 
 <div class="kh">
@@ -529,12 +556,13 @@
         <li>
           <button type="button" class="kh-item" data-group="g-equipes" aria-expanded="false" aria-controls="g-equipes">
             <span class="kh-ico r"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.3c2.6-.4 4.4 1.3 5 4.7"/></svg></span>
-            <span class="kh-txt"><b>Equipes</b><small>2 abas</small></span>
+            <span class="kh-txt"><b>Equipes</b><small>3 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-equipes" hidden>
             <li><button type="button" class="kh-subitem" data-page="ranking-equipe">Ranking por equipe</button></li>
             <li><button type="button" class="kh-subitem" data-page="ranking-rca">Ranking de RCAs</button></li>
+            <li><button type="button" class="kh-subitem" data-page="ranking-pex">Ranking programa de excelência</button></li>
           </ul>
         </li>
         <li>
@@ -790,6 +818,21 @@
           <div class="kh-tw kh-scroll"><div data-source="mix_obrig" data-draw="mix_board" data-view="rca"></div></div>
         </article>
         <p class="kh-note">Cada SKU: clientes distintos do RCA que compraram o produto no mês (FILTRO GERÊNCIA = 1). Total OBGT: clientes distintos que compraram qualquer um dos 8 SKUs. Supervisor = soma dos seus RCAs, com a carteira da aba MIX OBRIGATORIO RCA da planilha. Base total e base ativa digitadas na planilha.</p>
+      </section>
+      <section class="kh-page" id="ranking-pex" hidden>
+        <h2 class="kh-page-t">Ranking programa de excelência</h2>
+        <p class="kh-page-d">% de aproveitamento de cada RCA: média entre o atingimento da meta de sell-out e o da meta de positivação (clientes), como na aba RANKING RCA da planilha.</p>
+        <div class="kh-pex">
+          <article class="kh-pexcard top" id="pex-melhores">
+            <h3 class="kh-pex-h">Ranking programa de excelência · Kraft Heinz</h3>
+            <div data-source="pex" data-draw="pex_board" data-kind="top"></div>
+          </article>
+          <article class="kh-pexcard bad" id="pex-ofensores">
+            <h3 class="kh-pex-h">Ofensores do número <span aria-hidden="true">⚠</span></h3>
+            <div data-source="pex" data-draw="pex_board" data-kind="bottom"></div>
+          </article>
+        </div>
+        <p class="kh-note">% aprov. = média de (sell-out ÷ meta de sell-out) e (clientes positivados ÷ meta de positivação). Sell-out e clientes com FILTRO GERÊNCIA = 1; meta de sell-out da aba METAS RCA e meta de positivação da aba REALIZADO POR RCA. Supervisores (- SUP) ficam fora do ranking.</p>
       </section>
       <section class="kh-page" id="ranking-equipe" hidden>
         <h2 class="kh-page-t">Ranking por equipe</h2>
@@ -2153,6 +2196,79 @@
       if (alvo) alvo.hidden = !ativo;
     });
   }));
+</script>
+<script>
+  dash.calc('pex', {
+    title: 'Ranking programa de excelência',
+    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    inputs: ['vendas_2026', 'metas_rca', 'pex_rca'],
+    fn: (vendas, metas, pex) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const time = new Map();
+      vendas.forEach((r) => { if (!time.has(r.cod_rca)) time.set(r.cod_rca, { gerente: r.gerente, supervisor: r.supervisor }); });
+      metas.forEach((r) => time.set(r.cod_rca, { gerente: r.gerente, supervisor: r.supervisor }));
+      const passa = (cod) => { const t = time.get(cod) || {}; return (!gerente || t.gerente === gerente) && (!supervisor || t.supervisor === supervisor); };
+      const v = vendas.filter((r) => r.filtro_gerencia === '1');
+      const rows = pex.filter((r) => !/- SUP$/.test(r.vendedor) && passa(r.cod_rca)).map((r) => {
+        const vr = v.filter((x) => x.cod_rca === r.cod_rca);
+        const real = vr.reduce((s, x) => s + (+x.valor_real || 0), 0);
+        const meta = metas.filter((x) => x.cod_rca === r.cod_rca).reduce((s, x) => s + (+x.meta_sellout || 0), 0);
+        const pos = new Set(vr.map((x) => x.cod_cliente)).size, meta_pos = +r.meta_pos || 0;
+        const pct_sell = meta ? real / meta : 0, pct_pos = meta_pos ? pos / meta_pos : 0;
+        return { cod_rca: r.cod_rca, vendedor: r.vendedor, equipe: r.equipe, meta, real, pct_sell, meta_pos, pos, pct_pos, aprov: (pct_sell + pct_pos) / 2 };
+      });
+      rows.sort((a, b) => b.aprov - a.aprov || a.vendedor.localeCompare(b.vendedor));
+      return rows.map((r, i) => ({ ...r, posicao: i + 1 }));
+    }
+  });
+</script>
+
+<script>
+  (function () {
+    const { fInt, fBrl } = window.kh;
+    const pct = (x) => Math.round(x * 100) + '%';
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    dash.draw('pex_board', (host) => {
+      const d = dash.data('pex');
+      host.replaceChildren();
+      if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar este ranking.' : 'Nenhum RCA para o filtro escolhido.')); return; }
+      const ruim = host.dataset.kind === 'bottom';
+      // melhores: do maior para o menor; ofensores: do menor para o maior
+      const lista = ruim ? d.data.slice().reverse() : d.data;
+      const wrap = el('div', 'kh-pex-body');
+      // pódio: 2º à esquerda, 1º no centro, 3º à direita
+      const podio = el('div', 'kh-podio');
+      [1, 0, 2].forEach((i) => {
+        const r = lista[i];
+        const col = el('div', 'kh-podio-col p' + (i + 1));
+        if (r) {
+          col.setAttribute('data-key', r.cod_rca);
+          col.appendChild(el('span', 'kh-podio-pct', pct(r.aprov)));
+          col.appendChild(el('b', 'kh-podio-nome', r.vendedor));
+          col.appendChild(el('small', 'kh-podio-eq', r.equipe));
+          col.title = `${r.vendedor} · sell-out ${fBrl(r.real)} de ${fBrl(r.meta)} (${pct(r.pct_sell)}) · ${fInt(r.pos)} de ${fInt(r.meta_pos)} clientes (${pct(r.pct_pos)})`;
+        }
+        col.appendChild(el('div', 'kh-podio-bloco', String(i + 1)));
+        podio.appendChild(col);
+      });
+      wrap.appendChild(podio);
+      // tabela do 4º ao 17º
+      const t = el('table', 'kh-pext'); t.setAttribute('data-row-key', 'cod_rca');
+      const hr = el('tr');
+      [['Ranking', 'n'], ['Cód.', 'n'], ['Vendedor', 'l'], ['Equipe', 'l'], [ruim ? '%' : '% aprov.', 'n']].forEach(([x, cl]) => hr.appendChild(el('th', cl, x)));
+      const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+      const tb = el('tbody');
+      lista.slice(3, 17).forEach((r, i) => {
+        const tr = el('tr'); tr.setAttribute('data-key', r.cod_rca);
+        tr.title = `Sell-out ${fBrl(r.real)} de ${fBrl(r.meta)} (${pct(r.pct_sell)}) · ${fInt(r.pos)} de ${fInt(r.meta_pos)} clientes (${pct(r.pct_pos)})`;
+        tr.append(el('td', 'n', String(i + 4)), el('td', 'n cod', r.cod_rca), el('td', 'l nome', r.vendedor), el('td', 'l eq', r.equipe), el('td', 'n pc', pct(r.aprov)));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      wrap.appendChild(t);
+      host.appendChild(wrap);
+    });
+  })();
 </script>
 
 </body>
