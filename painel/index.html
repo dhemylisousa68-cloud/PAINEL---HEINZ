@@ -458,6 +458,14 @@
   .kh-mixt .grp.g-cond { background: #e3f4e8; color: #1b7f3e; }
   .kh-mixt .grp.g-ob-heinz { background: #fdecee; color: #b3001a; }
   .kh-mixt .grp.g-ob-quero { background: #ece9fb; color: #5b4bc4; }
+  /* Mix: área dos produtos em branco com contorno azul fino; etiquetas de grupo bem pequenas */
+  .kh-mixt thead tr.nome th, .kh-mixt thead tr.foto th { background: #fff; }
+  .kh-mixt thead tr.nome th { border-top: 1.5px solid #2f6fc0; border-bottom: 0; }
+  .kh-mixt thead tr.nome th.marca, .kh-mixt thead tr.nome th.tot-grande { background: #fff; }
+  .kh-mixt thead tr.nome th.marca { border-left: 1.5px solid #2f6fc0; border-right: 1px solid #e8ebf0; }
+  .kh-mixt thead tr.nome th.tot-grande { border-right: 1.5px solid #2f6fc0; border-left: 1px solid #e8ebf0; }
+  .kh-mixt thead tr.nome th.sku, .kh-mixt thead tr.foto th.sku { border-right-color: #eef0f4; }
+  .kh-mixt thead tr.nome th.sku .grp { font-size: 7px; padding: 1px 5px; letter-spacing: .03em; margin-bottom: 3px; font-weight: 700; }
 </style>
 
 <div class="kh">
@@ -2033,7 +2041,7 @@
     const { fInt } = window.kh;
     // SKUs de cada mix: código, nome curto e linha de cima
     const MIXES = {
-      mix_obrig: [['109596', 'Ketchup Heinz 260 g', 'Cond'], ['109612', 'Maionese Heinz 390 g', 'Cond'], ['109611', 'Maionese Heinz 215 g', 'Cond'], ['112936', 'Molho trad. Heinz SC 240 g', 'OB Heinz'], ['109598', 'Ketchup Heinz 397 g', 'OB Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'OB Quero'], ['109615', 'Maionese Quero SC 200 g', 'OB Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'OB Quero']],
+      mix_obrig: [['109596', 'Ketchup Heinz 260 g', 'Condimentos'], ['109612', 'Maionese Heinz 390 g', 'Condimentos'], ['109611', 'Maionese Heinz 215 g', 'Condimentos'], ['112936', 'Molho trad. Heinz SC 240 g', 'Obrigatório Heinz'], ['109598', 'Ketchup Heinz 397 g', 'Obrigatório Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'Obrigatório Quero'], ['109615', 'Maionese Quero SC 200 g', 'Obrigatório Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'Obrigatório Quero']],
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
@@ -2065,7 +2073,7 @@
       const logo = document.createElement('img'); logo.src = '/_blob/bc8085766759e0508d83d85d3946ceed'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, (src === 'mix_inno' ? 'Mix obrigatório INNO' : 'Mix obrigatório') + (view === 'rca' ? ' · visão RCA' : ' · visão supervisão')));
       h1.appendChild(marca);
-      SKUS.forEach(([cod, nome, grupo]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); if (grupo) th.appendChild(el('span', 'grp g-' + grupo.toLowerCase().replace(/\s+/g, '-'), grupo)); th.appendChild(el('span', 'nm', nome)); h1.appendChild(th); });
+      SKUS.forEach(([cod, nome, grupo]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); if (grupo) th.appendChild(el('span', 'grp g-' + (grupo.startsWith('Cond') ? 'cond' : grupo.includes('Heinz') ? 'ob-heinz' : 'ob-quero'), grupo)); th.appendChild(el('span', 'nm', nome)); h1.appendChild(th); });
       const tg = el('th', 'tot-grande'); tg.rowSpan = 2; tg.appendChild(el('small', null, 'Total OBGT')); tg.appendChild(el('b', null, fInt(totalGeral))); h1.appendChild(tg);
       thead.appendChild(h1);
       const hf = el('tr', 'foto');
