@@ -571,8 +571,8 @@
       <header class="kh-top" id="topo">
         <div class="kh-hero">
           <button type="button" class="kh-menu-btn" id="abrir-menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
-          <img class="kh-logo-cs" id="logo" src="logos/cabral-sousa.png" alt="Cabral &amp; Sousa">
-          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-hd.png" alt="Kraft Heinz"></h1>
+          <img class="kh-logo-cs" id="logo" src="logos/cabral-sousa.png?v=5a258c2d" alt="Cabral &amp; Sousa">
+          <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-hd.png?v=895ef9f5" alt="Kraft Heinz"></h1>
           <div class="kh-fr" role="group" aria-label="Faturado e real do mês">
             <div class="kh-fr-i" id="chip-faturado"><span class="kh-fr-l"><i class="f"></i>Faturado</span><b id="chip-real-fat" data-draw="pv" data-source="kpis" data-field="faturado" data-row="0" data-fmt="brl">—</b></div>
             <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real" data-row="0" data-fmt="brl">—</b></div>
@@ -1790,9 +1790,9 @@
     const { fInt, fBrl, fBrl2, fPct, fNum2, ok, tone } = window.kh;
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     // logos das categorias (PNG com fundo transparente)
-    const LOGO_HEINZ = 'logos/heinz.png';
-    const LOGO_KH = 'logos/kraft-heinz-hd.png';
-    const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: 'logos/hemmer.png', quero: 'logos/quero.png', inno: LOGO_KH };
+    const LOGO_HEINZ = 'logos/heinz.png?v=f785a7ad';
+    const LOGO_KH = 'logos/kraft-heinz-hd.png?v=895ef9f5';
+    const LOGOS = { total: LOGO_KH, heinz: LOGO_HEINZ, condimentos: LOGO_HEINZ, hemmer: 'logos/hemmer.png?v=309419a4', quero: 'logos/quero.png?v=ed20bd8a', inno: LOGO_KH };
     const LEGENDAS = { condimentos: 'Condimentos', inno: 'Inovação' };
     const msgOf = (d, what) => (d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar ' + what + '.' : 'Nenhum dado para o filtro escolhido.');
 
@@ -1909,7 +1909,7 @@
 <script>
   (function () {
     const { fInt, fBrl, fPct, ok, tone } = window.kh;
-    const IMGS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg', '116979': 'produtos/ketchup-heinz-zero-373g.jpg', '109610': 'produtos/maionese-heinz-fp-400g.jpg', '113263': 'produtos/113263.jpg', '115459': 'produtos/115459.jpg', '117029': 'produtos/117029.jpg', '117030': 'produtos/117030.jpg', '117028': 'produtos/117028.jpg', '113264': 'produtos/113264.jpg', '113265': 'produtos/113265.jpg', '115460': 'produtos/115460.jpg', '117031': 'produtos/117031.jpg', '109596': 'produtos/109596.jpg', '109612': 'produtos/109612.jpg', '109611': 'produtos/109611.jpg', '112936': 'produtos/112936.jpg', '109598': 'produtos/109598.jpg', '109608': 'produtos/109608.jpg', '109615': 'produtos/109615.jpg', '110448': 'produtos/110448.jpg' };
+    const IMGS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('pbp_board', (host) => {
       const d = dash.data('pbp');
@@ -2061,7 +2061,7 @@
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
-    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg', '116979': 'produtos/ketchup-heinz-zero-373g.jpg', '109610': 'produtos/maionese-heinz-fp-400g.jpg', '113263': 'produtos/113263.jpg', '115459': 'produtos/115459.jpg', '117029': 'produtos/117029.jpg', '117030': 'produtos/117030.jpg', '117028': 'produtos/117028.jpg', '113264': 'produtos/113264.jpg', '113265': 'produtos/113265.jpg', '115460': 'produtos/115460.jpg', '117031': 'produtos/117031.jpg', '109596': 'produtos/109596.jpg', '109612': 'produtos/109612.jpg', '109611': 'produtos/109611.jpg', '112936': 'produtos/112936.jpg', '109598': 'produtos/109598.jpg', '109608': 'produtos/109608.jpg', '109615': 'produtos/109615.jpg', '110448': 'produtos/110448.jpg' };
+    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
@@ -2086,7 +2086,7 @@
       // nome do produto com o código em cinza embaixo (sem a faixa azul de códigos)
       const h1 = el('tr', 'nome');
       const marca = el('th', 'marca'); marca.colSpan = nEsq; marca.rowSpan = 2;
-      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz-hd.png'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
+      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz-hd.png?v=895ef9f5'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, (src === 'mix_inno' ? 'Mix obrigatório INNO' : 'Mix obrigatório') + (view === 'rca' ? ' · visão RCA' : ' · visão supervisão')));
       h1.appendChild(marca);
       SKUS.forEach(([cod, nome, grupo]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); if (grupo) th.appendChild(el('span', 'grp g-' + grupo.toLowerCase().replace(/\s+/g, '-'), grupo)); th.appendChild(el('span', 'nm', nome)); h1.appendChild(th); });

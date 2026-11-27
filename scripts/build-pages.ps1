@@ -34,7 +34,12 @@ $head = @'
 
 # imagens: no Claude ficam em /_blob/<id>; no GitHub, nos arquivos da pasta (assets-map.json)
 $map = Get-Content (Join-Path $root 'assets-map.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-foreach ($a in @($map)) { if ($a.blob -and $a.arquivo) { $body = $body.Replace('/_blob/' + $a.blob, $a.arquivo) } }
+# cada link de imagem ganha ?v=<hash do arquivo>, para o navegador não mostrar versão antiga guardada
+$md5 = [Security.Cryptography.MD5]::Create()
+foreach ($a in @($map)) { if ($a.blob -and $a.arquivo) {
+  $arq = Join-Path $root $a.arquivo; $v = ''
+  if (Test-Path $arq) { $v = '?v=' + ([BitConverter]::ToString($md5.ComputeHash([IO.File]::ReadAllBytes($arq))) -replace '-', '').Substring(0, 8).ToLower() }
+  $body = $body.Replace('/_blob/' + $a.blob, $a.arquivo + $v) } }
 if ($body.Contains('/_blob/')) { throw 'Há imagens /_blob/ sem arquivo em assets-map.json' }
 $html = $head + $body + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, (New-Object Text.UTF8Encoding $false))
