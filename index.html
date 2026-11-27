@@ -328,7 +328,22 @@
   .kh-kv-val b { font-size: 22px; font-weight: 800; color: #163a63; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .kh-kv-val span { font-size: 12px; color: var(--kh-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .kh-kv-bar { height: 5px; border-radius: 3px; background: #e3e7ee; overflow: hidden; }
-  .kh-kv-bar i { display: block; height: 100%; border-radius: 3px; background: #2f6fc0; }</style>
+  .kh-kv-bar i { display: block; height: 100%; border-radius: 3px; background: #2f6fc0; }  /* grade dos cartões de mix: 1ª linha 3 cartões com dados, 2ª linha 4 cartões; alturas iguais por linha */
+  .kh-mixgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+  .kh-mixgrid > .kh-mix { grid-column: span 3; }
+  .kh-mixgrid > .kh-mix:nth-child(-n+3) { grid-column: span 4; }
+  .kh-mix { display: grid; grid-template-rows: auto 1fr; align-content: stretch; gap: 12px; padding: 16px 18px; margin: 0; }
+  .kh-mix h4 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kh-mix-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .kh-kv { grid-template-rows: auto auto 1fr; align-content: start; }
+  .kh-kv-top { flex-wrap: nowrap; min-height: 24px; }
+  .kh-kv-top .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kh-kv-top .kh-pct { flex: none; min-width: 0; padding: 2px 8px; }
+  .kh-kv-val { flex-wrap: nowrap; }
+  .kh-kv-val b { font-size: 20px; }
+  .kh-kv-bar { align-self: end; }
+  @container (max-width: 1180px) { .kh-mixgrid > .kh-mix, .kh-mixgrid > .kh-mix:nth-child(-n+3) { grid-column: span 6; } }
+  @container (max-width: 640px) { .kh-mixgrid > .kh-mix, .kh-mixgrid > .kh-mix:nth-child(-n+3) { grid-column: 1 / -1; } }</style>
 
 <div class="kh">
   <div class="kh-app">
@@ -1665,7 +1680,8 @@
         card('Mix/SKU obrigatório geral', [[null, [['Mix', fNum2(r.geral_mix_meta), fNum2(r.geral_mix), r.geral_mix_pct], ['SKU', fInt(r.geral_sku_meta), fInt(r.geral_sku), r.geral_sku_pct]]]]),
         card('Top contas', [[null, [['Sell-out', fBrl(r.top_meta), fBrl(r.top_real), r.top_pct], ['Positivação', fInt(r.top_pos_meta), fInt(r.top_pos), r.top_pos_pct]]]]),
         card('Mix top contas', [[null, [['Mix', fNum2(r.top_mix_meta), fNum2(r.top_mix), r.top_mix_pct], ['SKU', fInt(r.top_sku_meta), fInt(r.top_sku), r.top_sku_pct]]]]),
-        card('Mix/SKU obrigatório P.E', [['Geral', [['Mix', fNum2(r.pe_geral_mix_meta), fNum2(r.geral_mix), r.pe_geral_mix_pct], ['SKU', fInt(r.pe_geral_sku_meta), fInt(r.geral_sku), r.pe_geral_sku_pct]]], ['1 - 4 checks', [['Mix', fNum2(r.pe14_mix_meta), null], ['SKU', fInt(r.pe14_sku_meta), null]]]]),
+        card('P.E · geral', [[null, [['Mix', fNum2(r.pe_geral_mix_meta), fNum2(r.geral_mix), r.pe_geral_mix_pct], ['SKU', fInt(r.pe_geral_sku_meta), fInt(r.geral_sku), r.pe_geral_sku_pct]]]]),
+        card('P.E · 1 - 4 checks', [[null, [['Mix', fNum2(r.pe14_mix_meta), null], ['SKU', fInt(r.pe14_sku_meta), null]]]]),
         card('1 - 4 checks / obrigatório', [[null, [['Mix', fNum2(r.c14_mix_meta), null], ['SKU', fInt(r.c14_sku_meta), null]]]]),
         card('5 - 9 checks / obrigatório', [[null, [['Mix', fNum2(r.c59_mix_meta), null], ['SKU', fInt(r.c59_sku_meta), null]]]])
       );
