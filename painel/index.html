@@ -426,6 +426,18 @@
   .kh-mixt tr.somas th.sku { font-size: 13px; }
   .kh-mixt tbody th.sup, .kh-mixt tbody th.vend { font-size: 10.5px; }
   .kh-mixt tr.estoque th { font-size: 10px; }
+  /* PBP: cabe na largura da tela (sem rolagem lateral nem interna) */
+  .kh-pbpcard .kh-tw { overflow: visible; max-height: none; }
+  .kh-pbp { table-layout: fixed; width: 100%; font-size: 11.5px; }
+  .kh-pbp col.p-prod { width: 15%; } .kh-pbp col.p-meta { width: 6.5%; } .kh-pbp col.p-tot { width: 6.5%; } .kh-pbp col.p-pc { width: 4.6%; } .kh-pbp col.p-gp { width: 7.5%; }
+  .kh-pbp th, .kh-pbp td { padding: 6px 2px; overflow-wrap: anywhere; }
+  .kh-pbp thead th { font-size: 10px; letter-spacing: .02em; padding: 7px 2px; white-space: normal; line-height: 1.2; }
+  .kh-pbp th.prod { position: static; min-width: 0; padding-left: 8px; }
+  .kh-pbp tbody th.prod { gap: 6px; font-size: 11px; }
+  .kh-pbp tbody th.prod img { height: 46px; width: 32px; }
+  .kh-pbp tr.r-sku td, .kh-pbp tr.r-sku th { height: 56px; }
+  .kh-pbp tr.r-cob th.prod, .kh-pbp tr.r-sell th.prod, .kh-pbp tr.r-soma th.prod { font-size: 10px; }
+  .kh-pbp .kh-pct { min-width: 0; padding: 2px 6px; font-size: 11px; }
 </style>
 
 <div class="kh">
@@ -1849,6 +1861,12 @@
       if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar este quadro.' : 'Nenhum dado para o filtro escolhido.')); return; }
       const dias = Object.keys(d.data[0]).filter((k) => k.startsWith('d_')).map((k) => k.slice(2)).sort();
       const t = el('table', 'kh-pbp'); t.setAttribute('data-row-key', 'chave');
+      // larguras fixas: a tabela inteira cabe na tela
+      const cg = el('colgroup');
+      ['p-prod', 'p-meta'].forEach((k) => cg.appendChild(el('col', k)));
+      dias.forEach(() => cg.appendChild(el('col', 'p-dia')));
+      ['p-tot', 'p-pc', 'p-gp'].forEach((k) => cg.appendChild(el('col', k)));
+      t.appendChild(cg);
       const hr = el('tr');
       [['Produto', 'l prod'], ['Meta', 'meta']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
       dias.forEach((dd) => { const [, mo, da] = dd.split('-'); const th = el('th', 'dia', da + '/' + mo); th.setAttribute('data-field', 'd_' + dd); hr.appendChild(th); });
