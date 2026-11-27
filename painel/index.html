@@ -440,7 +440,12 @@
   .kh-pbp .kh-pct { min-width: 0; padding: 2px 6px; font-size: 11px; }
   .kh-mixt thead tr.nome th.sku .nm { display: block; }
   .kh-mixt thead tr.nome th.sku small.cod { display: block; margin-top: 3px; font-size: 9px; font-weight: 600; color: #8a93a3; letter-spacing: .02em; }
-  .kh-mixt thead tr.nome th.sku { vertical-align: top; padding-top: 8px; }
+  /* Mix: nome (altura uniforme), foto maior e código cinza logo abaixo da foto */
+  .kh-mixt thead tr.nome th.sku { vertical-align: middle; height: 52px; padding: 6px 4px; font-size: 10px; }
+  .kh-mixt thead tr.foto th.sku { height: auto; padding: 8px 2px 6px; vertical-align: bottom; }
+  .kh-mixt thead tr.foto img { height: 66px; max-width: 100%; }
+  .kh-mixt thead tr.foto .sem-foto { width: 40px; height: 62px; }
+  .kh-mixt thead tr.foto small.cod { display: block; margin-top: 6px; font-size: 9.5px; font-weight: 600; color: #8a93a3; letter-spacing: .02em; }
 </style>
 
 <div class="kh">
@@ -1996,7 +2001,7 @@
       const logo = document.createElement('img'); logo.src = '/_blob/75d36095a29a92303c36fad987609d9b'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, view === 'rca' ? 'Mix obrigatório · visão RCA' : 'Mix obrigatório · visão supervisão'));
       h1.appendChild(marca);
-      SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); th.appendChild(el('span', 'nm', nome)); th.appendChild(el('small', 'cod', 'Cód. ' + cod)); h1.appendChild(th); });
+      SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); th.appendChild(el('span', 'nm', nome)); h1.appendChild(th); });
       const tg = el('th', 'tot-grande'); tg.rowSpan = 2; tg.appendChild(el('small', null, 'Total OBGT')); tg.appendChild(el('b', null, fInt(totalGeral))); h1.appendChild(tg);
       thead.appendChild(h1);
       const hf = el('tr', 'foto');
@@ -2004,6 +2009,7 @@
         const th = el('th', 'sku');
         if (FOTOS[cod]) { const img = document.createElement('img'); img.src = FOTOS[cod]; img.alt = ''; th.appendChild(img); }
         else th.appendChild(el('span', 'sem-foto', 'foto'));
+        th.appendChild(el('small', 'cod', 'Cód. ' + cod));
         hf.appendChild(th);
       });
       thead.appendChild(hf);
