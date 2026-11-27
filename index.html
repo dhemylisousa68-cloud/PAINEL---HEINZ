@@ -412,6 +412,23 @@
   .kh-seg-b { font: inherit; font-size: 13px; font-weight: 800; padding: 8px 18px; border: 0; border-radius: 9px; background: transparent; color: #475467; cursor: pointer; }
   .kh-seg-b:hover { color: #163a63; }
   .kh-seg-b[aria-pressed="true"] { background: #163a63; color: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, .2); }
+  /* Mix: cabeçalho com código, nome e foto de cada SKU */
+  .kh-mixt thead tr th { vertical-align: middle; }
+  .kh-mixt thead tr.cod th { background: #163a63; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 5px 6px; text-transform: none; }
+  .kh-mixt thead tr.nome th { background: #eef3fa; color: #163a63; font-size: 10.5px; font-weight: 700; line-height: 1.25; white-space: normal; min-width: 84px; max-width: 100px; padding: 6px; text-transform: none; border-bottom: 0; border-right-color: #dfe6f0; }
+  .kh-mixt thead tr.foto th { background: #fff; height: 74px; padding: 6px; border-right-color: #eef0f4; }
+  .kh-mixt thead tr.foto img { height: 62px; width: auto; max-width: 70px; object-fit: contain; display: block; margin: 0 auto; }
+  .kh-mixt .sem-foto { display: inline-grid; place-items: center; width: 42px; height: 58px; border-radius: 8px; border: 1px dashed #c9d1dc; color: #a0a8b6; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .kh-mixt thead tr.cod th.marca { background: linear-gradient(180deg, #ffffff, #eef3fa); border-radius: 12px 0 0 0; text-align: left; padding: 14px 18px; vertical-align: middle; border-right: 1px solid #dfe6f0; }
+  .kh-mixt th.marca img { height: 40px; width: auto; display: block; }
+  .kh-mixt th.marca span { display: block; margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #667085; }
+  .kh-mixt thead tr.cod th.tot-grande { background: #2f6fc0; color: #fff; border-radius: 0 12px 0 0; min-width: 92px; }
+  .kh-mixt th.tot-grande small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .kh-mixt th.tot-grande b { display: block; font-size: 26px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+  .kh-mixt tr.somas th { font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
+  .kh-mixt tr.somas th.sku { font-size: 14px; text-transform: none; }
+  .kh-mixt thead tr.cod th:last-child, .kh-mixt thead tr:first-child th:first-child { border-radius: 0; }
+  .kh-mixt thead tr.cod th.marca { border-radius: 12px 0 0 0; } .kh-mixt thead tr.cod th.tot-grande { border-radius: 0 12px 0 0; }
 </style>
 
 <div class="kh">
@@ -1932,6 +1949,8 @@
     const MIXES = {
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
+    // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
+    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg', '116979': 'produtos/ketchup-heinz-zero-373g.jpg', '109610': 'produtos/maionese-heinz-fp-400g.jpg' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
@@ -1943,20 +1962,36 @@
       const linhas = d.data.filter((r) => r.nivel === view);
       const estoque = d.data.filter((r) => r.nivel === 'estoque');
       const t = el('table', 'kh-mixt'); t.setAttribute('data-row-key', 'chave');
+      // cabeçalho no formato da planilha: código, nome e foto de cada SKU; à esquerda a logo; à direita o total OBGT
       const thead = el('thead');
-      const h1 = el('tr');
-      const cab = view === 'rca' ? [['Supervisor', 'l sup'], ['Vendedor', 'l vend']] : [['Supervisor', 'l sup']];
-      cab.forEach(([x, c]) => h1.appendChild(el('th', c, x)));
-      h1.appendChild(el('th', 'num', 'Base total')); h1.appendChild(el('th', 'num', 'Base ativa'));
-      SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku'); th.setAttribute('data-field', 's_' + cod); th.appendChild(el('span', 'nm', nome)); th.appendChild(el('small', null, cod)); h1.appendChild(th); });
-      h1.appendChild(el('th', 'tot', 'Total OBGT'));
+      const nEsq = view === 'rca' ? 4 : 3;
+      const totalGeral = linhas.reduce((s, r) => s + r.total, 0);
+      const h0 = el('tr', 'cod');
+      const marca = el('th', 'marca'); marca.colSpan = nEsq; marca.rowSpan = 3;
+      const logo = document.createElement('img'); logo.src = 'logos/kraft-heinz.png'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
+      marca.appendChild(el('span', null, view === 'rca' ? 'Mix obrigatório · visão RCA' : 'Mix obrigatório · visão supervisão'));
+      h0.appendChild(marca);
+      SKUS.forEach(([cod]) => h0.appendChild(el('th', 'sku', cod)));
+      const tg = el('th', 'tot-grande'); tg.rowSpan = 3; tg.appendChild(el('small', null, 'Total OBGT')); tg.appendChild(el('b', null, fInt(totalGeral))); h0.appendChild(tg);
+      thead.appendChild(h0);
+      const h1 = el('tr', 'nome');
+      SKUS.forEach(([cod, nome]) => { const th = el('th', 'sku', nome); th.setAttribute('data-field', 's_' + cod); h1.appendChild(th); });
       thead.appendChild(h1);
-      // linha de totais por coluna
+      const hf = el('tr', 'foto');
+      SKUS.forEach(([cod]) => {
+        const th = el('th', 'sku');
+        if (FOTOS[cod]) { const img = document.createElement('img'); img.src = FOTOS[cod]; img.alt = ''; th.appendChild(img); }
+        else th.appendChild(el('span', 'sem-foto', 'foto'));
+        hf.appendChild(th);
+      });
+      thead.appendChild(hf);
+      // linha com os títulos e os totais por coluna
       const h2 = el('tr', 'somas');
-      h2.appendChild(el('th', 'l', 'Total')); if (view === 'rca') h2.appendChild(el('th', 'l', ''));
-      h2.appendChild(el('th', 'num', fInt(linhas.reduce((s, r) => s + r.base_total, 0)))); h2.appendChild(el('th', 'num', fInt(linhas.reduce((s, r) => s + r.base_ativa, 0))));
+      const cab = view === 'rca' ? [['Supervisor', 'l'], ['Vendedor', 'l']] : [['Supervisor', 'l']];
+      cab.forEach(([x, c]) => h2.appendChild(el('th', c, x)));
+      h2.appendChild(el('th', 'num', 'Base total')); h2.appendChild(el('th', 'num', 'Base ativa'));
       SKUS.forEach(([cod]) => h2.appendChild(el('th', 'sku', fInt(linhas.reduce((s, r) => s + r['s_' + cod], 0)))));
-      h2.appendChild(el('th', 'tot', fInt(linhas.reduce((s, r) => s + r.total, 0))));
+      h2.appendChild(el('th', 'tot', 'Total OBGT'));
       thead.appendChild(h2);
       t.appendChild(thead);
       const tb = el('tbody');
