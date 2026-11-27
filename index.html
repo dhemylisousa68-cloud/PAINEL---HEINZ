@@ -373,6 +373,15 @@
   .kh-pbp td.tot { border-left: 2px solid #c9d6ea; border-right: 2px solid #c9d6ea; }
   .kh-pbp .nm { display: grid; gap: 2px; }
   .kh-pbp .nm small { font-size: 10px; font-weight: 600; color: #8a93a3; letter-spacing: .02em; }
+  /* menu: terceiro nível (tema > subtema) */
+  .kh-subgroup { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kh-subgroup svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .15s; flex: none; }
+  .kh-subgroup[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .kh-subgroup.is-active { color: #2f6fc0; font-weight: 800; }
+  .kh-sub2 { margin: 2px 0 4px 10px; padding-left: 12px; }
+  .kh-sub2 .kh-subitem { font-size: 12.5px; }
+  .kh-soon { display: grid; gap: 4px; padding: 28px; border: 1px dashed #c9d1dc; border-radius: 14px; background: #fff; color: #667085; max-width: 560px; }
+  .kh-soon b { color: #163a63; font-size: 15px; }
 </style>
 
 <div class="kh">
@@ -394,12 +403,19 @@
         <li>
           <button type="button" class="kh-item" data-group="g-categorias" aria-expanded="false" aria-controls="g-categorias">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg></span>
-            <span class="kh-txt"><b>Categorias</b><small>2 abas</small></span>
+            <span class="kh-txt"><b>Categorias</b><small>4 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-categorias" hidden>
             <li><button type="button" class="kh-subitem" data-page="cat-geral">Dashboard geral</button></li>
             <li><button type="button" class="kh-subitem" data-page="cat-pbp">Linha foco PBP</button></li>
+            <li>
+              <button type="button" class="kh-subitem kh-subgroup" aria-expanded="false" aria-controls="g-cat-mix">Mix<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+              <ul class="kh-sub kh-sub2" id="g-cat-mix" hidden>
+                <li><button type="button" class="kh-subitem" data-page="cat-mix-inno">Mix obrigatório INNO</button></li>
+                <li><button type="button" class="kh-subitem" data-page="cat-mix-obrig">Mix obrigatório</button></li>
+              </ul>
+            </li>
           </ul>
         </li>
         <li>
@@ -632,6 +648,17 @@
           <div class="kh-tw kh-scroll"><div data-source="pbp" data-draw="pbp_board"></div></div>
         </article>
         <p class="kh-note">Dia a dia: clientes distintos com quantidade maior que zero e FILTRO GERÊNCIA = 1. Realizado do mês: clientes distintos no mês (um cliente que comprou em dois dias conta uma vez). Metas dos SKUs fixas, como na planilha; metas de cobertura e sell-out seguem o filtro.</p>
+      </section>
+      <section class="kh-page" id="cat-mix-inno" hidden>
+        <h2 class="kh-page-t">Mix obrigatório INNO</h2>
+        <p class="kh-page-d">Categorias · Mix</p>
+        <div class="kh-soon"><b>Em montagem</b><span>Esta página vai receber o acompanhamento do mix obrigatório de inovações.</span></div>
+      </section>
+
+      <section class="kh-page" id="cat-mix-obrig" hidden>
+        <h2 class="kh-page-t">Mix obrigatório</h2>
+        <p class="kh-page-d">Categorias · Mix</p>
+        <div class="kh-soon"><b>Em montagem</b><span>Esta página vai receber o acompanhamento do mix obrigatório.</span></div>
       </section>
       <section class="kh-page" id="ranking-equipe" hidden>
         <h2 class="kh-page-t">Ranking por equipe</h2>
@@ -1790,6 +1817,30 @@
       t.appendChild(tb);
       host.appendChild(t);
     });
+  })();
+</script>
+<script>
+  // menu: subtemas (terceiro nível) abrem e fecham; o subtema da aba aberta fica expandido
+  (function () {
+    const sync = () => {
+      document.querySelectorAll('.kh-subgroup').forEach((b) => {
+        const ul = document.getElementById(b.getAttribute('aria-controls'));
+        if (!ul) return;
+        const ativo = !!ul.querySelector('[aria-current="page"]');
+        b.classList.toggle('is-active', ativo);
+        if (ativo) { ul.hidden = false; b.setAttribute('aria-expanded', 'true'); }
+      });
+    };
+    document.querySelectorAll('.kh-subgroup').forEach((b) => b.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const ul = document.getElementById(b.getAttribute('aria-controls'));
+      if (!ul) return;
+      const abrir = ul.hidden;
+      ul.hidden = !abrir;
+      b.setAttribute('aria-expanded', String(abrir));
+    }));
+    document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => setTimeout(sync, 0)));
+    setTimeout(sync, 0);
   })();
 </script>
 
