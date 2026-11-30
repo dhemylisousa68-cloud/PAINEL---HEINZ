@@ -896,7 +896,7 @@
             <div data-source="pex" data-draw="pex_board" data-kind="bottom"></div>
           </article>
         </div>
-        <p class="kh-note">% aprov. = média de (sell-out ÷ meta de sell-out) e (clientes positivados ÷ meta de positivação). Sell-out e clientes com FILTRO GERÊNCIA = 1; meta de sell-out da aba METAS RCA e meta de positivação da aba REALIZADO POR RCA. Supervisores (- SUP) ficam fora do ranking.</p>
+        <p class="kh-note">% aprov. = média de (sell-out ÷ meta de sell-out) e (clientes positivados ÷ meta de positivação). Sell-out e clientes com FILTRO GERÊNCIA = 1; meta de sell-out da aba METAS RCA e meta de positivação também da aba METAS RCA (a mesma da Visão geral). Supervisores (- SUP) ficam fora do ranking.</p>
       </section>
       <section class="kh-page" id="ranking-equipe" hidden>
         <h2 class="kh-page-t">Ranking por equipe</h2>
@@ -2405,7 +2405,7 @@
 <script>
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
-    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
     inputs: ['vendas_2026', 'metas_rca', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2418,7 +2418,7 @@
         const vr = v.filter((x) => x.cod_rca === r.cod_rca);
         const real = vr.reduce((s, x) => s + (+x.valor_real || 0), 0);
         const meta = metas.filter((x) => x.cod_rca === r.cod_rca).reduce((s, x) => s + (+x.meta_sellout || 0), 0);
-        const pos = new Set(vr.map((x) => x.cod_cliente)).size, meta_pos = +r.meta_pos || 0;
+        const pos = new Set(vr.map((x) => x.cod_cliente)).size, meta_pos = metas.filter((x) => x.cod_rca === r.cod_rca).reduce((s, x) => s + (+x.meta_pos || 0), 0);
         const pct_sell = meta ? real / meta : 0, pct_pos = meta_pos ? pos / meta_pos : 0;
         return { cod_rca: r.cod_rca, vendedor: r.vendedor, equipe: r.equipe, meta, real, pct_sell, meta_pos, pos, pct_pos, aprov: (pct_sell + pct_pos) / 2 };
       });
