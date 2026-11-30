@@ -2762,7 +2762,7 @@
         const w = l.cell.getBoundingClientRect().width;
         falta.forEach((i) => { colPx[i] = Math.max(30, (w - tem) / falta.length); });
       });
-      colPx.forEach((px, i) => { ws.getColumn(i + 1).width = Math.max(3, ((px || 80) - 5) / 7); });
+      colPx.forEach((px, i) => { ws.getColumn(i + 1).width = Math.max(3, (px || 80) / 7); });
       const rowPx = linhas.map((tr) => Math.max(12, tr.getBoundingClientRect().height));
       rowPx.forEach((px, ri) => { ws.getRow(OFF + ri + 1).height = px * 0.75; });
       const xOff = (dx) => { let i = 0; while (i < ncol - 1 && dx >= colPx[i]) { dx -= colPx[i]; i++; } return { nativeCol: i, nativeColOff: Math.round(Math.max(0, dx) * EMU) }; };
@@ -2827,6 +2827,180 @@
       ajustePagina(ws, OFF + 1);
     }
 
+    // Visão geral no formato da planilha antiga: cabeçalho, cartões em células (números editáveis) e gráficos como imagem
+    async function folhaVisaoGeral(wb, ws, sec) {
+      const N = 30, CW = 40, RH = 20, pt = (px) => px * 0.75;
+      for (let i = 1; i <= N; i++) ws.getColumn(i).width = CW / 7;
+      ws.properties.defaultRowHeight = pt(RH);
+      const solido = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } });
+      const F = (size, bold, color, extra) => Object.assign({ name: 'Calibri', size, bold: !!bold, color: { argb: color || 'FF1D2433' } }, extra || {});
+      const corDe = (el, prop) => (el && argb(getComputedStyle(el)[prop || 'color'])) || null;
+      const celula = (r, c1, c2, valor, font, fill, align) => {
+        if (c2 > c1) ws.mergeCells(r, c1, r, c2);
+        const k = ws.getCell(r, c1);
+        const n = typeof valor === 'string' ? numeroBr(valor) : null;
+        if (n) { k.value = n.v; k.numFmt = n.z; } else k.value = valor;
+        if (font) k.font = font;
+        for (let c = c1; c <= c2; c++) { const x = ws.getCell(r, c); if (fill) x.fill = fill; x.alignment = Object.assign({ vertical: 'middle', horizontal: 'left', indent: 1 }, align || {}); }
+        return k;
+      };
+      // logo da tela -> png, com o filtro do CSS (logos brancos no cabeçalho)
+      const logo = (img) => {
+        if (!img || !img.naturalWidth) return null;
+        const b = img.getBoundingClientRect(), c = document.createElement('canvas');
+        c.width = Math.round(b.width * 3); c.height = Math.round(b.height * 3);
+        const g = c.getContext('2d'); const f = getComputedStyle(img).filter; if (f && f !== 'none') g.filter = f;
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return { id: wb.addImage({ base64: c.toDataURL('image/png'), extension: 'png' }), w: b.width, h: b.height };
+      };
+      // gráfico (svg) -> png pelo próprio navegador, com os estilos da tela e sem cortar rótulos que passam da borda
+      const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'letter-spacing', 'paint-order', 'visibility'];
+      const grafico = (svg) => new Promise((ok) => {
+        const r = svg.getBoundingClientRect();
+        const vb0 = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: r.width, height: r.height };
+        const k = r.width / vb0.width;
+        let bb; try { bb = svg.getBBox(); } catch (e) { bb = vb0; }
+        const x0 = Math.min(vb0.x, bb.x - 3), y0 = Math.min(vb0.y, bb.y - 3), x1 = Math.max(vb0.x + vb0.width, bb.x + bb.width + 3), y1 = Math.max(vb0.y + vb0.height, bb.y + bb.height + 3);
+        const cl = svg.cloneNode(true);
+        const a = [svg, ...svg.querySelectorAll('*')], b = [cl, ...cl.querySelectorAll('*')];
+        a.forEach((e, i) => { const cs = getComputedStyle(e); b[i].setAttribute('style', PROPS.map((p) => p + ':' + cs.getPropertyValue(p)).join(';') + (cs.display === 'none' ? ';display:none' : '')); });
+        const W = (x1 - x0) * k, H = (y1 - y0) * k;
+        cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); cl.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].join(' ')); cl.setAttribute('width', W); cl.setAttribute('height', H);
+        cl.style.fontFamily = getComputedStyle(svg).fontFamily;
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(W * 2); c.height = Math.round(H * 2); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok({ id: wb.addImage({ base64: c.toDataURL('image/png'), extension: 'png' }), w: W, h: H }); };
+        im.onerror = () => ok(null);
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(cl));
+      });
+      // legenda (Meta, Realizado, Tendência…) em texto colorido
+      const legenda = (ul) => {
+        const runs = [];
+        (ul ? Array.from(ul.querySelectorAll('li')) : []).forEach((li) => {
+          const sw = li.querySelector('.kh-sw'); const cs = sw ? getComputedStyle(sw) : null;
+          const pontilhado = !!cs && /dotted|dashed/.test(cs.borderTopStyle) && !argb(cs.backgroundColor);
+          const cor = cs ? (argb(pontilhado ? cs.borderTopColor : cs.backgroundColor) || 'FF667085') : 'FF667085';
+          runs.push({ text: (pontilhado ? '••• ' : '■ '), font: F(10, true, cor) }, { text: txt(li) + '     ', font: F(9, false, 'FF475467') });
+        });
+        return runs.length ? { richText: runs } : null;
+      };
+      const poe = (img, c0, ncols, r0, margem) => {
+        const m = margem || 0, w = ncols * CW - 2 * m, h = img.h * w / img.w;
+        ws.addImage(img.id, { tl: { nativeCol: c0 - 1, nativeColOff: m * EMU, nativeRow: r0 - 1, nativeRowOff: m * EMU }, ext: { width: w, height: h }, editAs: 'oneCell' });
+        return Math.ceil((h + 2 * m) / RH);
+      };
+      const faixa = (r, texto) => { ws.getRow(r).height = pt(26); celula(r, 1, N, texto, F(12, true, 'FFFFFFFF'), solido('FF163A63'), { horizontal: 'center', indent: 0 }); };
+
+      // cabeçalho do painel (logos, faturado e real, mês e seleção), igual à tela
+      let row = 1;
+      {
+        const AZ = 'FF163A63';
+        ws.getRow(1).height = pt(30); ws.getRow(2).height = pt(30);
+        for (let r = 1; r <= 2; r++) for (let c = 1; c <= N; c++) ws.getCell(r, c).fill = solido(AZ);
+        ws.mergeCells(1, 7, 2, 16);
+        const t = ws.getCell(1, 7); t.value = 'PAINEL GERENCIAL —'; t.font = F(20, true, 'FFFFFFFF', { name: 'Consolas' }); t.alignment = { horizontal: 'right', vertical: 'middle' };
+        const cs = logo(document.querySelector('#topo .kh-logo-cs')), kh = logo(document.querySelector('#topo .kh-logo-kh'));
+        if (cs) { const h = 40, w = cs.w * h / cs.h; ws.addImage(cs.id, { tl: { nativeCol: 0, nativeColOff: 14 * EMU, nativeRow: 0, nativeRowOff: 10 * EMU }, ext: { width: w, height: h }, editAs: 'oneCell' }); }
+        if (kh) { const h = 32, w = kh.w * h / kh.h; ws.addImage(kh.id, { tl: { nativeCol: 16, nativeColOff: 10 * EMU, nativeRow: 0, nativeRowOff: 14 * EMU }, ext: { width: w, height: h }, editAs: 'oneCell' }); }
+        // faturado e real, como os chips da tela
+        const chip = (id, c1, c2, cor, fundoChip) => {
+          const el = document.getElementById(id); if (!el) return;
+          ws.mergeCells(1, c1, 1, c2); ws.mergeCells(2, c1, 2, c2);
+          const l = ws.getCell(1, c1); l.value = { richText: [{ text: '● ', font: F(9, true, cor) }, { text: txt(el.querySelector('.kh-fr-l')).toUpperCase(), font: F(8, true, 'FFC9D3E3') }] };
+          const v = ws.getCell(2, c1); const n = numeroBr(txt(el.querySelector('b'))); v.value = n ? n.v : txt(el.querySelector('b')); if (n) v.numFmt = n.z; v.font = F(16, true, 'FFFFFFFF');
+          for (let r = 1; r <= 2; r++) for (let c = c1; c <= c2; c++) { const x = ws.getCell(r, c); x.fill = solido(fundoChip); x.alignment = { vertical: r === 1 ? 'bottom' : 'top', horizontal: 'left', indent: 1 }; }
+        };
+        chip('chip-faturado', 23, 26, 'FF7FB2F0', AZ);
+        chip('chip-real', 27, 30, 'FFF2A900', 'FF2D4C73');
+        ws.getRow(3).height = pt(22);
+        const strip = Array.from(document.querySelectorAll('.kh-strip > span')).map(txt).filter(Boolean).join('   |   ');
+        celula(3, 1, N, strip, F(10, true, 'FFFFFFFF'), solido('FF1D4F86'), { horizontal: 'center', indent: 0 });
+        row = 4;
+      }
+      // filtros e resumo
+      const sel = (id) => { const s = document.getElementById(id); return s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : ''; };
+      ws.getRow(row).height = pt(22);
+      celula(row, 1, 12, 'Gerência: ' + (sel('f-gerente') || 'Todas'), F(10, true, 'FF1F3B6E'));
+      celula(row, 13, N, 'Equipe / supervisão: ' + (sel('f-supervisor') || 'Todas as equipes'), F(10, true, 'FF1F3B6E'));
+      row++;
+      celula(row, 1, N, txt(document.getElementById('resumo')), F(10, false, 'FF475467'));
+      row += 2;
+
+      // cartões dos pilares: 5 cartões de 6 colunas
+      const cards = Array.from(sec.querySelectorAll('#indicadores > .kpi'));
+      const borda = { style: 'thin', color: { argb: 'FFD9D5CE' } };
+      let alt = 0;
+      cards.forEach((card, k) => {
+        const c0 = 1 + k * 6, c1 = c0 + 5;
+        const h = card.querySelector('.kpi-h'), acc = corDe(h, 'backgroundColor') || 'FF1F3B6E';
+        let r = row;
+        celula(r++, c0, c1, txt(h).toUpperCase(), F(10, true, corDe(h) || 'FFFFFFFF'), solido(acc));
+        celula(r++, c0, c1, txt(card.querySelector('.kpi-big')), F(18, true), solido('FFFFFFFF'));
+        const ring = card.querySelector('.kpi-ring');
+        if (ring && txt(ring)) { celula(r, c0, c0 + 2, 'Atingimento', F(9, false, 'FF667085'), solido('FFFFFFFF')); celula(r++, c0 + 3, c1, txt(ring), F(10, true, acc), solido('FFFFFFFF'), { horizontal: 'right' }); }
+        card.querySelectorAll('.kpi-lines > span').forEach((sp) => {
+          // rótulo = texto antes do número; valor = o resto ("Clientes" | "39 de 60")
+          const b = sp.querySelector('b'); let lbl = '', antes = true;
+          sp.childNodes.forEach((n) => { if (n === b) antes = false; if (antes) lbl += n.textContent; });
+          lbl = lbl.replace(/\s+/g, ' ').trim();
+          const valor = txt(sp).slice(txt(sp).indexOf(txt(b))).trim();
+          celula(r, c0, c0 + 2, lbl, F(9, false, 'FF667085'), solido('FFFFFFFF'));
+          celula(r++, c0 + 3, c1, valor, F(10, true, corDe(b) || 'FF1D2433'), solido('FFFFFFFF'), { horizontal: 'right' });
+        });
+        const foot = card.querySelector('.kpi-foot-top');
+        const fundoPe = solido('FFF4F2EE');
+        if (foot) {
+          const lbl = foot.querySelector('.lbl'), num = foot.querySelector('.num'), pct = foot.querySelector('b');
+          const meta = Array.from(foot.children).filter((e) => e !== lbl && e !== num && e !== pct).map(txt).join(' ').replace(/^\//, '').trim();
+          celula(r, c0, c0 + 2, txt(lbl).toUpperCase(), F(9, true, 'FF1D2433'), fundoPe);
+          celula(r++, c0 + 3, c1, txt(pct), F(10, true, corDe(pct) || 'FF1D2433'), fundoPe, { horizontal: 'right' });
+          celula(r, c0, c0 + 2, txt(num), F(14, true), fundoPe);
+          celula(r++, c0 + 3, c1, meta ? 'meta ' + meta : '', F(9, false, 'FF667085'), fundoPe, { horizontal: 'right' });
+        }
+        alt = Math.max(alt, r - row);
+        card.__fim = r;
+      });
+      cards.forEach((card, k) => {
+        const c0 = 1 + k * 6, c1 = c0 + 5;
+        for (let r = card.__fim; r < row + alt; r++) for (let c = c0; c <= c1; c++) ws.getCell(r, c).fill = solido('FFF4F2EE');
+        delete card.__fim;
+        for (let r = row; r < row + alt; r++) for (let c = c0; c <= c1; c++) {
+          const x = ws.getCell(r, c);
+          x.border = { top: r === row ? borda : undefined, bottom: r === row + alt - 1 ? borda : undefined, left: c === c0 ? { style: 'medium', color: { argb: 'FFFFFFFF' } } : undefined, right: c === c1 ? { style: 'medium', color: { argb: 'FFFFFFFF' } } : undefined };
+        }
+      });
+      ws.getRow(row + 1).height = pt(34);
+      row += alt + 1;
+
+      // gráficos: por marca e ranking por supervisão (3 por linha)
+      const grupos = [['VENDAS POR MARCA', Array.from(sec.querySelectorAll(':scope > .kh-grid3 > .kh-card')), null], ['RANKING POR SUPERVISÃO', Array.from(sec.querySelectorAll('#ranking-supervisao-vg .kh-card')), sec.querySelector('#ranking-supervisao-vg > .kh-legend')]];
+      for (const [titulo, lista, leg] of grupos) {
+        if (!lista.length) continue;
+        faixa(row, titulo); row += 1;
+        const lg = legenda(leg);
+        if (lg) { celula(row, 1, N, '', null, null, { horizontal: 'center', indent: 0 }).value = lg; row += 1; }
+        for (let i = 0; i < lista.length; i += 3) {
+          // título e legenda de cada gráfico em células; o gráfico como imagem logo abaixo
+          const grupo = lista.slice(i, i + 3);
+          ws.getRow(row).height = pt(24);
+          grupo.forEach((card, j) => celula(row, 1 + j * 10, 10 + j * 10, txt(card.querySelector('.kh-card-t')), F(11, true, 'FF1D2433'), null, { vertical: 'bottom' }));
+          row += 1;
+          if (grupo.some((card) => card.querySelector('.kh-legend'))) {
+            grupo.forEach((card, j) => { const v = legenda(card.querySelector('.kh-legend')); if (v) celula(row, 1 + j * 10, 10 + j * 10, '').value = v; });
+            row += 1;
+          }
+          let nr = 0;
+          for (let j = 0; j < grupo.length; j++) {
+            const svg = grupo[j].querySelector('.kh-chart svg');
+            const img = svg ? await grafico(svg) : null;
+            if (img) nr = Math.max(nr, poe(img, 1 + j * 10, 10, row, 6));
+          }
+          row += nr + 1;
+        }
+      }
+      ws.views = [{ showGridLines: false }];
+      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.1, footer: 0.1 } };
+    }
+
     function nomeFolha(nome, usados) {
       const base = String(nome || 'Dados').replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 28) || 'Dados';
       let n = base, i = 2;
@@ -2846,6 +3020,7 @@
       const wb = new window.ExcelJS.Workbook(), usados = new Set();
       wb.creator = 'Painel Kraft Heinz';
       imgCache.clear();
+      if (sec.id === 'visao-geral') await folhaVisaoGeral(wb, wb.addWorksheet(nomeFolha('Painel', usados)), sec);
       if (DADOS[sec.id]) {
         DADOS[sec.id]().forEach(([nome, fonte, cols]) => {
           const rows = Array.isArray(fonte) ? fonte : (dash.data(fonte).data || []);
