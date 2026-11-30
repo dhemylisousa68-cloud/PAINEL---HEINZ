@@ -44,3 +44,19 @@ if ($body.Contains('/_blob/')) { throw 'Há imagens /_blob/ sem arquivo em asset
 $html = $head + $body + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, (New-Object Text.UTF8Encoding $false))
 "index.html gerado ($([math]::Round($html.Length / 1KB)) KB)"
+
+# visao-geral.html: link à parte só com a Visão geral (sem o menu lateral e sem as outras abas)
+$so = @'
+<style>
+  .kh-nav, .kh-menu-btn, .kh-page:not(#visao-geral) { display: none !important; }
+  .kh-app { grid-template-columns: minmax(0, 1fr) !important; }
+  .kh-main { grid-column: 1 / -1 !important; }
+</style>
+<script>
+  // esta página mostra sempre a Visão geral, mesmo que o link traga outra aba
+  if (location.hash && location.hash !== '#visao-geral') history.replaceState(null, '', location.pathname + location.search);
+</script>
+'@
+$vg = ($head -replace '<title>[^<]*</title>', '<title>Visão geral Kraft Heinz</title>') + $so + $body + "`n</body>`n</html>`n"
+[IO.File]::WriteAllText((Join-Path $root 'visao-geral.html'), $vg, (New-Object Text.UTF8Encoding $false))
+"visao-geral.html gerado"
