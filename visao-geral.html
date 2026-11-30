@@ -599,6 +599,41 @@
   .kh-podio-num { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; font-size: 26px; font-weight: 900; box-shadow: 0 3px 8px rgba(16, 24, 40, .25); }
   .top .kh-podio-num { color: #1a5fb8; } .bad .kh-podio-num { color: #c8102e; }
   .kh-podio-col.p1 .kh-podio-num { width: 60px; height: 60px; font-size: 30px; }
+  /* Categorias: por categoria (categoria > produtos) */
+  .kh-cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 8px; }
+  .kh-cp-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--kh-muted); cursor: pointer; }
+  .kh-cp-acoes { margin-left: auto; display: flex; gap: 6px; }
+  .kh-cp-btn { font: inherit; font-size: 11px; font-weight: 700; padding: 8px 12px; border: 1px solid var(--kh-line); border-radius: 9px; background: #fff; color: #475467; cursor: pointer; letter-spacing: .04em; text-transform: uppercase; }
+  .kh-cp-btn:hover { color: #163a63; border-color: #c9d6ea; }
+  .kh-cpcard .kh-tw { overflow-x: auto; max-height: none; border: 0; background: transparent; }
+  .kh-cp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .kh-cp th, .kh-cp td { padding: 6px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eceef2; }
+  .kh-cp thead th { background: #163a63; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: center; }
+  .kh-cp thead tr.g th { background: #1d4f86; }
+  .kh-cp thead tr:first-child th:first-child { border-radius: 10px 0 0 0; } .kh-cp thead tr:first-child th:last-child { border-radius: 0 10px 0 0; }
+  .kh-cp th.l, .kh-cp td.l { text-align: left; }
+  .kh-cp .sep { border-left: 2px solid #d5dbe5; } .kh-cp thead .sep { border-left-color: rgba(255, 255, 255, .25); }
+  .kh-cp tr.cat td { background: #f1f5fb; font-weight: 800; color: #163a63; cursor: pointer; border-top: 1px solid #dbe3ef; }
+  .kh-cp tr.cat:hover td { background: #e6eef9; }
+  .kh-cp tr.cat td.l { font-size: 13px; letter-spacing: .02em; }
+  .kh-cp .chev { display: inline-block; width: 18px; color: #2f6fc0; transition: transform .15s; }
+  .kh-cp tr.cat[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .kh-cp tr.cat small { display: block; font-weight: 600; color: #8a93a3; margin-left: 18px; font-size: 10.5px; letter-spacing: 0; }
+  .kh-cp td.mc { text-align: left; font-size: 10.5px; font-weight: 700; color: #667085; white-space: normal; max-width: 90px; }
+  .kh-cp tr.prod td.l { padding-left: 26px; white-space: normal; min-width: 200px; }
+  .kh-cp tr.prod td.l b { display: block; font-weight: 700; color: #1d2433; }
+  .kh-cp tr.prod td.l small { color: #8a93a3; font-size: 10.5px; }
+  .kh-cp .tag { display: inline-block; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-left: 4px; letter-spacing: .04em; vertical-align: 1px; }
+  .kh-cp .tag.inno { background: #fff3dc; color: #8a5a00; } .kh-cp .tag.cond { background: #e3f4e8; color: #1b7f3e; } .kh-cp .tag.obg { background: #e6effb; color: #2f6fc0; } .kh-cp .tag.fora { background: #fde8ea; color: #b3001a; }
+  .kh-cp tr.prod.zero td, .kh-cp tr.prod.zero td.l b { color: #b0b6c1; }
+  .kh-cp td.cur { font-weight: 700; color: #163a63; }
+  .kh-cp tr.cat td.cur { color: #163a63; }
+  .kh-cp td.pc[data-tone="ok"] { color: #1b7f3e; font-weight: 700; } .kh-cp td.pc[data-tone="bad"] { color: #c0392b; font-weight: 700; }
+  .kh-cp td.sh .kh-bar-in { width: 26px; margin-right: 5px; color: #2f6fc0; }
+  .kh-cp tr.tot td { background: #163a63; color: #fff; font-weight: 800; border-bottom: 0; }
+  .kh-cp tr.tot td:first-child { border-radius: 0 0 0 10px; } .kh-cp tr.tot td:last-child { border-radius: 0 0 10px 0; }
+  .kh-cp tr.tot td.pc[data-tone] { color: #fff; }
+  .kh-cp tr.tot td.sh .kh-bar-in { color: #fff; background: rgba(255, 255, 255, .25); }
   /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
   .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
@@ -632,11 +667,12 @@
         <li>
           <button type="button" class="kh-item" data-group="g-categorias" aria-expanded="false" aria-controls="g-categorias">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg></span>
-            <span class="kh-txt"><b>Categorias</b><small>4 abas</small></span>
+            <span class="kh-txt"><b>Categorias</b><small>5 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-categorias" hidden>
             <li><button type="button" class="kh-subitem" data-page="cat-geral">Dashboard geral</button></li>
+            <li><button type="button" class="kh-subitem" data-page="cat-produtos">Por categoria</button></li>
             <li><button type="button" class="kh-subitem" data-page="cat-pbp">Linha foco PBP</button></li>
             <li>
               <button type="button" class="kh-subitem kh-subgroup" aria-expanded="false" aria-controls="g-cat-mix">Mix<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -868,6 +904,28 @@
         </div>
       </section>
 
+      <section class="kh-page" id="cat-produtos" hidden>
+        <h2 class="kh-page-t">Por categoria</h2>
+        <p class="kh-page-d">Cada categoria da base de produtos com os seus produtos: sell-out do mês, participação no total, crescimento sobre o ano anterior, clientes positivados e caixas. Clique na categoria para abrir os produtos.</p>
+        <div class="kh-cp-bar">
+          <div class="kh-seg" role="group" aria-label="Filtrar por marca">
+            <button type="button" class="kh-seg-b" data-cp-marca="" aria-pressed="true">Todas</button>
+            <button type="button" class="kh-seg-b" data-cp-marca="HEINZ" aria-pressed="false">Heinz</button>
+            <button type="button" class="kh-seg-b" data-cp-marca="QUERO" aria-pressed="false">Quero</button>
+            <button type="button" class="kh-seg-b" data-cp-marca="HEMMER" aria-pressed="false">Hemmer</button>
+          </div>
+          <label class="kh-cp-chk"><input type="checkbox" id="cp-sem-venda"> Mostrar produtos sem venda</label>
+          <div class="kh-cp-acoes">
+            <button type="button" class="kh-cp-btn" data-cp-abrir="1">Abrir todas</button>
+            <button type="button" class="kh-cp-btn" data-cp-abrir="0">Fechar todas</button>
+          </div>
+        </div>
+        <p class="kh-count" id="cp-resumo"></p>
+        <article class="kh-card kh-cpcard" id="cp-quadro">
+          <div class="kh-tw"><div data-source="cat_produtos" data-draw="cp_board"></div></div>
+        </article>
+        <p class="kh-note">Categoria e marca de cada produto pela base de produtos (dados/produtos.csv). Mês: linhas com FILTRO GERÊNCIA = 1; sell-out = faturado + a faturar − devolução; clientes = clientes distintos com quantidade maior que zero (na categoria, cada cliente conta uma vez). Ano anterior: mesmo mês de 2025. Produto vendido que não está na base de produtos entra pela categoria da base de vendas, marcado como "fora da base".</p>
+      </section>
       <section class="kh-page" id="cat-pbp" hidden>
         <h2 class="kh-page-t">Linha foco PBP</h2>
         <p class="kh-page-d">Positivação diária dos SKUs foco (clientes distintos que compraram no dia), com o total do mês contra a meta, a cobertura total e o sell-out de cada dia.</p>
@@ -2707,7 +2765,7 @@
     function folhaTabela(wb, ws, sec, tabela, soCab) {
       const OFF = topoPlanilha(wb, ws, sec);
       const nCab = tabela.tHead ? tabela.tHead.rows.length : 1;
-      const linhas = Array.from(tabela.rows).slice(0, soCab ? nCab : undefined);
+      const linhas = Array.from(tabela.rows).slice(0, soCab ? nCab : undefined).filter((tr) => tr.getClientRects().length); // linhas fechadas (ex.: produtos de categoria recolhida) ficam fora
       // grade com rowspan/colspan
       const occ = [], lay = [];
       linhas.forEach((tr, ri) => {
@@ -3096,5 +3154,136 @@
     }));
   })();
 </script>
+
+<script>
+  // Categorias > por categoria: cada categoria da base de produtos e os seus produtos
+  dash.calc('cat_produtos', {
+    title: 'Sell-out por categoria e produto',
+    description: 'Categoria e marca pela base de produtos (produtos.csv). Para cada categoria e cada produto: sell-out do mês (FILTRO GERÊNCIA = 1, faturado + a faturar − devolução), participação no total, sell-out do mesmo mês do ano anterior e crescimento; clientes distintos com quantidade maior que zero e caixas, no mês e no ano anterior. Calculado para todas as marcas e para Heinz, Quero e Hemmer (campo filtro_marca).',
+    inputs: ['vendas_mes', 'vendas_2025', 'produtos'],
+    fn: (vendas, ant, produtos) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
+      const v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
+      const a = ant.filter(noFiltro);
+      const nome = (s) => String(s || '').replace(/^K\.HEINZ\s+/, '').replace(/^HEINZ\s+/, '');
+      const prods = new Map();
+      produtos.forEach((p) => prods.set(p.cod_produto, { cod: p.cod_produto, produto: nome(p.produto), categoria: p.categoria, marca: p.marca, inno: p.inno === '1', cond: p.condimentos === '1', obrig: p.obrigatorio === '1', fora: false }));
+      // vendido mas fora da base de produtos: categoria e marca da base de vendas
+      [...v, ...a].forEach((r) => {
+        if (prods.has(r.cod_produto)) return;
+        prods.set(r.cod_produto, { cod: r.cod_produto, produto: nome(r.produto), categoria: r.categoria && r.categoria !== '0' ? r.categoria : 'SEM CATEGORIA', marca: r.marca || '—', inno: r.inno === '1', cond: r.condimentos === '1', obrig: false, fora: true });
+      });
+      const g26 = d3.group(v, (r) => r.cod_produto), g25 = d3.group(a, (r) => r.cod_produto);
+      const tx = (x, y) => (y ? x / y - 1 : null);
+      const soma = (rows, k) => rows.reduce((t, r) => t + (+r[k] || 0), 0);
+      const cli = (rows) => new Set(rows.filter((r) => +r.qtd > 0).map((r) => r.cod_cliente)).size;
+      const agg = (r26, r25) => {
+        const real = soma(r26, 'valor_real'), real_2025 = soma(r25, 'valor_real'), pos = cli(r26), pos_2025 = cli(r25), cx = soma(r26, 'caixas'), cx_2025 = soma(r25, 'caixas');
+        return { real, real_2025, cresc: tx(real, real_2025), pos, pos_2025, pos_cresc: tx(pos, pos_2025), cx, cx_2025, cx_cresc: tx(cx, cx_2025) };
+      };
+      const out = [];
+      ['', 'HEINZ', 'QUERO', 'HEMMER'].forEach((fm) => {
+        const lista = Array.from(prods.values()).filter((p) => !fm || p.marca === fm);
+        const rows26 = (ps) => ps.flatMap((p) => g26.get(p.cod) || []), rows25 = (ps) => ps.flatMap((p) => g25.get(p.cod) || []);
+        const total = agg(rows26(lista), rows25(lista));
+        const share = (x) => (total.real ? x / total.real : null);
+        const cats = Array.from(d3.group(lista, (p) => p.categoria), ([categoria, ps]) => ({ categoria, ps, ...agg(rows26(ps), rows25(ps)) }));
+        cats.sort((x, y) => y.real - x.real || y.real_2025 - x.real_2025 || x.categoria.localeCompare(y.categoria));
+        cats.forEach((c) => {
+          const itens = c.ps.map((p) => ({ p, ...agg(g26.get(p.cod) || [], g25.get(p.cod) || []) }));
+          itens.sort((x, y) => y.real - x.real || y.real_2025 - x.real_2025 || x.p.produto.localeCompare(y.p.produto));
+          const marcas = Array.from(new Set(c.ps.map((p) => p.marca))).sort().join(' · ');
+          out.push({ chave: fm + '|c|' + c.categoria, filtro_marca: fm, tipo: 'cat', categoria: c.categoria, cod: '', produto: '', marca: marcas, n_prod: c.ps.length, n_vend: itens.filter((i) => i.pos > 0).length, inno: false, cond: false, obrig: false, fora: false, share: share(c.real), real: c.real, real_2025: c.real_2025, cresc: c.cresc, pos: c.pos, pos_2025: c.pos_2025, pos_cresc: c.pos_cresc, cx: c.cx, cx_2025: c.cx_2025, cx_cresc: c.cx_cresc });
+          itens.forEach((i) => out.push({ chave: fm + '|p|' + i.p.cod, filtro_marca: fm, tipo: 'prod', categoria: c.categoria, cod: i.p.cod, produto: i.p.produto, marca: i.p.marca, n_prod: 1, n_vend: i.pos > 0 ? 1 : 0, inno: i.p.inno, cond: i.p.cond, obrig: i.p.obrig, fora: i.p.fora, share: share(i.real), real: i.real, real_2025: i.real_2025, cresc: i.cresc, pos: i.pos, pos_2025: i.pos_2025, pos_cresc: i.pos_cresc, cx: i.cx, cx_2025: i.cx_2025, cx_cresc: i.cx_cresc }));
+        });
+        out.push({ chave: fm + '|t', filtro_marca: fm, tipo: 'total', categoria: 'TOTAL', cod: '', produto: '', marca: '', n_prod: lista.length, n_vend: lista.filter((p) => (g26.get(p.cod) || []).some((r) => +r.qtd > 0)).length, inno: false, cond: false, obrig: false, fora: false, share: total.real ? 1 : null, ...total });
+      });
+      return out;
+    }
+  });
+</script>
+<script>
+  (function () {
+    const { fInt, fBrl, fPctS, ok } = window.kh;
+    const est = { marca: '', semVenda: false, abertas: new Set() };
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+    const pctPart = (x) => (ok(x) ? (Math.round(x * 1000) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—');
+    const cresc = (x, cls) => { const c = el('td', 'pc' + (cls ? ' ' + cls : ''), ok(x) ? fPctS(x) : '—'); if (ok(x)) c.setAttribute('data-tone', x >= 0 ? 'ok' : 'bad'); return c; };
+    const numero = (x, f, cls) => el('td', cls || '', x ? f(x) : '—');
+    const semVenda = (r) => !r.real && !r.real_2025 && !r.pos && !r.pos_2025;
+    function celulasValores(tr, r) {
+      const sh = el('td', 'sh');
+      if (ok(r.share)) { const b = el('span', 'kh-bar-in'); const i = el('i'); i.style.width = Math.min(1, Math.max(0, r.share)) * 100 + '%'; b.appendChild(i); sh.appendChild(b); }
+      sh.appendChild(document.createTextNode(pctPart(r.share)));
+      tr.append(numero(r.real, fBrl, 'cur sep'), sh, numero(r.real_2025, fBrl), cresc(r.cresc),
+        numero(r.pos, fInt, 'cur sep'), numero(r.pos_2025, fInt), cresc(r.pos_cresc),
+        numero(r.cx, fInt, 'cur sep'), numero(r.cx_2025, fInt), cresc(r.cx_cresc));
+    }
+    function board(host) {
+      const d = dash.data('cat_produtos');
+      host.replaceChildren();
+      const resumo = document.getElementById('cp-resumo');
+      if (d.status !== 'ok') { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : 'Não foi possível montar as categorias.')); if (resumo) resumo.textContent = ''; return; }
+      const rows = d.data.filter((r) => r.filtro_marca === est.marca);
+      const total = rows.find((r) => r.tipo === 'total');
+      const cats = rows.filter((r) => r.tipo === 'cat' && (est.semVenda || !semVenda(r)));
+      if (resumo && total) resumo.replaceChildren(el('b', null, fInt(cats.length)), document.createTextNode(' categorias · '), el('b', null, fInt(total.n_vend)), document.createTextNode(' de ' + fInt(total.n_prod) + ' produtos vendidos no mês · sell-out '), el('b', null, fBrl(total.real)));
+      if (!cats.length) { host.appendChild(el('p', 'kh-empty', 'Nenhuma venda para o filtro escolhido.')); return; }
+      const t = el('table', 'kh-cp'); t.setAttribute('data-row-key', 'chave');
+      const th = el('thead');
+      const g = el('tr', 'g');
+      const c1 = el('th', 'l', 'Categoria / produto'); c1.rowSpan = 2; const c2 = el('th', 'l', 'Marca'); c2.rowSpan = 2;
+      g.append(c1, c2);
+      [['Sell-out (R$)', 4], ['Clientes', 3], ['Caixas', 3]].forEach(([n, s]) => { const x = el('th', 'sep', n); x.colSpan = s; g.appendChild(x); });
+      const h = el('tr');
+      ['Mês', 'Part.', 'Ano ant.', 'Cresc.', 'Mês', 'Ano ant.', 'Cresc.', 'Mês', 'Ano ant.', 'Cresc.'].forEach((n, i) => h.appendChild(el('th', i === 0 || i === 4 || i === 7 ? 'sep' : '', n)));
+      th.append(g, h); t.appendChild(th);
+      const tb = el('tbody');
+      cats.forEach((c) => {
+        const aberta = est.abertas.has(c.categoria);
+        const tr = el('tr', 'cat'); tr.setAttribute('data-key', c.chave); tr.setAttribute('aria-expanded', String(aberta)); tr.tabIndex = 0;
+        tr.title = aberta ? 'Fechar os produtos' : 'Abrir os produtos';
+        const nomeC = el('td', 'l'); nomeC.append(el('span', 'chev', '▸'), document.createTextNode(c.categoria), el('small', null, fInt(c.n_vend) + ' de ' + fInt(c.n_prod) + ' produtos vendidos'));
+        tr.append(nomeC, el('td', 'mc', c.marca)); celulasValores(tr, c);
+        const alternar = () => { if (est.abertas.has(c.categoria)) est.abertas.delete(c.categoria); else est.abertas.add(c.categoria); board(host); };
+        tr.addEventListener('click', alternar);
+        tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(); } });
+        tb.appendChild(tr);
+        rows.filter((r) => r.tipo === 'prod' && r.categoria === c.categoria && (est.semVenda || !semVenda(r))).forEach((p) => {
+          const pr = el('tr', 'prod' + (semVenda(p) || !p.real ? ' zero' : '')); pr.setAttribute('data-key', p.chave);
+          if (!aberta) pr.hidden = true;
+          const nm = el('td', 'l'); nm.appendChild(el('b', null, p.produto));
+          const sub = el('small', null, 'Cód. ' + p.cod);
+          if (p.inno) sub.appendChild(el('span', 'tag inno', 'INNO'));
+          if (p.cond) sub.appendChild(el('span', 'tag cond', 'COND'));
+          if (p.obrig) sub.appendChild(el('span', 'tag obg', 'OBRIG'));
+          if (p.fora) sub.appendChild(el('span', 'tag fora', 'FORA DA BASE'));
+          nm.appendChild(sub);
+          pr.append(nm, el('td', 'mc', p.marca)); celulasValores(pr, p);
+          tb.appendChild(pr);
+        });
+      });
+      t.appendChild(tb);
+      if (total) { const tf = el('tbody'); const tr = el('tr', 'tot'); tr.append(el('td', 'l', 'TOTAL'), el('td', 'mc', '')); celulasValores(tr, total); tf.appendChild(tr); t.appendChild(tf); }
+      host.appendChild(t);
+    }
+    dash.draw('cp_board', board);
+    const redesenhar = () => document.querySelectorAll('[data-draw="cp_board"]').forEach(board);
+    document.querySelectorAll('[data-cp-marca]').forEach((b) => b.addEventListener('click', () => {
+      est.marca = b.dataset.cpMarca;
+      document.querySelectorAll('[data-cp-marca]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      redesenhar();
+    }));
+    const chk = document.getElementById('cp-sem-venda');
+    if (chk) chk.addEventListener('change', () => { est.semVenda = chk.checked; redesenhar(); });
+    document.querySelectorAll('[data-cp-abrir]').forEach((b) => b.addEventListener('click', () => {
+      const d = dash.data('cat_produtos');
+      if (b.dataset.cpAbrir === '1') (d.data || []).filter((r) => r.tipo === 'cat').forEach((r) => est.abertas.add(r.categoria)); else est.abertas.clear();
+      redesenhar();
+    }));
+  })();
+</script>
+
 </body>
 </html>

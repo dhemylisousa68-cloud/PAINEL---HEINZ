@@ -20,7 +20,8 @@
     mix_obrig_rca: 'dados/mix_obrig_rca.csv',
     mix_obrig_sup: 'dados/mix_obrig_sup.csv',
     pex_rca: 'dados/pex_rca.csv',
-    vendas_2026_sem: 'dados/vendas_2026_sem.csv'
+    vendas_2026_sem: 'dados/vendas_2026_sem.csv',
+    produtos: 'dados/produtos.csv'
   };
 
   var calcs = {};
