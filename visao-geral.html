@@ -2598,7 +2598,7 @@
         const cols = [C('cod_cliente', 'Cód. cliente'), C('cliente', 'Cliente'), C('cnpj', 'CNPJ'), C('cidade', 'Cidade'), C('endereco', 'Endereço'), C('ramo', 'Ramo'), C('cod_rca', 'Cód. RCA'), C('rca', 'RCA'), C('supervisor', 'Supervisão'), C('gerente', 'Gerência')]
           .concat(m.skus.map(([cod, nome]) => C('s_' + cod, cod + ' ' + nome, 'int')))
           .concat([C('total_obgt', 'Total obrigatórios', 'int'), C('mix', 'Mix (SKUs no mês)', 'int'), C('status', 'Status')]);
-        return [['MSL por cliente', m.rows, cols]];
+        return [['Dados completos', m.rows, cols]];
       }
     };
     const dataBr = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : s);
@@ -2650,7 +2650,13 @@
       const runs = []; let prev = null;
       t.forEach((x, i) => {
         let sep = '';
-        if (!prev) { if (comImagem) sep = '\n'.repeat(Math.max(0, Math.round((x.top - cr.top - 6) / lh(x)))); }
+        if (!prev) {
+          if (comImagem) {
+            // texto que fica abaixo de uma imagem (ex.: legenda do logo): arredonda para cima, para não encostar nela
+            const abaixo = Array.from(cell.querySelectorAll('img')).some((im) => im.getBoundingClientRect().bottom <= x.top + 1);
+            sep = '\n'.repeat(Math.max(0, (abaixo ? Math.ceil : Math.round)((x.top - cr.top - 6) / lh(x))));
+          }
+        }
         else if (x.top >= prev.bottom - 3) sep = '\n' + (comImagem ? '\n'.repeat(Math.max(0, Math.round((x.top - prev.bottom) / lh(x)))) : '');
         else sep = ' ';
         runs.push({ text: sep + x.text, font: fonte(x.el) });
@@ -2697,9 +2703,11 @@
       ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
     };
 
-    function folhaTabela(wb, ws, sec, tabela) {
+    // soCab: só o cabeçalho da tabela (as linhas vêm dos dados, ex.: MSL com todos os clientes); devolve a 1ª linha livre
+    function folhaTabela(wb, ws, sec, tabela, soCab) {
       const OFF = topoPlanilha(wb, ws, sec);
-      const linhas = Array.from(tabela.rows);
+      const nCab = tabela.tHead ? tabela.tHead.rows.length : 1;
+      const linhas = Array.from(tabela.rows).slice(0, soCab ? nCab : undefined);
       // grade com rowspan/colspan
       const occ = [], lay = [];
       linhas.forEach((tr, ri) => {
@@ -2758,7 +2766,54 @@
           ws.addImage(id, { tl: { ...x, ...y }, ext: { width: b.width, height: b.height }, editAs: 'oneCell' });
         });
       });
-      ajustePagina(ws, OFF + (tabela.tHead ? tabela.tHead.rows.length : 1));
+      ajustePagina(ws, OFF + nCab);
+      return { linha: OFF + linhas.length + 1, ncol };
+    }
+
+    // MSL por cliente: cabeçalho igual à tela e uma linha por cliente do filtro (todos, não só os 200 da tela)
+    function folhaMsl(wb, ws, sec) {
+      const tabela = sec.querySelector('table.kh-msl');
+      const m = window.kh.mslExport ? window.kh.mslExport() : { rows: [], skus: [] };
+      if (!tabela || !m.rows.length) return false;
+      const { linha } = folhaTabela(wb, ws, sec, tabela, true);
+      // estilos lidos da própria tela: uma linha de amostra com todos os casos (comprou / não comprou, cada status)
+      const tb = tabela.tBodies[0] || tabela.appendChild(document.createElement('tbody'));
+      const amostra = document.createElement('tr');
+      amostra.innerHTML = '<td class="l cli"><b>A</b><small>a</small></td><td class="l rca">A<small>a</small></td><td class="ok"><i>✓</i><sup>2</sup></td><td class="no"><i>✕</i></td><td class="n tot">1</td><td class="n">1</td>'
+        + ['s-mix', 's-kraft', 's-obgt', 's-pos'].map((c) => '<td><span class="kh-pill ' + c + '">X</span></td>').join('');
+      tb.insertBefore(amostra, tb.firstChild);
+      const [cCli, cRca, cOk, cNo, cTot, cN, ...cSt] = Array.from(amostra.cells);
+      const lado = (s) => { const w = parseFloat(s.borderBottomWidth), c = argb(s.borderBottomColor); return w > 0 && c ? { bottom: { style: 'thin', color: { argb: c } } } : {}; };
+      const est = (td, sel) => ({ font: fonte(sel ? td.querySelector(sel) : td), fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: fundo(td, tabela) } }, border: lado(getComputedStyle(td)) });
+      const S = {
+        cliB: fonte(cCli.querySelector('b')), cliS: fonte(cCli.querySelector('small')), rcaB: fonte(cRca), rcaS: fonte(cRca.querySelector('small')),
+        cli: est(cCli), ok: est(cOk, 'i'), okSup: fonte(cOk.querySelector('sup')), no: est(cNo, 'i'), tot: est(cTot), n: est(cN),
+        st: Object.fromEntries(['MIX + KRAFT', 'APENAS KRAFT', 'APENAS OBGT', 'A POSITIVAR'].map((nome, i) => {
+          const p = cSt[i].querySelector('.kh-pill'), ps = getComputedStyle(p);
+          return [nome, { font: Object.assign(fonte(p), { bold: true }), fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(ps.backgroundColor) || 'FFFFFFFF' } } }];
+        }))
+      };
+      const altura = (tb.rows[1] ? tb.rows[1].getBoundingClientRect().height : 40) * 0.75;
+      amostra.remove();
+      const branco = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+      const al = (h) => ({ horizontal: h, vertical: 'middle', wrapText: true, indent: h === 'left' ? 1 : 0 });
+      m.rows.forEach((r, i) => {
+        const row = ws.getRow(linha + i); row.height = altura;
+        let c = 1;
+        const put = (valor, e, h, extra) => { const k = row.getCell(c++); k.value = valor; if (e.font) k.font = e.font; k.fill = e.fill || branco; k.border = S.cli.border; k.alignment = al(h); if (extra) Object.assign(k, extra); return k; };
+        put({ richText: [{ text: r.cliente, font: S.cliB }, { text: '\n' + [r.cod_cliente, r.cidade, r.ramo].filter(Boolean).join(' · '), font: S.cliS }] }, { fill: S.cli.fill }, 'left');
+        put({ richText: [{ text: r.rca, font: S.rcaB }, { text: '\n' + r.cod_rca + ' · ' + r.supervisor, font: S.rcaS }] }, { fill: S.cli.fill }, 'left');
+        m.skus.forEach(([cod]) => {
+          const x = +r['s_' + cod] || 0;
+          if (x > 0) put(x > 1 ? { richText: [{ text: '✓', font: S.ok.font }, { text: ' ' + x, font: S.okSup }] } : '✓', S.ok, 'center');
+          else put('✕', S.no, 'center');
+        });
+        put(+r.total_obgt || 0, S.tot, 'center', { numFmt: '#,##0' });
+        put(+r.mix || 0, S.n, 'center', { numFmt: '#,##0' });
+        put(r.status, S.st[r.status] || S.st['A POSITIVAR'], 'center');
+      });
+      ws.autoFilter = { from: { row: linha - 1, column: 1 }, to: { row: linha - 1 + m.rows.length, column: 2 + m.skus.length + 3 } };
+      return true;
     }
 
     function folhaDados(wb, ws, sec, rows, cols) {
@@ -2982,6 +3037,7 @@
       wb.creator = 'Painel Kraft Heinz';
       imgCache.clear();
       if (sec.id === 'visao-geral') await folhaVisaoGeral(wb, wb.addWorksheet(nomeFolha('Painel', usados)), sec);
+      if (sec.id === 'msl-cliente') { const ws = wb.addWorksheet(nomeFolha('MSL por cliente', usados)); if (!folhaMsl(wb, ws, sec)) { wb.removeWorksheet(ws.id); usados.delete('msl por cliente'); } }
       if (DADOS[sec.id]) {
         DADOS[sec.id]().forEach(([nome, fonte, cols]) => {
           const rows = Array.isArray(fonte) ? fonte : (dash.data(fonte).data || []);
