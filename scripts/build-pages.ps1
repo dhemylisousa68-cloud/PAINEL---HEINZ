@@ -53,6 +53,10 @@ $html = $head + $body + "`n</body>`n</html>`n"
 $vb = [regex]::Replace($body, '(?s)<!--\s*interno:inicio\s*-->.*?<!--\s*interno:fim\s*-->', '')
 $vb = [regex]::Replace($vb, '(?s)/\*\s*interno:inicio\s*\*/.*?/\*\s*interno:fim\s*\*/', '')
 if ($vb -match 'interno:(inicio|fim)') { throw 'visao-geral.html: marcador interno:inicio / interno:fim sem par' }
+# blocos só do executivo ficam comentados no painel interno: /* executivo:inicio ... executivo:fim */ (aqui o comentário sai)
+$vb = [regex]::Replace($vb, '(?s)/\*\s*executivo:inicio(.*?)executivo:fim\s*\*/', '$1')
+if ($vb -match 'executivo:(inicio|fim)') { throw 'visao-geral.html: marcador executivo:inicio / executivo:fim sem par' }
+if ($vb -match 'vendas_2026_sem|data-integ') { throw 'visao-geral.html: sobrou referência à base sem integração' }
 $tira = @(
   '(?s)\s*<li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>',
   '(?s)\s*<li>\s*<button type="button" class="kh-item" data-group="g-devolucoes".*?</ul>\s*</li>',

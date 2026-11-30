@@ -104,7 +104,58 @@ try {
   "vendas_2026.csv: $($lines.Count) linhas, $dmin .. $dmax | " + (($tot.GetEnumerator() | ForEach-Object { "$($_.Key)=$([math]::Round($_.Value,2))" }) -join '; ')
   Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
   "devolucoes: $($devLines.Count)"
+
+  # classificação de produto e dados de cliente da base com integração, para completar a 8281
+  $prodInfo = @{}; $cliInfo = @{}
+  for ($r = 2; $r -le $last; $r++) {
+    $cp = C $r 15; if ($cp -is [double] -and -not $prodInfo.ContainsKey([int64]$cp)) { $prodInfo[[int64]$cp] = @{ marca = (C $r 25); categoria = (C $r 24); cond = "$(C $r 26)"; inno = "$(C $r 27)"; fator = (N (C $r 32)) } }
+    $cc = C $r 9; if ($cc -is [double] -and -not $cliInfo.ContainsKey([int64]$cc)) { $cid = "$(C $r 35)"; if (-not $cid -or $cid -eq '0') { $cid = "$(C $r 11)" }; $cliInfo[[int64]$cc] = @{ faixa = (C $r 23); cidade = $cid } }
+  }
   $base.wb.Close($false)
+
+  # ---- SEM integração: rotina 8281 (vendas por cliente e produto; cabeçalho com CODCLI, CODUSUR, PVENDA) ----
+  # gera vendas_2026_sem.csv no mesmo formato de vendas_2026.csv; só aparece no painel interno
+  $carteira = @{}
+  $mixCsv = Join-Path $OutDir 'mix_obrigatorio.csv'; if (-not (Test-Path $mixCsv)) { $mixCsv = Join-Path $root 'dados\mix_obrigatorio.csv' }
+  if (Test-Path $mixCsv) { foreach ($m in (Import-Csv $mixCsv -Encoding UTF8)) { $carteira["$($m.cod_cliente)"] = $m } }
+  $sem = $null
+  foreach ($a in $arquivos) {
+    if ($a.Name -eq $base.arquivo) { continue }
+    $copia = Join-Path $tmp ('sem_' + $a.Name)
+    $in = [IO.File]::Open($a.FullName, 'Open', 'Read', [IO.FileShare]'ReadWrite, Delete'); $out = [IO.File]::Create($copia); $in.CopyTo($out); $in.Close(); $out.Close()
+    $wb = $xl.Workbooks.Open($copia, 0, $true); $ws = $wb.Worksheets.Item(1)
+    $cab = @(); foreach ($c in 1..26) { $cab += "$($ws.Cells.Item(1, $c).Value2)".Trim().ToUpper() }
+    if ($cab[0] -eq 'CODCLI' -and $cab[6] -eq 'CODUSUR' -and $cab[24] -eq 'PVENDA') { $sem = @{ arquivo = $a.Name; wb = $wb; v = $ws.UsedRange.Value2 }; break }
+    $wb.Close($false)
+  }
+  if ($sem) {
+    $sv = $sem.v; $semLines = @(); $sdmin = '9999'; $sdmax = '0000'; $stot = 0.0
+    for ($i = 2; $i -le $sv.GetLength(0); $i++) {
+      $codrca = $sv[$i, 7]; if (-not ($codrca -is [double])) { continue }
+      $dt = D $sv[$i, 23]; if (-not $dt) { continue }
+      if ($dt -lt $sdmin) { $sdmin = $dt }; if ($dt -gt $sdmax) { $sdmax = $dt }
+      $val = N $sv[$i, 25]; $qtd = N $sv[$i, 24]; $stot += $val
+      $cs = N $sv[$i, 9]
+      $tm = Resolve-Team $codrca 0 $cs '' $sv[$i, 10] $sv[$i, 8]
+      if (-not ($supMap.Values -contains $tm[1])) { $tm[0] = 'FORA DAS GERENCIAS' }
+      $cli = [int64](N $sv[$i, 1]); $prod = [int64](N $sv[$i, 17])
+      $pi = $prodInfo[$prod]; $ci = $cliInfo[$cli]; $ct = $carteira["$cli"]
+      $marca = if ($pi) { $pi.marca } else { "$($sv[$i, 14])" }
+      $categ = if ($pi) { $pi.categoria } else { "$($sv[$i, 12])" }
+      $cidade = if ($ci) { $ci.cidade } elseif ($ct) { $ct.cidade } else { '' }
+      $faixa = if ($ci) { $ci.faixa } else { '' }
+      $cx = if ($pi -and $pi.fator -gt 0) { $qtd / $pi.fator } else { 0.0 }
+      $f = @(
+        $dt, $tm[0], $tm[1], $codrca, $tm[2], $cli, $sv[$i, 2], $faixa, $sv[$i, 6], $cidade,
+        $marca, $categ, $(if ($pi -and $pi.cond -eq 'CONDIMENTOS') {1} else {0}), $(if ($pi -and $pi.inno -eq 'INNO') {1} else {0}),
+        $prod, $sv[$i, 18], $qtd, $val, 0.0, $val, $cx, 'FATURADO', 1, $cs, $sv[$i, 10]
+      )
+      $semLines += (($f | ForEach-Object { Q $_ }) -join ',')
+    }
+    $sem.wb.Close($false)
+    Write-Csv "$OutDir\vendas_2026_sem.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $semLines
+    "vendas_2026_sem.csv (sem integração, $($sem.arquivo)): $($semLines.Count) linhas, $sdmin .. $sdmax | total R$ $([math]::Round($stot, 2))"
+  } else { 'sem integração: nenhuma 8281 na pasta, vendas_2026_sem.csv mantido' }
 
   # ---- Estoque (rotina de posição de estoque: Código na col. 2, Descrição na 3, Qt.Estoque CX na 9) ----
   # um arquivo por filial; a filial sai do nome: OESTE = 9, SUL / EXTREMO = 11. Aceita .txt (tabulado) ou .xlsx.

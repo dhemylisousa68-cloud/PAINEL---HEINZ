@@ -19,7 +19,8 @@
     estoque: 'dados/estoque.csv',
     mix_obrig_rca: 'dados/mix_obrig_rca.csv',
     mix_obrig_sup: 'dados/mix_obrig_sup.csv',
-    pex_rca: 'dados/pex_rca.csv'
+    pex_rca: 'dados/pex_rca.csv',
+    vendas_2026_sem: 'dados/vendas_2026_sem.csv'
   };
 
   var calcs = {};
@@ -108,9 +109,14 @@
   }
 
   function loadDatasets() {
-    Object.keys(DATASETS).forEach(function (name) { results[name] = { status: 'loading', data: [] }; });
+    // carrega só as bases que a página usa (cálculos e data-source); o link do executivo não busca a base sem integração
+    var usados = {};
+    Object.keys(calcs).forEach(function (c) { (calcs[c].inputs || []).forEach(function (n) { usados[n] = true; }); });
+    document.querySelectorAll('[data-source]').forEach(function (el) { usados[el.getAttribute('data-source')] = true; });
+    var nomes = Object.keys(DATASETS).filter(function (n) { return usados[n]; });
+    nomes.forEach(function (name) { results[name] = { status: 'loading', data: [] }; });
     recompute();
-    Object.keys(DATASETS).forEach(function (name) {
+    nomes.forEach(function (name) {
       fetch(DATASETS[name], { cache: 'no-cache' })
         .then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + DATASETS[name]); return r.text(); })
         .then(function (txt) {
