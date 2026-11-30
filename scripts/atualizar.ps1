@@ -105,6 +105,37 @@ try {
   Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
   "devolucoes: $($devLines.Count)"
   $base.wb.Close($false)
+
+  # ---- Estoque (rotina de posição de estoque: Código na col. 2, Descrição na 3, Qt.Estoque CX na 9) ----
+  # um arquivo por filial; a filial sai do nome: OESTE = 9, SUL / EXTREMO = 11. Aceita .txt (tabulado) ou .xlsx.
+  $estLines = @(); $estArq = @()
+  foreach ($a in (Get-ChildItem $Pasta | Where-Object { $_.Name -match '(?i)estoque' -and $_.Name -notlike '~$*' })) {
+    $fil = if ($a.Name -match '(?i)oeste') { 9 } elseif ($a.Name -match '(?i)sul|extremo') { 11 } else { $null }
+    if (-not $fil) { "AVISO: não sei a filial de '$($a.Name)' (o nome precisa ter OESTE ou SUL/EXTREMO); ignorado"; continue }
+    $linhas = @()
+    if ($a.Extension -match '(?i)\.xls') {
+      $copia = Join-Path $tmp ('est_' + $a.Name)
+      $in = [IO.File]::Open($a.FullName, 'Open', 'Read', [IO.FileShare]'ReadWrite, Delete'); $out = [IO.File]::Create($copia); $in.CopyTo($out); $in.Close(); $out.Close()
+      $wb = $xl.Workbooks.Open($copia, 0, $true); $ue = $wb.Worksheets.Item(1).UsedRange.Value2
+      for ($i = 2; $i -le $ue.GetLength(0); $i++) { $linhas += , @($ue[$i, 2], $ue[$i, 3], $ue[$i, 9]) }
+      $wb.Close($false)
+    } else {
+      $bytes = [IO.File]::ReadAllBytes($a.FullName)
+      $txt = try { (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes) } catch { [Text.Encoding]::GetEncoding(1252).GetString($bytes) }
+      foreach ($l in ($txt -split "\r?\n" | Select-Object -Skip 1)) { $c = $l -split "`t"; if ($c.Count -ge 9) { $linhas += , @($c[1], $c[2], $c[8]) } }
+    }
+    $n = 0
+    foreach ($x in $linhas) {
+      $cod = "$($x[0])".Trim(); if ($cod -notmatch '^\d+$') { continue }
+      $cx = $x[2]; if (-not ($cx -is [double])) { $cx = N ("$cx".Trim() -replace '\.', '' -replace ',', '.') }
+      $estLines += ((@($fil, [double]$cod, "$($x[1])".Trim(), [double]$cx) | ForEach-Object { Q $_ }) -join ','); $n++
+    }
+    $estArq += "$($a.Name) (filial $fil): $n produtos"
+  }
+  if ($estLines.Count) {
+    Write-Csv "$OutDir\estoque.csv" @('filial','cod_produto','produto','caixas') $estLines
+    "estoque: " + ($estArq -join '; ')
+  } else { 'estoque: nenhum arquivo na pasta, estoque.csv mantido' }
 } finally {
   $xl.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl)
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
