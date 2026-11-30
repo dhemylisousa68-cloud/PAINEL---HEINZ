@@ -65,6 +65,7 @@
   /* interno:inicio */
   .kh-integ { margin-left: auto; display: grid; gap: 4px; }
   .kh-integ-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
+  .kh-integ + .kh-export { margin-left: 0; }
   /* interno:fim */
   .kh-bar label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); min-width: 0; }
   .kh-bar .dash-select { min-width: 230px; max-width: 100%; background-color: var(--kh-card); color: var(--kh-fg); border-color: var(--kh-line); text-transform: none; letter-spacing: 0; font-weight: 400; }
@@ -593,6 +594,18 @@
   .kh-podio-num { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; font-size: 26px; font-weight: 900; box-shadow: 0 3px 8px rgba(16, 24, 40, .25); }
   .top .kh-podio-num { color: #1a5fb8; } .bad .kh-podio-num { color: #c8102e; }
   .kh-podio-col.p1 .kh-podio-num { width: 60px; height: 60px; font-size: 30px; }
+  /* exportar a aba aberta (Excel e PDF) */
+  .kh-export { margin-left: auto; display: grid; gap: 4px; }
+  .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
+  .kh-export .kh-seg-b { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; }
+  .kh-export .kh-seg-b svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kh-export .kh-seg-b[data-export="xlsx"] { color: #1d6f42; } .kh-export .kh-seg-b[data-export="pdf"] { color: #b42318; }
+  .kh-export .kh-seg-b:hover { background: #fff; }
+  .kh-export .kh-seg-b[aria-busy="true"] { opacity: .55; cursor: progress; }
+  .kh-export-msg { font-size: 11.5px; color: var(--kh-muted); min-height: 1em; margin: 0; }
+  /* durante a geração do PDF: tabelas sem rolagem interna, para sair tudo */
+  .kh-gerando-pdf .kh-scroll, .kh-gerando-pdf .kh-tw { max-height: none !important; overflow: visible !important; }
+  .kh-gerando-pdf .kh-table th { position: static; }
 </style>
 
 <div class="kh">
@@ -711,6 +724,13 @@
           </div>
         </div>
         <!-- interno:fim -->
+        <div class="kh-export" role="group" aria-label="Exportar a aba aberta">
+          <span class="kh-export-t">Exportar aba</span>
+          <div class="kh-seg">
+            <button type="button" class="kh-seg-b" data-export="xlsx" title="Baixar os dados da aba aberta em Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13l4 5M12 13l-4 5"/></svg>Excel</button>
+            <button type="button" class="kh-seg-b" data-export="pdf" title="Baixar a aba aberta em PDF, como está na tela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg>PDF</button>
+          </div>
+        </div>
       </div>
 
       <section class="kh-page" id="visao-geral">
@@ -2478,6 +2498,11 @@
     }
     dash.draw('msl_kpis', kpis);
     dash.draw('msl_board', board);
+    // para o Excel: todos os clientes do filtro atual (status, RCA e busca), não só os 200 da tela
+    window.kh.mslExport = () => {
+      const d = dash.data('msl');
+      return { rows: d.status === 'ok' ? base(d.data).filter((r) => !est.status || r.status === est.status) : [], skus: SKUS };
+    };
 
     const sel = document.getElementById('msl-rca');
     if (sel) sel.addEventListener('change', () => { est.rca = sel.value; est.limite = PASSO; redesenhar(); });
@@ -2563,6 +2588,165 @@
       wrap.appendChild(t);
       host.appendChild(wrap);
     });
+  })();
+</script>
+
+<script>
+  // Exportar a aba aberta: Excel (dados da aba, completos) e PDF (a aba como está na tela).
+  // As bibliotecas só são baixadas no primeiro clique.
+  (function () {
+    const LIBS = {
+      xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+      pdf: ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']
+    };
+    const carregadas = {};
+    const script = (src) => carregadas[src] || (carregadas[src] = new Promise((ok, erro) => {
+      const s = document.createElement('script'); s.src = src; s.onload = ok;
+      s.onerror = () => { delete carregadas[src]; erro(new Error('Falha ao baixar ' + src)); };
+      document.head.appendChild(s);
+    }));
+    const libs = (k) => LIBS[k].reduce((p, src) => p.then(() => script(src)), Promise.resolve());
+
+    const abaAberta = () => document.querySelector('.kh-page:not([hidden])');
+    const txt = (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : '');
+    const nomeAba = (sec) => txt(sec && sec.querySelector('.kh-page-t')) || 'Painel';
+    const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const arquivo = (sec, ext) => ('Painel Kraft Heinz - ' + nomeAba(sec) + ' - ' + hoje()).replace(/[\\/:*?"<>|]+/g, '-') + '.' + ext;
+    const cabecalho = (sec) => {
+      const strip = Array.from(document.querySelectorAll('.kh-strip > span')).slice(1).map(txt).filter(Boolean);
+      return [['Painel gerencial Kraft Heinz — ' + nomeAba(sec)], [strip.join(' · ')], ['Gerado em ' + new Date().toLocaleString('pt-BR')], []];
+    };
+
+    // ---------- Excel ----------
+    const Z = { brl: '"R$" #,##0.00', pct: '0.0%', int: '#,##0', num: '#,##0.00' };
+    const C = (key, label, fmt) => ({ key, label, fmt: fmt || 'txt' });
+    // abas cujo conteúdo é gráfico/cartão (ou tabela cortada na tela): exportam os dados do cálculo
+    const PILARES = [C('nome', 'Pilar'), C('meta', 'Meta sell-out', 'brl'), C('real', 'Realizado', 'brl'), C('gap', 'Gap', 'brl'), C('pct', '% meta', 'pct'), C('tend_pct', 'Tendência', 'pct'), C('cob_meta', 'Meta cobertura', 'int'), C('cob', 'Cobertura', 'int'), C('cob_gap', 'Gap cobertura', 'int'), C('cob_pct', '% cobertura', 'pct')];
+    const DADOS = {
+      'visao-geral': () => [
+        ['Pilares', 'pilares', PILARES],
+        ['Marcas', 'marcas', [C('marca', 'Marca'), C('meta', 'Meta', 'brl'), C('real', 'Realizado', 'brl'), C('pct', '% meta', 'pct'), C('tendencia', 'Tendência', 'brl'), C('cob_meta', 'Meta cobertura', 'int'), C('cob', 'Cobertura', 'int'), C('cob_pct', '% cobertura', 'pct')]],
+        ['Vs ano anterior', 'categorias_ano', [C('categoria', 'Categoria'), C('real_2025', 'Sell-out ano anterior', 'brl'), C('real_2026', 'Sell-out atual', 'brl'), C('cresc', 'Crescimento', 'pct'), C('pos_2025', 'Positivação ano anterior', 'int'), C('pos_2026', 'Positivação atual', 'int'), C('pos_cresc', 'Cresc. positivação', 'pct'), C('cx_2025', 'Caixas ano anterior', 'int'), C('cx_2026', 'Caixas atual', 'int'), C('cx_cresc', 'Cresc. caixas', 'pct')]],
+        ['Ranking supervisão', 'ranking_sup', [C('supervisor', 'Supervisão'), C('sellout_meta', 'Sell-out meta', 'brl'), C('sellout_real', 'Sell-out real', 'brl'), C('heinz_meta', 'Heinz meta', 'brl'), C('heinz_real', 'Heinz real', 'brl'), C('cob_meta', 'Cobertura meta', 'int'), C('cob_real', 'Cobertura real', 'int'), C('cond_meta', 'Condimentos meta', 'int'), C('cond_real', 'Condimentos real', 'int'), C('inno_meta', 'INNO meta', 'int'), C('inno_real', 'INNO real', 'int'), C('mix_meta', 'Mix meta', 'num'), C('mix_real', 'Mix real', 'num')]]
+      ],
+      'ranking-pex': () => [['Ranking PEX', 'pex', [C('posicao', 'Posição', 'int'), C('cod_rca', 'Cód. RCA'), C('vendedor', 'Vendedor'), C('equipe', 'Equipe'), C('meta', 'Meta sell-out', 'brl'), C('real', 'Sell-out', 'brl'), C('pct_sell', '% sell-out', 'pct'), C('meta_pos', 'Meta positivação', 'int'), C('pos', 'Positivados', 'int'), C('pct_pos', '% positivação', 'pct'), C('aprov', '% aproveitamento', 'pct')]]],
+      'mix-obrigatorio': () => [['Mix obrigatório', 'mix', [C('supervisor', 'Supervisão'), C('carteira', 'Carteira', 'int'), C('mix_kraft', 'Mix + Kraft', 'int'), C('apenas_kraft', 'Apenas Kraft', 'int'), C('apenas_obgt', 'Apenas OBGT', 'int'), C('a_positivar', 'A positivar', 'int'), C('pct_com_obrigatorio', '% com obrigatório', 'pct')]]],
+      'evolucao': () => [['Evolução do mês', 'diario', [C('data', 'Data'), C('dia', 'Venda do dia', 'brl'), C('acumulado', 'Acumulado', 'brl'), C('ritmo_meta', 'Ritmo da meta (acumulado)', 'brl'), C('meta', 'Meta do mês', 'brl'), C('dia_util', 'Dia útil', 'int')]]],
+      'msl-cliente': () => {
+        const m = window.kh.mslExport ? window.kh.mslExport() : { rows: [], skus: [] };
+        const cols = [C('cod_cliente', 'Cód. cliente'), C('cliente', 'Cliente'), C('cnpj', 'CNPJ'), C('cidade', 'Cidade'), C('endereco', 'Endereço'), C('ramo', 'Ramo'), C('cod_rca', 'Cód. RCA'), C('rca', 'RCA'), C('supervisor', 'Supervisão'), C('gerente', 'Gerência')]
+          .concat(m.skus.map(([cod, nome]) => C('s_' + cod, cod + ' ' + nome, 'int')))
+          .concat([C('total_obgt', 'Total obrigatórios', 'int'), C('mix', 'Mix (SKUs no mês)', 'int'), C('status', 'Status')]);
+        return [['MSL por cliente', m.rows, cols]];
+      }
+    };
+    const dataBr = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : s);
+
+    function folhaDados(X, sec, rows, cols) {
+      const ws = X.utils.aoa_to_sheet(cabecalho(sec).concat([cols.map((c) => c.label)]));
+      const corpo = rows.map((r) => cols.map((c) => {
+        const v = r[c.key];
+        if (c.fmt === 'txt') return v == null ? '' : dataBr(String(v));
+        const n = +v; return Number.isFinite(n) ? { t: 'n', v: n, z: Z[c.fmt] } : '';
+      }));
+      X.utils.sheet_add_aoa(ws, corpo, { origin: -1 });
+      ws['!cols'] = cols.map((c) => ({ wch: c.fmt === 'txt' ? Math.min(42, Math.max(10, c.label.length + 2, ...rows.slice(0, 200).map((r) => String(r[c.key] || '').length + 1))) : Math.max(12, c.label.length + 2) }));
+      return ws;
+    }
+
+    // tabela da tela -> planilha, com os números convertidos (R$ 1.234 -> 1234; 45% -> 0,45)
+    function numeroBr(s) {
+      const t = s.replace(/[  ]/g, ' ').replace(/−/g, '-').trim();
+      let m;
+      if ((m = t.match(/^([+-]?)\s*R\$\s*([+-]?)\s*(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/))) return { v: +((m[1] || m[2]) + m[3].replace(/\./g, '') + (m[4] || '').replace(',', '.')), z: Z.brl };
+      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?\s*%$/))) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')) / 100, z: Z.pct };
+      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?$/)) && !/^0\d/.test(m[2])) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')), z: m[3] ? Z.num : Z.int };
+      return null;
+    }
+    function folhaTabela(X, sec, tabela) {
+      const t = tabela.cloneNode(true);
+      const orig = tabela.querySelectorAll('th, td');
+      t.querySelectorAll('th, td').forEach((c, i) => {
+        // innerText da tabela da tela: separa nome e código que estão em linhas diferentes na célula
+        const s = String(orig[i].innerText || orig[i].textContent || '').replace(/\s+/g, ' ').trim() || (c.querySelector('img[alt]') ? c.querySelector('img[alt]').alt : '');
+        const n = c.tagName === 'TD' ? numeroBr(s) : null;
+        c.textContent = s;
+        if (n) { c.setAttribute('data-t', 'n'); c.setAttribute('data-v', String(n.v)); c.setAttribute('data-z', n.z); }
+        else { c.setAttribute('data-t', 's'); c.setAttribute('data-v', s); }
+      });
+      const ws = X.utils.aoa_to_sheet(cabecalho(sec));
+      X.utils.sheet_add_dom(ws, t, { origin: -1 });
+      const larg = Array.from(t.rows).reduce((a, r) => { Array.from(r.cells).forEach((c, i) => { a[i] = Math.max(a[i] || 10, Math.min(42, c.textContent.length + 2)); }); return a; }, []);
+      ws['!cols'] = larg.map((w) => ({ wch: w }));
+      return ws;
+    }
+
+    function nomeFolha(nome, usados) {
+      const base = String(nome || 'Dados').replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 28) || 'Dados';
+      let n = base, i = 2;
+      while (usados.has(n.toLowerCase())) n = base.slice(0, 26) + ' ' + i++;
+      usados.add(n.toLowerCase());
+      return n;
+    }
+
+    async function excel(sec) {
+      await libs('xlsx');
+      const X = window.XLSX, wb = X.utils.book_new(), usados = new Set();
+      if (DADOS[sec.id]) {
+        DADOS[sec.id]().forEach(([nome, fonte, cols]) => {
+          const rows = Array.isArray(fonte) ? fonte : (dash.data(fonte).data || []);
+          X.utils.book_append_sheet(wb, folhaDados(X, sec, rows, cols), nomeFolha(nome, usados));
+        });
+      } else {
+        const tabelas = Array.from(sec.querySelectorAll('table')).filter((t) => !t.closest('[hidden]') && t.rows.length);
+        tabelas.forEach((t, i) => {
+          const card = t.closest('.kh-card, article');
+          const titulo = txt(card && card.querySelector('.kh-card-t, h3')) || (tabelas.length > 1 ? nomeAba(sec) + ' ' + (i + 1) : nomeAba(sec));
+          X.utils.book_append_sheet(wb, folhaTabela(X, sec, t), nomeFolha(titulo, usados));
+        });
+      }
+      if (!wb.SheetNames.length) throw new Error('esta aba não tem dados para exportar.');
+      X.writeFile(wb, arquivo(sec, 'xlsx'));
+    }
+
+    // ---------- PDF ----------
+    async function pdf(sec) {
+      await libs('pdf');
+      const alvo = document.querySelector('.kh-main') || sec;
+      const raiz = document.documentElement;
+      raiz.classList.add('kh-gerando-pdf');
+      let canvas;
+      try {
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        canvas = await window.html2canvas(alvo, {
+          scale: Math.min(2, Math.max(1, 14000 / Math.max(1, alvo.scrollHeight))), useCORS: true, backgroundColor: '#f5f5f3', logging: false,
+          ignoreElements: (n) => !!(n.classList && (n.classList.contains('kh-export') || n.classList.contains('kh-menu-btn') || n.classList.contains('kh-msl-mais')))
+        });
+      } finally { raiz.classList.remove('kh-gerando-pdf'); }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const W = 297, H = 210, M = 8, larg = W - 2 * M, alt = H - 2 * M;
+      const pxPorMm = canvas.width / larg, fatia = Math.floor(alt * pxPorMm);
+      for (let y = 0, p = 0; y < canvas.height; y += fatia, p++) {
+        const h = Math.min(fatia, canvas.height - y);
+        const c = document.createElement('canvas'); c.width = canvas.width; c.height = h;
+        const g = c.getContext('2d'); g.fillStyle = '#f5f5f3'; g.fillRect(0, 0, c.width, h); g.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        if (p) doc.addPage();
+        doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, larg, h / pxPorMm);
+      }
+      doc.save(arquivo(sec, 'pdf'));
+    }
+
+    document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', async () => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      const sec = abaAberta();
+      if (!sec) return;
+      const rotulo = b.lastChild.textContent;
+      b.setAttribute('aria-busy', 'true'); b.lastChild.textContent = 'Gerando…';
+      try { await (b.dataset.export === 'pdf' ? pdf(sec) : excel(sec)); }
+      catch (e) { console.error(e); alert('Não foi possível exportar: ' + (e && e.message ? e.message : e)); }
+      finally { b.removeAttribute('aria-busy'); b.lastChild.textContent = rotulo; }
+    }));
   })();
 </script>
 
