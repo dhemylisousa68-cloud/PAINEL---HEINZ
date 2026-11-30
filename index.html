@@ -1067,12 +1067,14 @@
     const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$ ', ''] });
     const fInt = loc.format(',.0f'), fBrl = loc.format('$,.0f'), fBrl2 = loc.format('$,.2f'), fPct = loc.format('.0%'), fPct1 = loc.format('.1%'), fPctS = loc.format('+.1%'), fNum2 = loc.format(',.2f');
     const ok = (v) => v != null && typeof v === 'number' && isFinite(v);
-    const brlShort = (v) => {
+    // valores em reais sempre inteiros (sem arredondar para mil / mi); só o eixo do gráfico diário usa a forma curta (brlAxis)
+    const brlAxis = (v) => {
       const a = Math.abs(v), s = v < 0 ? '−' : '';
       if (a >= 1e6) return s + 'R$ ' + loc.format(',.2f')(a / 1e6) + ' mi';
       if (a >= 1e4) return s + 'R$ ' + loc.format(',.0f')(a / 1e3) + ' mil';
       return s + fBrl(a);
     };
+    const brlShort = (v) => (v < 0 ? '−' : '') + fBrl(Math.abs(v));
     const fmt = {
       int: fInt, pct: fPct, pct1: fPct1, pctsigned: fPctS, num2: fNum2, brl: fBrl, brlshort: brlShort,
       brlshortsigned: (v) => (v > 0 ? '+' : '') + brlShort(v),
@@ -1082,7 +1084,7 @@
     const tones = { pct: tone, sign: (v) => (!ok(v) ? 'none' : v >= 0 ? 'ok' : 'bad'), growth: (v) => (!ok(v) ? 'none' : v >= 0 ? 'ok' : 'bad') };
     const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     const C = { red: '#d6001c', navy: '#1f3b6e', mustard: '#f2a900', tomato: '#e0452b', burgundy: '#9b1b30', y25: '#d5d9e1', track: '#ece8e2', ok: '#1b7f3e', warn: '#b26a00', bad: '#c0392b', ref: '#8a8f99', fg: '#1d2433', muted: '#667085' };
-    window.kh = { loc, fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fNum2, fmt, brlShort, tone, tones, ok, MESES, C };
+    window.kh = { loc, fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fNum2, fmt, brlShort, brlAxis, tone, tones, ok, MESES, C };
   })();
 </script>
 
@@ -1339,7 +1341,7 @@
 
 <script>
   (function () {
-    const { fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fmt, brlShort, tone, tones, ok, MESES, C } = window.kh;
+    const { fInt, fBrl, fBrl2, fPct, fPct1, fPctS, fmt, brlShort, brlAxis, tone, tones, ok, MESES, C } = window.kh;
     const toneColor = (t) => (t === 'ok' ? C.ok : t === 'warn' ? C.warn : t === 'bad' ? C.bad : C.muted);
     const ACC = { total: C.navy, heinz: C.red, inno: C.mustard, condimentos: C.tomato, top_contas: C.burgundy };
 
@@ -1512,14 +1514,22 @@
       const tip = tooltip(el);
       rows.forEach((r) => {
         const g = svg.append('g').attr('transform', `translate(${x0(r.nome)},0)`);
-        const probe = g.append('text').attr('class', 'kh-vl').style('font-size', '10px').text(r.f(Math.max(r.meta, r.real)));
-        const both = x1.bandwidth() >= probe.node().getComputedTextLength() + 4;
+        // valor em cima de cada barra; se o número inteiro não couber, diminui a fonte; se ainda assim não couber,
+        // os dois valores vão empilhados acima do par de barras (meta em vermelho, realizado em azul)
+        const probe = g.append('text').attr('class', 'kh-vl').text(r.f(Math.max(r.meta, r.real)));
+        let fs = null;
+        for (const s of [10, 9, 8]) { probe.style('font-size', s + 'px'); if (x1.bandwidth() >= probe.node().getComputedTextLength() + 2) { fs = s; break; } }
         probe.remove();
-        if (!both) g.append('text').attr('class', 'kh-vl').attr('x', x0.bandwidth() / 2).attr('y', y(Math.max(r.meta, r.real, r.tend)) - 6).attr('text-anchor', 'middle').style('font-size', '10px').text(r.f(r.real));
+        const both = fs != null;
+        if (!both) {
+          const yTop = y(Math.max(r.meta, r.real)) - 6;
+          g.append('text').attr('class', 'kh-vl').attr('x', x0.bandwidth() / 2).attr('y', yTop - 12).attr('text-anchor', 'middle').style('font-size', '9.5px').style('fill', C.red).text(r.f(r.meta));
+          g.append('text').attr('class', 'kh-vl').attr('x', x0.bandwidth() / 2).attr('y', yTop).attr('text-anchor', 'middle').style('font-size', '9.5px').style('fill', C.navy).text(r.f(r.real));
+        }
         [['meta', C.red], ['real', C.navy]].forEach(([k, color]) => {
           const val = r[k];
           g.append('rect').attr('x', x1(k)).attr('width', x1.bandwidth()).attr('y', y(val)).attr('height', Math.max(0, y(0) - y(val))).attr('rx', 4).attr('fill', color);
-          if (both) g.append('text').attr('class', 'kh-vl').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', y(val) - 5).attr('text-anchor', 'middle').style('font-size', '10px').text(r.f(val));
+          if (both) g.append('text').attr('class', 'kh-vl').attr('x', x1(k) + x1.bandwidth() / 2).attr('y', y(val) - 5).attr('text-anchor', 'middle').style('font-size', fs + 'px').text(r.f(val));
         });
         g.append('text').attr('class', 'kh-xl').attr('x', x0.bandwidth() / 2).attr('y', H - bottom + 16).attr('text-anchor', 'middle').text(r.nome);
         g.append('text').attr('x', x0.bandwidth() / 2).attr('y', H - bottom + 32).attr('text-anchor', 'middle').style('font-weight', 800).style('fill', toneColor(tone(r.pct))).text(ok(r.pct) ? fPct1(r.pct) : '—');
@@ -1567,12 +1577,12 @@
         .attr('aria-label', 'Área do sell-out acumulado por dia do mês comparada ao ritmo necessário para bater a meta');
       const y = d3.scaleLinear().domain([0, Math.max(d3.max(rows, (r) => r.acumulado), meta || 0) * 1.05 || 1]).nice().range([H - 26, 14]);
       const yTicks = y.ticks(5);
-      const probe = svg.append('text').text(brlShort(yTicks[yTicks.length - 1]));
+      const probe = svg.append('text').text(brlAxis(yTicks[yTicks.length - 1]));
       const lw = probe.node().getComputedTextLength() || 50; probe.remove();
       const m = { l: lw + 10, r: 12 };
       const parse = d3.utcParse('%Y-%m-%d');
       const x = d3.scaleUtc().domain(d3.extent(rows, (r) => parse(r.data))).range([m.l, W - m.r]);
-      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(brlShort).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(brlAxis).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
       svg.append('g').attr('transform', `translate(0,${H - 26})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 70))).tickFormat(d3.utcFormat('%d/%m')).tickSizeOuter(0));
       const grad = svg.append('defs').append('linearGradient').attr('id', 'kh-area').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
       grad.append('stop').attr('offset', '0%').attr('stop-color', C.navy).attr('stop-opacity', 0.22);
