@@ -977,7 +977,7 @@
         <article class="kh-card kh-mslcard">
           <div class="kh-tw"><div data-source="msl" data-draw="msl_board"></div></div>
         </article>
-        <p class="kh-note">Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total OBGT = soma dos 8 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Status igual à coluna KRAFT X OBGT da aba MIX OBRIGATORIO. Clientes com erro (#REF!) na planilha entram com os SKUs zerados.</p>
+        <p class="kh-note">Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total OBGT = soma dos 8 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Calculado com a base do mês (FILTRO GERÊNCIA = 1), na mesma regra da aba MIX OBRIGATORIO; a carteira de clientes vem dessa aba.</p>
       </section>
 
       <section class="kh-page" id="evolucao" hidden>
@@ -2291,17 +2291,21 @@
 <script>
   dash.calc('msl', {
     title: 'MSL por cliente',
-    description: 'Clientes da aba MIX OBRIGATORIO com a compra de cada um dos 8 SKUs foco MSL no mês, o total OBGT, o mix do cliente e o status (KRAFT X OBGT). Ordem: apenas Kraft, mix + Kraft, apenas OBGT, a positivar; dentro de cada status, pelo mix do cliente.',
-    inputs: ['mix_obrigatorio'],
-    fn: (carteira) => {
+    description: 'Clientes da aba MIX OBRIGATORIO com a compra de cada um dos 8 SKUs foco MSL no mês (linhas da base com FILTRO GERÊNCIA = 1), o total OBGT, o mix do cliente (produtos diferentes) e o status (KRAFT X OBGT). Ordem: apenas Kraft, mix + Kraft, apenas OBGT, a positivar; dentro de cada status, pelo mix do cliente.',
+    inputs: ['mix_obrigatorio', 'vendas_2026'],
+    fn: (carteira, vendas) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
       const ORDEM = { 'APENAS KRAFT': 0, 'MIX + KRAFT': 1, 'APENAS OBGT': 2, 'A POSITIVAR': 3 };
       const { gerente = '', supervisor = '' } = dash.params();
+      // compras do mês por cliente (FILTRO GERÊNCIA = 1): linhas de cada SKU (CONT.SES da planilha) e produtos diferentes (mix)
+      const compras = d3.rollup(vendas.filter((r) => r.filtro_gerencia === '1'), (g) => ({ linhas: d3.rollup(g, (x) => x.length, (x) => x.cod_produto), mix: new Set(g.map((x) => x.cod_produto)).size }), (r) => r.cod_cliente);
       return carteira.filter((r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor)).map((r) => {
-        const o = { cod_cliente: r.cod_cliente, cliente: r.cliente, cnpj: r.cnpj || '', cidade: r.cidade || '', endereco: r.endereco || '', ramo: r.ramo || '', cod_rca: r.cod_rca, rca: r.rca, supervisor: r.supervisor, gerente: r.gerente, status: r.status, mix: +r.mix_cliente || 0, erro: r.erro === '1' };
+        const cp = compras.get(r.cod_cliente);
+        const o = { cod_cliente: r.cod_cliente, cliente: r.cliente, cnpj: r.cnpj || '', cidade: r.cidade || '', endereco: r.endereco || '', ramo: r.ramo || '', cod_rca: r.cod_rca, rca: r.rca, supervisor: r.supervisor, gerente: r.gerente, mix: cp ? cp.mix : 0 };
         let tot = 0;
-        SKUS.forEach((c) => { const x = +r['s_' + c] || 0; o['s_' + c] = x; tot += x; });
+        SKUS.forEach((c) => { const x = (cp && cp.linhas.get(c)) || 0; o['s_' + c] = x; tot += x; });
         o.total_obgt = tot;
+        o.status = tot && o.mix ? 'MIX + KRAFT' : o.mix ? 'APENAS KRAFT' : tot ? 'APENAS OBGT' : 'A POSITIVAR';
         return o;
       }).sort((a, b) => (ORDEM[a.status] ?? 9) - (ORDEM[b.status] ?? 9) || b.mix - a.mix || b.total_obgt - a.total_obgt || a.cliente.localeCompare(b.cliente));
     }

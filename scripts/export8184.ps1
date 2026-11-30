@@ -1,4 +1,5 @@
-﻿param([string]$Src, [string]$OutDir)
+﻿param([string]$Src, [string]$OutDir, [string]$Base)
+# -Base: arquivo só com a base 8184 do mês (1ª aba, mesmas colunas da aba base); se vier, substitui a aba base da planilha
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
 New-Item -ItemType Directory -Force $OutDir | Out-Null
@@ -13,6 +14,8 @@ $xl = New-Object -ComObject Excel.Application
 $xl.Visible = $false; $xl.DisplayAlerts = $false; $xl.AskToUpdateLinks = $false; $xl.EnableEvents = $false
 try {
   $wb = $xl.Workbooks.Open($Src, 0, $true)
+  $wbB = if ($Base) { $xl.Workbooks.Open($Base, 0, $true) } else { $null }
+  function Sheet($nm) { if ($nm -eq 'base' -and $wbB) { return $wbB.Worksheets.Item(1) }; return $wb.Worksheets.Item($nm) }
 
   # ---- METAS RCA (B:X igual ao modelo anterior) ----
   $g = Get-Grid $wb.Worksheets.Item('METAS RCA')
@@ -53,7 +56,7 @@ try {
     return @($g2, $s2, $rn)
   }
   foreach ($nm in 'base', '2025') {
-    $gg = Get-Grid $wb.Worksheets.Item($nm)
+    $gg = Get-Grid (Sheet $nm)
     for ($r = 2; $r -le $gg.r0 + $gg.nr - 1; $r++) {
       $cr = C $gg $r 7
       if (-not ($cr -is [double])) { continue }
@@ -63,7 +66,7 @@ try {
   # ---- Bases no formato da rotina 8184 (base = mês atual, 2025 = ano anterior) ----
   $devLines = @()
   foreach ($spec in @(@{ s = 'base'; f = 'vendas_2026.csv'; dev = $true }, @{ s = '2025'; f = 'vendas_2025.csv'; dev = $false })) {
-    $g = Get-Grid $wb.Worksheets.Item($spec.s)
+    $g = Get-Grid (Sheet $spec.s)
     $lines = @(); $dmin = '9999'; $dmax = '0000'; $tot = @{}
     for ($r = 2; $r -le $g.r0 + $g.nr - 1; $r++) {
       $codrca = C $g $r 7
@@ -192,5 +195,6 @@ try {
   }
   Write-Csv "$OutDir\estoque.csv" @('filial','cod_produto','produto','caixas') $lines
   "estoque: $($lines.Count)"
+  if ($wbB) { $wbB.Close($false) }
   $wb.Close($false)
 } finally { $xl.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl) }
