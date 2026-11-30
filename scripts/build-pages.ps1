@@ -45,8 +45,14 @@ $html = $head + $body + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, (New-Object Text.UTF8Encoding $false))
 "index.html gerado ($([math]::Round($html.Length / 1KB)) KB)"
 
-# visao-geral.html: link à parte com o painel todo, menos a aba Cidades e o grupo Devoluções
-$vb = $body
+# visao-geral.html: acompanhamento do executivo (COM integração) — o painel todo, menos a aba Cidades,
+# o grupo Devoluções e tudo que for só do painel interno (SEM integração).
+# Para algo aparecer SÓ no painel interno, envolva o trecho em painel\index.html com:
+#   <!-- interno:inicio --> ... <!-- interno:fim -->
+# (vale para HTML, CSS e script). O trecho sai inteiro do visao-geral.html.
+$vb = [regex]::Replace($body, '(?s)<!--\s*interno:inicio\s*-->.*?<!--\s*interno:fim\s*-->', '')
+$vb = [regex]::Replace($vb, '(?s)/\*\s*interno:inicio\s*\*/.*?/\*\s*interno:fim\s*\*/', '')
+if ($vb -match 'interno:(inicio|fim)') { throw 'visao-geral.html: marcador interno:inicio / interno:fim sem par' }
 $tira = @(
   '(?s)\s*<li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>',
   '(?s)\s*<li>\s*<button type="button" class="kh-item" data-group="g-devolucoes".*?</ul>\s*</li>',
