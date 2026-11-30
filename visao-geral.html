@@ -507,6 +507,14 @@
   @container (max-width: 900px) { .kh-msl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* PBP: cabe na largura da tela (sem rolagem lateral nem interna) */
   .kh-pbpcard .kh-tw { overflow: visible; max-height: none; }
+  /* ocultar / mostrar as colunas dos dias */
+  .kh-pbpcard.sem-dias .kh-pbp col.p-dia, .kh-pbpcard.sem-dias .kh-pbp th.dia, .kh-pbpcard.sem-dias .kh-pbp td.dia { display: none; }
+  .kh-pbpcard.sem-dias .kh-pbp col.p-prod { width: 34%; }
+  .kh-zoom { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
+  .kh-zoom-b { font: inherit; font-size: 18px; font-weight: 800; line-height: 1; width: 32px; height: 32px; border: 1px solid var(--kh-line); border-radius: 9px; background: #fff; color: #163a63; cursor: pointer; letter-spacing: 0; }
+  .kh-zoom-b:hover:not(:disabled) { background: #eef4fc; border-color: #c9d6ea; }
+  .kh-zoom-b:disabled { opacity: .4; cursor: default; }
+  .kh-zoom output { min-width: 78px; text-align: center; font-size: 13px; color: var(--kh-fg); letter-spacing: 0; font-variant-numeric: tabular-nums; }
   .kh-pbp { table-layout: fixed; width: 100%; font-size: 11.5px; }
   .kh-pbp col.p-prod { width: 15%; } .kh-pbp col.p-meta { width: 6.5%; } .kh-pbp col.p-tot { width: 6.5%; } .kh-pbp col.p-pc { width: 4.6%; } .kh-pbp col.p-gp { width: 7.5%; }
   .kh-pbp th, .kh-pbp td { padding: 6px 2px; overflow-wrap: anywhere; }
@@ -516,6 +524,7 @@
   .kh-pbp tbody th.prod img { height: 46px; width: 32px; }
   .kh-pbp tr.r-sku td, .kh-pbp tr.r-sku th { height: 56px; }
   .kh-pbp tr.r-cob th.prod, .kh-pbp tr.r-sell th.prod, .kh-pbp tr.r-soma th.prod { font-size: 10px; }
+  .kh-pbp tr.r-sell td.dia { font-size: 10px; letter-spacing: -.02em; }
   .kh-pbp .kh-pct { min-width: 0; padding: 2px 6px; font-size: 11px; }
   .kh-mixt thead tr.nome th.sku .nm { display: block; }
   .kh-mixt thead tr.nome th.sku small.cod { display: block; margin-top: 3px; font-size: 9px; font-weight: 600; color: #8a93a3; letter-spacing: .02em; }
@@ -863,8 +872,33 @@
         <h2 class="kh-page-t">Linha foco PBP</h2>
         <p class="kh-page-d">Positivação diária dos SKUs foco (clientes distintos que compraram no dia), com o total do mês contra a meta, a cobertura total e o sell-out de cada dia.</p>
         <article class="kh-card kh-pbpcard" id="pbp-quadro">
+          <div class="kh-zoom" role="group" aria-label="Colunas dos dias">
+            <span>Dias</span>
+            <button type="button" class="kh-zoom-b" data-dias="0" aria-label="Ocultar as colunas dos dias" title="Ocultar os dias">−</button>
+            <output id="pbp-dias-v" aria-live="polite">Mostrando</output>
+            <button type="button" class="kh-zoom-b" data-dias="1" aria-label="Mostrar as colunas dos dias" title="Mostrar os dias">+</button>
+          </div>
           <div class="kh-tw kh-scroll"><div data-source="pbp" data-draw="pbp_board"></div></div>
         </article>
+        <script>
+          // ocultar / mostrar as colunas dos dias do PBP (ficam produto, meta, realizado, % e gap)
+          (function () {
+            const card = document.getElementById('pbp-quadro');
+            if (!card) return;
+            const saida = document.getElementById('pbp-dias-v');
+            let mostrar = true;
+            try { mostrar = localStorage.getItem('kh-pbp-dias') !== '0'; } catch (e) {}
+            const aplicar = () => {
+              card.classList.toggle('sem-dias', !mostrar);
+              saida.textContent = mostrar ? 'Mostrando' : 'Ocultos';
+              card.querySelector('[data-dias="0"]').disabled = !mostrar;
+              card.querySelector('[data-dias="1"]').disabled = mostrar;
+              try { localStorage.setItem('kh-pbp-dias', mostrar ? '1' : '0'); } catch (e) {}
+            };
+            card.querySelectorAll('[data-dias]').forEach((b) => b.addEventListener('click', () => { mostrar = b.dataset.dias === '1'; aplicar(); }));
+            aplicar();
+          })();
+        </script>
         <p class="kh-note">Dia a dia: clientes distintos com quantidade maior que zero e FILTRO GERÊNCIA = 1. Realizado do mês: clientes distintos no mês (um cliente que comprou em dois dias conta uma vez). Metas dos SKUs fixas, como na planilha; metas de cobertura e sell-out seguem o filtro.</p>
       </section>
       <section class="kh-page" id="cat-mix-inno" hidden>
@@ -2671,7 +2705,7 @@
       linhas.forEach((tr, ri) => {
         occ[ri] = occ[ri] || [];
         let ci = 0;
-        Array.from(tr.cells).forEach((cell) => {
+        Array.from(tr.cells).filter((cell) => cell.getClientRects().length).forEach((cell) => { // colunas escondidas (ex.: dias do PBP) ficam fora
           while (occ[ri][ci]) ci++;
           const rs = Math.max(1, cell.rowSpan || 1), cs = Math.max(1, cell.colSpan || 1);
           for (let a = 0; a < rs; a++) { occ[ri + a] = occ[ri + a] || []; for (let b = 0; b < cs; b++) occ[ri + a][ci + b] = 1; }
@@ -3006,6 +3040,5 @@
     }));
   })();
 </script>
-
 </body>
 </html>
