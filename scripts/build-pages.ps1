@@ -68,7 +68,8 @@ foreach ($re in $tira) {
   if ($vb -notmatch $re) { throw "visao-geral.html: trecho não encontrado: $re" }
   $vb = ([regex]$re).Replace($vb, '', 1)
 }
-$vb = $vb.Replace('lises</b><small>3 abas</small>', 'lises</b><small>2 abas</small>')  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
+$vb = $vb.Replace('lises</b><small>3 abas</small>', 'lises</b><small>2 abas</small>')
+$vb = $vb.Replace('<b>Categorias</b><small>5 abas</small>', '<b>Categorias</b><small>4 abas</small>')  # Por categoria fica so no painel interno  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
 $vg = $head + $vb + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'visao-geral.html'), $vg, (New-Object Text.UTF8Encoding $false))
 "visao-geral.html gerado (sem Cidades e Devoluções)"

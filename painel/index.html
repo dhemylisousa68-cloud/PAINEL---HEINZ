@@ -628,11 +628,11 @@
   .kh-cpi tbody tr:nth-child(even) td { background: #fafbfd; }
   .kh-cpi tbody tr:hover td { background: #eef4fc; }
   .kh-cpi td.mk { font-weight: 700; font-size: 11px; }
-  .kh-cpi th.ft, .kh-cpi td.ft { width: 58px; text-align: center; padding: 3px 4px; }
-  .kh-foto { display: inline-block; height: 40px; width: 44px; object-fit: contain; vertical-align: middle; }
-  .kh-foto.logo { height: 22px; width: 46px; opacity: .55; }
-  .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 34px; width: 34px; margin: 0 8px 0 -4px; }
-  .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 18px; width: 34px; margin-top: 8px; }
+  .kh-cpi th.ft, .kh-cpi td.ft { width: 76px; text-align: center; padding: 3px 4px; }
+  .kh-foto { display: inline-block; height: 62px; width: 62px; object-fit: contain; vertical-align: middle; }
+  .kh-foto.logo { height: 26px; width: 56px; opacity: .5; }
+  .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 48px; width: 44px; margin: 0 8px 0 -6px; }
+  .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 20px; width: 44px; margin-top: 12px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
   /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
@@ -672,7 +672,7 @@
           </button>
           <ul class="kh-sub" id="g-categorias" hidden>
             <li><button type="button" class="kh-subitem" data-page="cat-geral">Dashboard geral</button></li>
-            <li><button type="button" class="kh-subitem" data-page="cat-produtos">Por categoria</button></li>
+            <!-- interno:inicio --><li><button type="button" class="kh-subitem" data-page="cat-produtos">Por categoria</button></li><!-- interno:fim -->
             <li><button type="button" class="kh-subitem" data-page="cat-pbp">Linha foco PBP</button></li>
             <li>
               <button type="button" class="kh-subitem kh-subgroup" aria-expanded="false" aria-controls="g-cat-mix">Mix<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -924,6 +924,7 @@
         </div>
       </section>
 
+      <!-- interno:inicio -->
       <section class="kh-page" id="cat-produtos" hidden>
         <h2 class="kh-page-t">Por categoria</h2>
         <p class="kh-page-d">A base de produtos: categoria, marca e marcações de cada produto. Use o filtro de cada coluna para achar o que precisa. Em "Vendas por categoria" ficam os números do mês.</p>
@@ -964,6 +965,7 @@
           <p class="kh-note">Categoria e marca de cada produto pela base de produtos. Mês: linhas com FILTRO GERÊNCIA = 1; sell-out = faturado + a faturar − devolução; clientes = clientes distintos com quantidade maior que zero (na categoria, cada cliente conta uma vez). Ano anterior: mesmo mês de 2025. Produto vendido que não está na base de produtos entra pela categoria da base de vendas, marcado como "fora da base".</p>
         </div>
       </section>
+      <!-- interno:fim -->
       <section class="kh-page" id="cat-pbp" hidden>
         <h2 class="kh-page-t">Linha foco PBP</h2>
         <p class="kh-page-d">Positivação diária dos SKUs foco (clientes distintos que compraram no dia), com o total do mês contra a meta, a cobertura total e o sell-out de cada dia.</p>
@@ -2231,7 +2233,7 @@
 <script>
   (function () {
     const { fInt, fBrl, fPct, ok, tone } = window.kh;
-    const IMGS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778', '113265': '/_blob/4638d6c6a79383714a760a5184d2e603', '115460': '/_blob/1f72b01328cb03d0f627085ff676c77e', '117031': '/_blob/13850300c83757e03b16c853ea4fcae2', '109596': '/_blob/a7304baa9d422f7b3febe33271e92412', '109612': '/_blob/9f0db71044db19f9676a7231b5270e92', '109611': '/_blob/97c1137df4707583d32b52db561eb7ef', '112936': '/_blob/b5d79641e5e256eee341b953527fec05', '109598': '/_blob/b121b0f819edd55a55e03d6a65784e80', '109608': '/_blob/52cf875a41d8d721592c4545e5f96ad7', '109615': '/_blob/11dba3d4d2e45e302f2d700bb8d757d4', '110448': '/_blob/18d1c08d21362c4bb4e559b40887f876' };
+    const IMGS = { '116610': '/_blob/e24a7501a884edd0aa9084b8a0b2e5fd', '116979': '/_blob/bb461931e56c3f8b3bc13e5783af6056', '109610': '/_blob/716e5170775a959a916d57c77524a0a9', '113263': '/_blob/80accff21e84b5c23adf9c5eb6f193e1', '115459': '/_blob/1c557de117ecf178befebe3057912d57', '117029': '/_blob/0d21870b190f06cabe79164bed2246d3', '117030': '/_blob/a6b32b058e414e5114dfa20748a0b129', '117028': '/_blob/ba5185ab37496b79dabf243b97c3bba3', '113264': '/_blob/0955ed561466d66b4c5a4d04e9dacaf2', '113265': '/_blob/c7023723976318b8faca3c470b7bb8b5', '115460': '/_blob/c6ed249720e538d5431fc5c55df18c91', '117031': '/_blob/3d882c628e20a639f2b0d8deb16b82ad', '109596': '/_blob/67dd8c824ac85fc5619740dde90b7055', '109612': '/_blob/66105735a849ada933b53950c2fe76b0', '109611': '/_blob/11dc37f30d22e4afc1bc46948cc995bc', '112936': '/_blob/f966b79792be49aa3ae32041e87c42f0', '109598': '/_blob/c4f4b4d4dab73af171529657c5c26919', '109608': '/_blob/97b5f4e7fffacd6d9a65a3f0ced9816c', '109615': '/_blob/a915dce4d5f65ec40b5b1af94b303211', '110448': '/_blob/479e67b60a3b8fc92c3097c6ed642f4a' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('pbp_board', (host) => {
       const d = dash.data('pbp');
@@ -2383,7 +2385,7 @@
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
-    const FOTOS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778', '113265': '/_blob/4638d6c6a79383714a760a5184d2e603', '115460': '/_blob/1f72b01328cb03d0f627085ff676c77e', '117031': '/_blob/13850300c83757e03b16c853ea4fcae2', '109596': '/_blob/a7304baa9d422f7b3febe33271e92412', '109612': '/_blob/9f0db71044db19f9676a7231b5270e92', '109611': '/_blob/97c1137df4707583d32b52db561eb7ef', '112936': '/_blob/b5d79641e5e256eee341b953527fec05', '109598': '/_blob/b121b0f819edd55a55e03d6a65784e80', '109608': '/_blob/52cf875a41d8d721592c4545e5f96ad7', '109615': '/_blob/11dba3d4d2e45e302f2d700bb8d757d4', '110448': '/_blob/18d1c08d21362c4bb4e559b40887f876' };
+    const FOTOS = { '116610': '/_blob/e24a7501a884edd0aa9084b8a0b2e5fd', '116979': '/_blob/bb461931e56c3f8b3bc13e5783af6056', '109610': '/_blob/716e5170775a959a916d57c77524a0a9', '113263': '/_blob/80accff21e84b5c23adf9c5eb6f193e1', '115459': '/_blob/1c557de117ecf178befebe3057912d57', '117029': '/_blob/0d21870b190f06cabe79164bed2246d3', '117030': '/_blob/a6b32b058e414e5114dfa20748a0b129', '117028': '/_blob/ba5185ab37496b79dabf243b97c3bba3', '113264': '/_blob/0955ed561466d66b4c5a4d04e9dacaf2', '113265': '/_blob/c7023723976318b8faca3c470b7bb8b5', '115460': '/_blob/c6ed249720e538d5431fc5c55df18c91', '117031': '/_blob/3d882c628e20a639f2b0d8deb16b82ad', '109596': '/_blob/67dd8c824ac85fc5619740dde90b7055', '109612': '/_blob/66105735a849ada933b53950c2fe76b0', '109611': '/_blob/11dc37f30d22e4afc1bc46948cc995bc', '112936': '/_blob/f966b79792be49aa3ae32041e87c42f0', '109598': '/_blob/c4f4b4d4dab73af171529657c5c26919', '109608': '/_blob/97b5f4e7fffacd6d9a65a3f0ced9816c', '109615': '/_blob/a915dce4d5f65ec40b5b1af94b303211', '110448': '/_blob/479e67b60a3b8fc92c3097c6ed642f4a' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
@@ -2495,7 +2497,7 @@
   (function () {
     const { fInt } = window.kh;
     const SKUS = [['109596', 'Ketchup Heinz 260 g', 'Cond'], ['109612', 'Maionese Heinz 390 g', 'Cond'], ['109611', 'Maionese Heinz 215 g', 'Cond'], ['112936', 'Molho trad. Heinz SC 240 g', 'Ob Heinz'], ['109598', 'Ketchup Heinz 397 g', 'Ob Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'Ob Quero'], ['109615', 'Maionese Quero SC 200 g', 'Ob Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'Ob Quero']];
-    const FOTOS = { '109596': '/_blob/a7304baa9d422f7b3febe33271e92412', '109612': '/_blob/9f0db71044db19f9676a7231b5270e92', '109611': '/_blob/97c1137df4707583d32b52db561eb7ef', '112936': '/_blob/b5d79641e5e256eee341b953527fec05', '109598': '/_blob/b121b0f819edd55a55e03d6a65784e80', '109608': '/_blob/52cf875a41d8d721592c4545e5f96ad7', '109615': '/_blob/11dba3d4d2e45e302f2d700bb8d757d4', '110448': '/_blob/18d1c08d21362c4bb4e559b40887f876' };
+    const FOTOS = { '109596': '/_blob/67dd8c824ac85fc5619740dde90b7055', '109612': '/_blob/66105735a849ada933b53950c2fe76b0', '109611': '/_blob/11dc37f30d22e4afc1bc46948cc995bc', '112936': '/_blob/f966b79792be49aa3ae32041e87c42f0', '109598': '/_blob/c4f4b4d4dab73af171529657c5c26919', '109608': '/_blob/97b5f4e7fffacd6d9a65a3f0ced9816c', '109615': '/_blob/a915dce4d5f65ec40b5b1af94b303211', '110448': '/_blob/479e67b60a3b8fc92c3097c6ed642f4a' };
     const STATUS = [['', 'Clientes na carteira', 's-total'], ['MIX + KRAFT', 'Mix + Kraft', 's-mix'], ['APENAS KRAFT', 'Apenas Kraft', 's-kraft'], ['APENAS OBGT', 'Apenas OBGT', 's-obgt'], ['A POSITIVAR', 'A positivar', 's-pos']];
     const CLS = { 'MIX + KRAFT': 's-mix', 'APENAS KRAFT': 's-kraft', 'APENAS OBGT': 's-obgt', 'A POSITIVAR': 's-pos' };
     const PASSO = 200;
@@ -3242,6 +3244,7 @@
   })();
 </script>
 
+<!-- interno:inicio -->
 <script>
   // Categorias > por categoria: cada categoria da base de produtos e os seus produtos
   dash.calc('cat_produtos', {
@@ -3374,12 +3377,14 @@
     }));
   })();
 </script>
+<!-- interno:fim -->
 
+<!-- interno:inicio -->
 <script>
   // Categorias > por categoria: lista da base de produtos com filtro em cada coluna (como a planilha)
   (function () {
     // fotos dos produtos (as que já temos); sem foto, entra o logo da marca
-    const FOTOS = { '116610': '/_blob/56db55a932af0a7319aad90679ee51c1', '116979': '/_blob/564d3dc0a7968b289ad1cd956157cc66', '109610': '/_blob/a51acef73585c8c693ffdbfb832cafe0', '113263': '/_blob/18ee64056d7581870b5fb34c635aaa97', '115459': '/_blob/cfd9f8a32355f3b0947feff38b23e122', '117029': '/_blob/d5feed24aaef3a12da49d59a24fae8e0', '117030': '/_blob/2ca32ec02545d9d1805bab0051e856ce', '117028': '/_blob/7a1a3c9280eb55d78addca4182f7ce1a', '113264': '/_blob/2b05a10543c6aec5e5d8b9973945e778', '113265': '/_blob/4638d6c6a79383714a760a5184d2e603', '115460': '/_blob/1f72b01328cb03d0f627085ff676c77e', '117031': '/_blob/13850300c83757e03b16c853ea4fcae2', '109596': '/_blob/a7304baa9d422f7b3febe33271e92412', '109612': '/_blob/9f0db71044db19f9676a7231b5270e92', '109611': '/_blob/97c1137df4707583d32b52db561eb7ef', '112936': '/_blob/b5d79641e5e256eee341b953527fec05', '109598': '/_blob/b121b0f819edd55a55e03d6a65784e80', '109608': '/_blob/52cf875a41d8d721592c4545e5f96ad7', '109615': '/_blob/11dba3d4d2e45e302f2d700bb8d757d4', '110448': '/_blob/18d1c08d21362c4bb4e559b40887f876', '109549': '/_blob/ca2c0e3245c0307b1d069914ee64dca1', '109638': '/_blob/d182cf550d519291b27cb3f4ce29996a', '109588': '/_blob/ab7bd07cfdf89f538f3f73967453f03b', '109589': '/_blob/865b45ac773f264eb32b5d3c6deed98f' };
+    const FOTOS = { '116610': '/_blob/e24a7501a884edd0aa9084b8a0b2e5fd', '116979': '/_blob/bb461931e56c3f8b3bc13e5783af6056', '109610': '/_blob/716e5170775a959a916d57c77524a0a9', '113263': '/_blob/80accff21e84b5c23adf9c5eb6f193e1', '115459': '/_blob/1c557de117ecf178befebe3057912d57', '117029': '/_blob/0d21870b190f06cabe79164bed2246d3', '117030': '/_blob/a6b32b058e414e5114dfa20748a0b129', '117028': '/_blob/ba5185ab37496b79dabf243b97c3bba3', '113264': '/_blob/0955ed561466d66b4c5a4d04e9dacaf2', '113265': '/_blob/c7023723976318b8faca3c470b7bb8b5', '115460': '/_blob/c6ed249720e538d5431fc5c55df18c91', '117031': '/_blob/3d882c628e20a639f2b0d8deb16b82ad', '109596': '/_blob/67dd8c824ac85fc5619740dde90b7055', '109612': '/_blob/66105735a849ada933b53950c2fe76b0', '109611': '/_blob/11dc37f30d22e4afc1bc46948cc995bc', '112936': '/_blob/f966b79792be49aa3ae32041e87c42f0', '109598': '/_blob/c4f4b4d4dab73af171529657c5c26919', '109608': '/_blob/97b5f4e7fffacd6d9a65a3f0ced9816c', '109615': '/_blob/a915dce4d5f65ec40b5b1af94b303211', '110448': '/_blob/479e67b60a3b8fc92c3097c6ed642f4a', '109549': '/_blob/ad82e53fdb696c219586f18e594ca3c4', '109638': '/_blob/f4fb132a2bcf640abff3264045f601c1', '109588': '/_blob/65d10f6662ee0fae2346daa1896a93a3', '109589': '/_blob/a40be6cc998a2152f20821e8d18a8d3d' };
     const LOGOS = { HEINZ: '/_blob/46b411a2f550312da8541511f3795915', HEMMER: '/_blob/97d153e1c1452b52e9f01d48171acb62', QUERO: '/_blob/80235bf3c6f4ebf6ea76f68ae440d46b' };
     window.kh.fotoProduto = (cod, marca, nome) => {
       const im = document.createElement('img');
@@ -3473,3 +3478,4 @@
     }));
   })();
 </script>
+<!-- interno:fim -->

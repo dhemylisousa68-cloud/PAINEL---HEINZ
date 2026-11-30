@@ -648,11 +648,11 @@
   .kh-cpi tbody tr:nth-child(even) td { background: #fafbfd; }
   .kh-cpi tbody tr:hover td { background: #eef4fc; }
   .kh-cpi td.mk { font-weight: 700; font-size: 11px; }
-  .kh-cpi th.ft, .kh-cpi td.ft { width: 58px; text-align: center; padding: 3px 4px; }
-  .kh-foto { display: inline-block; height: 40px; width: 44px; object-fit: contain; vertical-align: middle; }
-  .kh-foto.logo { height: 22px; width: 46px; opacity: .55; }
-  .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 34px; width: 34px; margin: 0 8px 0 -4px; }
-  .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 18px; width: 34px; margin-top: 8px; }
+  .kh-cpi th.ft, .kh-cpi td.ft { width: 76px; text-align: center; padding: 3px 4px; }
+  .kh-foto { display: inline-block; height: 62px; width: 62px; object-fit: contain; vertical-align: middle; }
+  .kh-foto.logo { height: 26px; width: 56px; opacity: .5; }
+  .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 48px; width: 44px; margin: 0 8px 0 -6px; }
+  .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 20px; width: 44px; margin-top: 12px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
   /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
@@ -687,12 +687,12 @@
         <li>
           <button type="button" class="kh-item" data-group="g-categorias" aria-expanded="false" aria-controls="g-categorias">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg></span>
-            <span class="kh-txt"><b>Categorias</b><small>5 abas</small></span>
+            <span class="kh-txt"><b>Categorias</b><small>4 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-categorias" hidden>
             <li><button type="button" class="kh-subitem" data-page="cat-geral">Dashboard geral</button></li>
-            <li><button type="button" class="kh-subitem" data-page="cat-produtos">Por categoria</button></li>
+            
             <li><button type="button" class="kh-subitem" data-page="cat-pbp">Linha foco PBP</button></li>
             <li>
               <button type="button" class="kh-subitem kh-subgroup" aria-expanded="false" aria-controls="g-cat-mix">Mix<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -924,46 +924,7 @@
         </div>
       </section>
 
-      <section class="kh-page" id="cat-produtos" hidden>
-        <h2 class="kh-page-t">Por categoria</h2>
-        <p class="kh-page-d">A base de produtos: categoria, marca e marcações de cada produto. Use o filtro de cada coluna para achar o que precisa. Em "Vendas por categoria" ficam os números do mês.</p>
-        <div class="kh-seg kh-cp-vis" role="group" aria-label="Escolher visão">
-          <button type="button" class="kh-seg-b" data-cp-vis="ident" aria-pressed="true">Produtos</button>
-          <button type="button" class="kh-seg-b" data-cp-vis="vendas" aria-pressed="false">Vendas por categoria</button>
-        </div>
-
-        <div id="cp-ident">
-          <div class="kh-cp-bar">
-            <p class="kh-count" id="cp-ident-resumo"></p>
-            <div class="kh-cp-acoes"><button type="button" class="kh-cp-btn" id="cp-limpar">Limpar filtros</button></div>
-          </div>
-          <article class="kh-card kh-cpcard">
-            <div class="kh-tw"><div data-source="produtos" data-draw="cp_ident"></div></div>
-          </article>
-          <p class="kh-note">Base de produtos (dados/produtos.csv), como a relação enviada pela equipe. Para mudar a categoria ou a marcação de um produto, atualize essa base.</p>
-        </div>
-
-        <div id="cp-vendas" hidden>
-          <div class="kh-cp-bar">
-            <div class="kh-seg" role="group" aria-label="Filtrar por marca">
-              <button type="button" class="kh-seg-b" data-cp-marca="" aria-pressed="true">Todas</button>
-              <button type="button" class="kh-seg-b" data-cp-marca="HEINZ" aria-pressed="false">Heinz</button>
-              <button type="button" class="kh-seg-b" data-cp-marca="QUERO" aria-pressed="false">Quero</button>
-              <button type="button" class="kh-seg-b" data-cp-marca="HEMMER" aria-pressed="false">Hemmer</button>
-            </div>
-            <label class="kh-cp-chk"><input type="checkbox" id="cp-sem-venda"> Mostrar produtos sem venda</label>
-            <div class="kh-cp-acoes">
-              <button type="button" class="kh-cp-btn" data-cp-abrir="1">Abrir todas</button>
-              <button type="button" class="kh-cp-btn" data-cp-abrir="0">Fechar todas</button>
-            </div>
-          </div>
-          <p class="kh-count" id="cp-resumo"></p>
-          <article class="kh-card kh-cpcard" id="cp-quadro">
-            <div class="kh-tw"><div data-source="cat_produtos" data-draw="cp_board"></div></div>
-          </article>
-          <p class="kh-note">Categoria e marca de cada produto pela base de produtos. Mês: linhas com FILTRO GERÊNCIA = 1; sell-out = faturado + a faturar − devolução; clientes = clientes distintos com quantidade maior que zero (na categoria, cada cliente conta uma vez). Ano anterior: mesmo mês de 2025. Produto vendido que não está na base de produtos entra pela categoria da base de vendas, marcado como "fora da base".</p>
-        </div>
-      </section>
+      
       <section class="kh-page" id="cat-pbp" hidden>
         <h2 class="kh-page-t">Linha foco PBP</h2>
         <p class="kh-page-d">Positivação diária dos SKUs foco (clientes distintos que compraram no dia), com o total do mês contra a meta, a cobertura total e o sell-out de cada dia.</p>
@@ -2182,7 +2143,7 @@
 <script>
   (function () {
     const { fInt, fBrl, fPct, ok, tone } = window.kh;
-    const IMGS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
+    const IMGS = { '116610': 'produtos/116610.png?v=ee3d60c9', '116979': 'produtos/116979.png?v=04e2214a', '109610': 'produtos/109610.png?v=c4482689', '113263': 'produtos/113263.png?v=24d77040', '115459': 'produtos/115459.png?v=1e0781a3', '117029': 'produtos/117029.png?v=efff5023', '117030': 'produtos/117030.png?v=f44f82f3', '117028': 'produtos/117028.png?v=36c447db', '113264': 'produtos/113264.png?v=6a90ff0f', '113265': 'produtos/113265.png?v=ae000d6e', '115460': 'produtos/115460.png?v=6d8aabcd', '117031': 'produtos/117031.png?v=e3c9afa1', '109596': 'produtos/109596.png?v=536eb6ff', '109612': 'produtos/109612.png?v=9a77a48c', '109611': 'produtos/109611.png?v=7fbc0d07', '112936': 'produtos/112936.png?v=cf181c41', '109598': 'produtos/109598.png?v=3caa7f23', '109608': 'produtos/109608.png?v=16ad759a', '109615': 'produtos/109615.png?v=acdecd73', '110448': 'produtos/110448.png?v=edffa265' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('pbp_board', (host) => {
       const d = dash.data('pbp');
@@ -2334,7 +2295,7 @@
       mix_inno: [['116610', 'Ext. de tomate Heinz SC 240 g'], ['115459', 'Ketchup tradicional Heinz FP 743 g'], ['117029', 'Maionese Heinz bacon FP 215 g'], ['109610', 'Maionese Heinz FP 400 g'], ['117030', 'Maionese Heinz churrasco FP 215 g'], ['116979', 'Ketchup Heinz Zero FP 373 g'], ['117028', 'Ketchup Heinz Zero FP 530 g'], ['113263', 'Molho trad. Heinz VD 320 g'], ['113264', 'Molho basílico Heinz VD 320 g'], ['113265', 'Molho Olivia Heinz VD 320 g'], ['115460', 'Pepino rodela agridoce Hemmer 200 g'], ['117031', 'Maionese SC 190 g']]
     };
     // fotos dos produtos (arquivos do painel); os que faltam aparecem como espaço reservado
-    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
+    const FOTOS = { '116610': 'produtos/116610.png?v=ee3d60c9', '116979': 'produtos/116979.png?v=04e2214a', '109610': 'produtos/109610.png?v=c4482689', '113263': 'produtos/113263.png?v=24d77040', '115459': 'produtos/115459.png?v=1e0781a3', '117029': 'produtos/117029.png?v=efff5023', '117030': 'produtos/117030.png?v=f44f82f3', '117028': 'produtos/117028.png?v=36c447db', '113264': 'produtos/113264.png?v=6a90ff0f', '113265': 'produtos/113265.png?v=ae000d6e', '115460': 'produtos/115460.png?v=6d8aabcd', '117031': 'produtos/117031.png?v=e3c9afa1', '109596': 'produtos/109596.png?v=536eb6ff', '109612': 'produtos/109612.png?v=9a77a48c', '109611': 'produtos/109611.png?v=7fbc0d07', '112936': 'produtos/112936.png?v=cf181c41', '109598': 'produtos/109598.png?v=3caa7f23', '109608': 'produtos/109608.png?v=16ad759a', '109615': 'produtos/109615.png?v=acdecd73', '110448': 'produtos/110448.png?v=edffa265' };
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     dash.draw('mix_board', (host) => {
       const src = host.getAttribute('data-source');
@@ -2446,7 +2407,7 @@
   (function () {
     const { fInt } = window.kh;
     const SKUS = [['109596', 'Ketchup Heinz 260 g', 'Cond'], ['109612', 'Maionese Heinz 390 g', 'Cond'], ['109611', 'Maionese Heinz 215 g', 'Cond'], ['112936', 'Molho trad. Heinz SC 240 g', 'Ob Heinz'], ['109598', 'Ketchup Heinz 397 g', 'Ob Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'Ob Quero'], ['109615', 'Maionese Quero SC 200 g', 'Ob Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'Ob Quero']];
-    const FOTOS = { '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
+    const FOTOS = { '109596': 'produtos/109596.png?v=536eb6ff', '109612': 'produtos/109612.png?v=9a77a48c', '109611': 'produtos/109611.png?v=7fbc0d07', '112936': 'produtos/112936.png?v=cf181c41', '109598': 'produtos/109598.png?v=3caa7f23', '109608': 'produtos/109608.png?v=16ad759a', '109615': 'produtos/109615.png?v=acdecd73', '110448': 'produtos/110448.png?v=edffa265' };
     const STATUS = [['', 'Clientes na carteira', 's-total'], ['MIX + KRAFT', 'Mix + Kraft', 's-mix'], ['APENAS KRAFT', 'Apenas Kraft', 's-kraft'], ['APENAS OBGT', 'Apenas OBGT', 's-obgt'], ['A POSITIVAR', 'A positivar', 's-pos']];
     const CLS = { 'MIX + KRAFT': 's-mix', 'APENAS KRAFT': 's-kraft', 'APENAS OBGT': 's-obgt', 'A POSITIVAR': 's-pos' };
     const PASSO = 200;
@@ -3193,237 +3154,9 @@
   })();
 </script>
 
-<script>
-  // Categorias > por categoria: cada categoria da base de produtos e os seus produtos
-  dash.calc('cat_produtos', {
-    title: 'Sell-out por categoria e produto',
-    description: 'Categoria e marca pela base de produtos (produtos.csv). Para cada categoria e cada produto: sell-out do mês (FILTRO GERÊNCIA = 1, faturado + a faturar − devolução), participação no total, sell-out do mesmo mês do ano anterior e crescimento; clientes distintos com quantidade maior que zero e caixas, no mês e no ano anterior. Calculado para todas as marcas e para Heinz, Quero e Hemmer (campo filtro_marca).',
-    inputs: ['vendas_mes', 'vendas_2025', 'produtos'],
-    fn: (vendas, ant, produtos) => {
-      const { gerente = '', supervisor = '' } = dash.params();
-      const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
-      const v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
-      const a = ant.filter(noFiltro);
-      const nome = (s) => String(s || '').replace(/^K\.HEINZ\s+/, '').replace(/^HEINZ\s+/, '');
-      const prods = new Map();
-      produtos.forEach((p) => prods.set(p.cod_produto, { cod: p.cod_produto, produto: nome(p.produto), categoria: p.categoria, marca: p.marca, inno: p.inno === '1', cond: p.condimentos === '1', obrig: p.obrigatorio === '1', fora: false }));
-      // vendido mas fora da base de produtos: categoria e marca da base de vendas
-      [...v, ...a].forEach((r) => {
-        if (prods.has(r.cod_produto)) return;
-        prods.set(r.cod_produto, { cod: r.cod_produto, produto: nome(r.produto), categoria: r.categoria && r.categoria !== '0' ? r.categoria : 'SEM CATEGORIA', marca: r.marca || '—', inno: r.inno === '1', cond: r.condimentos === '1', obrig: false, fora: true });
-      });
-      const g26 = d3.group(v, (r) => r.cod_produto), g25 = d3.group(a, (r) => r.cod_produto);
-      const tx = (x, y) => (y ? x / y - 1 : null);
-      const soma = (rows, k) => rows.reduce((t, r) => t + (+r[k] || 0), 0);
-      const cli = (rows) => new Set(rows.filter((r) => +r.qtd > 0).map((r) => r.cod_cliente)).size;
-      const agg = (r26, r25) => {
-        const real = soma(r26, 'valor_real'), real_2025 = soma(r25, 'valor_real'), pos = cli(r26), pos_2025 = cli(r25), cx = soma(r26, 'caixas'), cx_2025 = soma(r25, 'caixas');
-        return { real, real_2025, cresc: tx(real, real_2025), pos, pos_2025, pos_cresc: tx(pos, pos_2025), cx, cx_2025, cx_cresc: tx(cx, cx_2025) };
-      };
-      const out = [];
-      ['', 'HEINZ', 'QUERO', 'HEMMER'].forEach((fm) => {
-        const lista = Array.from(prods.values()).filter((p) => !fm || p.marca === fm);
-        const rows26 = (ps) => ps.flatMap((p) => g26.get(p.cod) || []), rows25 = (ps) => ps.flatMap((p) => g25.get(p.cod) || []);
-        const total = agg(rows26(lista), rows25(lista));
-        const share = (x) => (total.real ? x / total.real : null);
-        const cats = Array.from(d3.group(lista, (p) => p.categoria), ([categoria, ps]) => ({ categoria, ps, ...agg(rows26(ps), rows25(ps)) }));
-        cats.sort((x, y) => y.real - x.real || y.real_2025 - x.real_2025 || x.categoria.localeCompare(y.categoria));
-        cats.forEach((c) => {
-          const itens = c.ps.map((p) => ({ p, ...agg(g26.get(p.cod) || [], g25.get(p.cod) || []) }));
-          itens.sort((x, y) => y.real - x.real || y.real_2025 - x.real_2025 || x.p.produto.localeCompare(y.p.produto));
-          const marcas = Array.from(new Set(c.ps.map((p) => p.marca))).sort().join(' · ');
-          out.push({ chave: fm + '|c|' + c.categoria, filtro_marca: fm, tipo: 'cat', categoria: c.categoria, cod: '', produto: '', marca: marcas, n_prod: c.ps.length, n_vend: itens.filter((i) => i.pos > 0).length, inno: false, cond: false, obrig: false, fora: false, share: share(c.real), real: c.real, real_2025: c.real_2025, cresc: c.cresc, pos: c.pos, pos_2025: c.pos_2025, pos_cresc: c.pos_cresc, cx: c.cx, cx_2025: c.cx_2025, cx_cresc: c.cx_cresc });
-          itens.forEach((i) => out.push({ chave: fm + '|p|' + i.p.cod, filtro_marca: fm, tipo: 'prod', categoria: c.categoria, cod: i.p.cod, produto: i.p.produto, marca: i.p.marca, n_prod: 1, n_vend: i.pos > 0 ? 1 : 0, inno: i.p.inno, cond: i.p.cond, obrig: i.p.obrig, fora: i.p.fora, share: share(i.real), real: i.real, real_2025: i.real_2025, cresc: i.cresc, pos: i.pos, pos_2025: i.pos_2025, pos_cresc: i.pos_cresc, cx: i.cx, cx_2025: i.cx_2025, cx_cresc: i.cx_cresc }));
-        });
-        out.push({ chave: fm + '|t', filtro_marca: fm, tipo: 'total', categoria: 'TOTAL', cod: '', produto: '', marca: '', n_prod: lista.length, n_vend: lista.filter((p) => (g26.get(p.cod) || []).some((r) => +r.qtd > 0)).length, inno: false, cond: false, obrig: false, fora: false, share: total.real ? 1 : null, ...total });
-      });
-      return out;
-    }
-  });
-</script>
-<script>
-  (function () {
-    const { fInt, fBrl, fPctS, ok } = window.kh;
-    const est = { marca: '', semVenda: false, abertas: new Set() };
-    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-    const pctPart = (x) => (ok(x) ? (Math.round(x * 1000) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '—');
-    const cresc = (x, cls) => { const c = el('td', 'pc' + (cls ? ' ' + cls : ''), ok(x) ? fPctS(x) : '—'); if (ok(x)) c.setAttribute('data-tone', x >= 0 ? 'ok' : 'bad'); return c; };
-    const numero = (x, f, cls) => el('td', cls || '', x ? f(x) : '—');
-    const semVenda = (r) => !r.real && !r.real_2025 && !r.pos && !r.pos_2025;
-    function celulasValores(tr, r) {
-      const sh = el('td', 'sh');
-      if (ok(r.share)) { const b = el('span', 'kh-bar-in'); const i = el('i'); i.style.width = Math.min(1, Math.max(0, r.share)) * 100 + '%'; b.appendChild(i); sh.appendChild(b); }
-      sh.appendChild(document.createTextNode(pctPart(r.share)));
-      tr.append(numero(r.real, fBrl, 'cur sep'), sh, numero(r.real_2025, fBrl), cresc(r.cresc),
-        numero(r.pos, fInt, 'cur sep'), numero(r.pos_2025, fInt), cresc(r.pos_cresc),
-        numero(r.cx, fInt, 'cur sep'), numero(r.cx_2025, fInt), cresc(r.cx_cresc));
-    }
-    function board(host) {
-      const d = dash.data('cat_produtos');
-      host.replaceChildren();
-      const resumo = document.getElementById('cp-resumo');
-      if (d.status !== 'ok') { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : 'Não foi possível montar as categorias.')); if (resumo) resumo.textContent = ''; return; }
-      const rows = d.data.filter((r) => r.filtro_marca === est.marca);
-      const total = rows.find((r) => r.tipo === 'total');
-      const cats = rows.filter((r) => r.tipo === 'cat' && (est.semVenda || !semVenda(r)));
-      if (resumo && total) resumo.replaceChildren(el('b', null, fInt(cats.length)), document.createTextNode(' categorias · '), el('b', null, fInt(total.n_vend)), document.createTextNode(' de ' + fInt(total.n_prod) + ' produtos vendidos no mês · sell-out '), el('b', null, fBrl(total.real)));
-      if (!cats.length) { host.appendChild(el('p', 'kh-empty', 'Nenhuma venda para o filtro escolhido.')); return; }
-      const t = el('table', 'kh-cp'); t.setAttribute('data-row-key', 'chave');
-      const th = el('thead');
-      const g = el('tr', 'g');
-      const c1 = el('th', 'l', 'Categoria / produto'); c1.rowSpan = 2; const c2 = el('th', 'l', 'Marca'); c2.rowSpan = 2;
-      g.append(c1, c2);
-      [['Sell-out (R$)', 4], ['Clientes', 3], ['Caixas', 3]].forEach(([n, s]) => { const x = el('th', 'sep', n); x.colSpan = s; g.appendChild(x); });
-      const h = el('tr');
-      ['Mês', 'Part.', 'Ano ant.', 'Cresc.', 'Mês', 'Ano ant.', 'Cresc.', 'Mês', 'Ano ant.', 'Cresc.'].forEach((n, i) => h.appendChild(el('th', i === 0 || i === 4 || i === 7 ? 'sep' : '', n)));
-      th.append(g, h); t.appendChild(th);
-      const tb = el('tbody');
-      cats.forEach((c) => {
-        const aberta = est.abertas.has(c.categoria);
-        const tr = el('tr', 'cat'); tr.setAttribute('data-key', c.chave); tr.setAttribute('aria-expanded', String(aberta)); tr.tabIndex = 0;
-        tr.title = aberta ? 'Fechar os produtos' : 'Abrir os produtos';
-        const nomeC = el('td', 'l'); nomeC.append(el('span', 'chev', '▸'), document.createTextNode(c.categoria), el('small', null, fInt(c.n_vend) + ' de ' + fInt(c.n_prod) + ' produtos vendidos'));
-        tr.append(nomeC, el('td', 'mc', c.marca)); celulasValores(tr, c);
-        const alternar = () => { if (est.abertas.has(c.categoria)) est.abertas.delete(c.categoria); else est.abertas.add(c.categoria); board(host); };
-        tr.addEventListener('click', alternar);
-        tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(); } });
-        tb.appendChild(tr);
-        rows.filter((r) => r.tipo === 'prod' && r.categoria === c.categoria && (est.semVenda || !semVenda(r))).forEach((p) => {
-          const pr = el('tr', 'prod' + (semVenda(p) || !p.real ? ' zero' : '')); pr.setAttribute('data-key', p.chave);
-          if (!aberta) pr.hidden = true;
-          const nm = el('td', 'l');
-          const foto = window.kh.fotoProduto ? window.kh.fotoProduto(p.cod, p.marca, p.produto) : null;
-          if (foto) { foto.classList.add('cp'); nm.appendChild(foto); }
-          nm.appendChild(el('b', null, p.produto));
-          const sub = el('small', null, 'Cód. ' + p.cod);
-          if (p.inno) sub.appendChild(el('span', 'tag inno', 'INNO'));
-          if (p.cond) sub.appendChild(el('span', 'tag cond', 'COND'));
-          if (p.obrig) sub.appendChild(el('span', 'tag obg', 'OBRIG'));
-          if (p.fora) sub.appendChild(el('span', 'tag fora', 'FORA DA BASE'));
-          nm.appendChild(sub);
-          pr.append(nm, el('td', 'mc', p.marca)); celulasValores(pr, p);
-          tb.appendChild(pr);
-        });
-      });
-      t.appendChild(tb);
-      if (total) { const tf = el('tbody'); const tr = el('tr', 'tot'); tr.append(el('td', 'l', 'TOTAL'), el('td', 'mc', '')); celulasValores(tr, total); tf.appendChild(tr); t.appendChild(tf); }
-      host.appendChild(t);
-    }
-    dash.draw('cp_board', board);
-    const redesenhar = () => document.querySelectorAll('[data-draw="cp_board"]').forEach(board);
-    document.querySelectorAll('[data-cp-marca]').forEach((b) => b.addEventListener('click', () => {
-      est.marca = b.dataset.cpMarca;
-      document.querySelectorAll('[data-cp-marca]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      redesenhar();
-    }));
-    const chk = document.getElementById('cp-sem-venda');
-    if (chk) chk.addEventListener('change', () => { est.semVenda = chk.checked; redesenhar(); });
-    document.querySelectorAll('[data-cp-abrir]').forEach((b) => b.addEventListener('click', () => {
-      const d = dash.data('cat_produtos');
-      if (b.dataset.cpAbrir === '1') (d.data || []).filter((r) => r.tipo === 'cat').forEach((r) => est.abertas.add(r.categoria)); else est.abertas.clear();
-      redesenhar();
-    }));
-  })();
-</script>
 
-<script>
-  // Categorias > por categoria: lista da base de produtos com filtro em cada coluna (como a planilha)
-  (function () {
-    // fotos dos produtos (as que já temos); sem foto, entra o logo da marca
-    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413', '109549': 'produtos/109549.jpg?v=1c4e801e', '109638': 'produtos/109638.jpg?v=4f4e800e', '109588': 'produtos/109588.jpg?v=233f1449', '109589': 'produtos/109589.jpg?v=2f895d82' };
-    const LOGOS = { HEINZ: 'logos/heinz.png?v=f785a7ad', HEMMER: 'logos/hemmer.png?v=309419a4', QUERO: 'logos/quero.png?v=ed20bd8a' };
-    window.kh.fotoProduto = (cod, marca, nome) => {
-      const im = document.createElement('img');
-      im.loading = 'lazy'; im.alt = nome || ('Produto ' + cod);
-      if (FOTOS[cod]) { im.src = FOTOS[cod]; im.className = 'kh-foto'; }
-      else if (LOGOS[marca]) { im.src = LOGOS[marca]; im.className = 'kh-foto logo'; im.title = 'Sem foto: logo da marca'; }
-      else return null;
-      return im;
-    };
-    const COLS = [
-      ['categoria', 'Categoria', 'sel', 'l'],
-      ['cod_produto', 'Cód.', 'txt', 'n'],
-      ['produto', 'Descrição', 'txt', 'l'],
-      ['categoria_base', 'Categoria', 'sel', 'l'],
-      ['marca', 'Marca', 'sel', 'l'],
-      ['condimentos', 'Condimentos', 'sel', 'l', 'CONDIMENTOS'],
-      ['inno', 'INNO', 'sel', 'l', 'INNO'],
-      ['obrigatorio', 'Obrigatório', 'sel', 'l', 'OBRIGATORIO'],
-      ['unificado', 'Unificado', 'sel', 'l'],
-      ['obrigatorio_pe', 'Obrigatório P.E', 'sel', 'l', 'OBRIGATORIO P.E']
-    ];
-    const filtros = {};
-    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-    const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    // marcações 1/0 aparecem com o nome, como na planilha (vazio quando não tem)
-    const valor = (r, c) => (c[4] ? (r[c[0]] === '1' ? c[4] : '') : String(r[c[0]] == null ? '' : r[c[0]]));
-    const passa = (r, exceto) => COLS.every((c) => {
-      const f = filtros[c[0]];
-      if (!f || c[0] === exceto) return true;
-      return c[2] === 'txt' ? norm(valor(r, c)).includes(norm(f)) : valor(r, c) === (f === '(vazio)' ? '' : f);
-    });
-    function quadro(host) {
-      const d = dash.data('produtos');
-      host.replaceChildren();
-      const resumo = document.getElementById('cp-ident-resumo');
-      if (d.status !== 'ok') { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : 'Não foi possível carregar a base de produtos.')); return; }
-      const rows = d.data.filter((r) => passa(r));
-      if (resumo) resumo.replaceChildren(el('b', null, String(rows.length)), document.createTextNode(rows.length === d.data.length ? ' produtos na base' : ' de ' + d.data.length + ' produtos (filtrado)'));
-      const lim = document.getElementById('cp-limpar'); if (lim) lim.hidden = !Object.values(filtros).some(Boolean);
-      const t = el('table', 'kh-cpi'); t.setAttribute('data-row-key', 'cod_produto');
-      const th = el('thead');
-      const h = el('tr'); h.appendChild(el('th', 'ft', 'Foto')); COLS.forEach((c) => h.appendChild(el('th', c[3], c[1])));
-      // linha de filtros (fica fora do Excel exportado)
-      const hf = el('tr', 'flt kh-nexp');
-      hf.appendChild(el('th'));
-      COLS.forEach((c) => {
-        const cell = el('th');
-        if (c[2] === 'txt') {
-          const i = el('input'); i.type = 'search'; i.placeholder = 'Filtrar'; i.value = filtros[c[0]] || ''; i.setAttribute('aria-label', 'Filtrar ' + c[1]);
-          let tm; i.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { filtros[c[0]] = i.value; redesenhar(c[0]); }, 200); });
-          cell.appendChild(i);
-        } else {
-          const s = el('select'); s.setAttribute('aria-label', 'Filtrar ' + c[1]);
-          // opções que existem com os outros filtros aplicados
-          const vals = Array.from(new Set(d.data.filter((r) => passa(r, c[0])).map((r) => valor(r, c)))).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-          s.appendChild(new Option('Todos', ''));
-          vals.forEach((v) => s.appendChild(new Option(v || '(vazio)', v || '(vazio)')));
-          s.value = filtros[c[0]] || '';
-          s.addEventListener('change', () => { filtros[c[0]] = s.value; redesenhar(); });
-          cell.appendChild(s);
-        }
-        hf.appendChild(cell);
-      });
-      th.append(h, hf); t.appendChild(th);
-      const tb = el('tbody');
-      rows.forEach((r) => {
-        const tr = el('tr'); tr.setAttribute('data-key', r.cod_produto);
-        const ft = el('td', 'ft'); const im = window.kh.fotoProduto(r.cod_produto, r.marca, r.produto); if (im) ft.appendChild(im); tr.appendChild(ft);
-        COLS.forEach((c) => { const v = valor(r, c); const td = el('td', c[3] + (c[4] && v ? ' mk mk-' + c[0] : ''), v); tr.appendChild(td); });
-        tb.appendChild(tr);
-      });
-      t.appendChild(tb);
-      host.appendChild(t);
-      if (!rows.length) host.appendChild(el('p', 'kh-empty', 'Nenhum produto com esses filtros.'));
-    }
-    // redesenha mantendo o foco na caixa de texto que estava sendo digitada
-    function redesenhar(foco) {
-      document.querySelectorAll('[data-draw="cp_ident"]').forEach(quadro);
-      if (foco) { const i = document.querySelector('.kh-cpi tr.flt th:nth-child(' + (COLS.findIndex((c) => c[0] === foco) + 2) + ') input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
-    }
-    dash.draw('cp_ident', quadro);
-    const lim = document.getElementById('cp-limpar');
-    if (lim) lim.addEventListener('click', () => { Object.keys(filtros).forEach((k) => delete filtros[k]); redesenhar(); });
-    // Produtos | Vendas por categoria
-    document.querySelectorAll('[data-cp-vis]').forEach((b) => b.addEventListener('click', () => {
-      const v = b.dataset.cpVis;
-      document.querySelectorAll('[data-cp-vis]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const a = document.getElementById('cp-ident'), s = document.getElementById('cp-vendas');
-      if (a) a.hidden = v !== 'ident';
-      if (s) s.hidden = v !== 'vendas';
-    }));
-  })();
-</script>
+
+
 
 </body>
 </html>
