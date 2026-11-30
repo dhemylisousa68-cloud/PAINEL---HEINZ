@@ -658,7 +658,8 @@
   .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 48px; width: 44px; margin: 0 8px 0 -6px; }
   .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 20px; width: 44px; margin-top: 12px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
-  /* exportar a aba aberta (Excel e PDF) */
+  /* sombra leve em volta das fotos dos produtos, para destacar do fundo */
+  .kh-foto:not(.logo), .kh-pbp tbody th.prod img, .kh-msl thead tr.foto img.p, .kh-mixt thead tr.foto img { filter: drop-shadow(0 1px 1.5px rgba(16, 24, 40, .35)) drop-shadow(0 3px 6px rgba(16, 24, 40, .14)); }  /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
   .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
   .kh-export .kh-seg-b { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; }
@@ -3408,7 +3409,7 @@
   // Categorias > por categoria: lista da base de produtos com filtro em cada coluna (como a planilha)
   (function () {
     // fotos dos produtos (as que já temos); sem foto, entra o logo da marca
-    const FOTOS = { '116610': 'produtos/116610.png?v=ee3d60c9', '116979': 'produtos/116979.png?v=04e2214a', '109610': 'produtos/109610.png?v=c4482689', '113263': 'produtos/113263.png?v=24d77040', '115459': 'produtos/115459.png?v=1e0781a3', '117029': 'produtos/117029.png?v=efff5023', '117030': 'produtos/117030.png?v=f44f82f3', '117028': 'produtos/117028.png?v=36c447db', '113264': 'produtos/113264.png?v=6a90ff0f', '113265': 'produtos/113265.png?v=ae000d6e', '115460': 'produtos/115460.png?v=6d8aabcd', '117031': 'produtos/117031.png?v=e3c9afa1', '109596': 'produtos/109596.png?v=536eb6ff', '109612': 'produtos/109612.png?v=9a77a48c', '109611': 'produtos/109611.png?v=7fbc0d07', '112936': 'produtos/112936.png?v=cf181c41', '109598': 'produtos/109598.png?v=3caa7f23', '109608': 'produtos/109608.png?v=16ad759a', '109615': 'produtos/109615.png?v=acdecd73', '110448': 'produtos/110448.png?v=edffa265', '109549': 'produtos/109549.png?v=ff5dc417', '109638': 'produtos/109638.png?v=89ba2cc4', '109588': 'produtos/109588.png?v=b19339dc', '109589': 'produtos/109589.png?v=934645a1' };
+    const FOTOS = { '116610': 'produtos/116610.png?v=ee3d60c9', '116979': 'produtos/116979.png?v=04e2214a', '109610': 'produtos/109610.png?v=c4482689', '113263': 'produtos/113263.png?v=24d77040', '115459': 'produtos/115459.png?v=1e0781a3', '117029': 'produtos/117029.png?v=efff5023', '117030': 'produtos/117030.png?v=f44f82f3', '117028': 'produtos/117028.png?v=36c447db', '113264': 'produtos/113264.png?v=6a90ff0f', '113265': 'produtos/113265.png?v=ae000d6e', '115460': 'produtos/115460.png?v=6d8aabcd', '117031': 'produtos/117031.png?v=e3c9afa1', '109596': 'produtos/109596.png?v=536eb6ff', '109612': 'produtos/109612.png?v=9a77a48c', '109611': 'produtos/109611.png?v=7fbc0d07', '112936': 'produtos/112936.png?v=cf181c41', '109598': 'produtos/109598.png?v=3caa7f23', '109608': 'produtos/109608.png?v=16ad759a', '109615': 'produtos/109615.png?v=acdecd73', '110448': 'produtos/110448.png?v=edffa265', '109549': 'produtos/109549.png?v=ff5dc417', '109638': 'produtos/109638.png?v=bb715ad7', '109588': 'produtos/109588.png?v=b19339dc', '109589': 'produtos/109589.png?v=934645a1' };
     const LOGOS = { HEINZ: 'logos/heinz.png?v=f785a7ad', HEMMER: 'logos/hemmer.png?v=309419a4', QUERO: 'logos/quero.png?v=ed20bd8a' };
     window.kh.fotoProduto = (cod, marca, nome) => {
       const im = document.createElement('img');

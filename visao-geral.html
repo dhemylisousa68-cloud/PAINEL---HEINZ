@@ -654,7 +654,8 @@
   .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 48px; width: 44px; margin: 0 8px 0 -6px; }
   .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 20px; width: 44px; margin-top: 12px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
-  /* exportar a aba aberta (Excel e PDF) */
+  /* sombra leve em volta das fotos dos produtos, para destacar do fundo */
+  .kh-foto:not(.logo), .kh-pbp tbody th.prod img, .kh-msl thead tr.foto img.p, .kh-mixt thead tr.foto img { filter: drop-shadow(0 1px 1.5px rgba(16, 24, 40, .35)) drop-shadow(0 3px 6px rgba(16, 24, 40, .14)); }  /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
   .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
   .kh-export .kh-seg-b { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; }
