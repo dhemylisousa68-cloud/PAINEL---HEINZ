@@ -17,14 +17,19 @@ Acompanhamento interno de sell-out, cobertura, mix e top contas da Kraft Heinz, 
 
 ## Como atualizar os dados
 
-1. Salve a planilha nova (com a aba `base` da rotina 8184, `2025`, `METAS RCA` e `MIX OBRIGATORIO`).
+A planilha grande não é mais usada. Os arquivos de atualização ficam na pasta **HEINZ** da Área de Trabalho.
+
+1. Cole a base 8184 do mês na planilha da pasta (hoje `Atualização Heinz.xlsx`; o cabeçalho precisa ter ORIGEM, CODUSUR e FILTRO GERÊNCIA).
 2. Rode no PowerShell (precisa do Excel instalado):
 
    ```powershell
-   .\scripts\export8184.ps1 -Src "C:\caminho\ACOMP C&S  - KRAFT - HEINZ INTEGRAÇÃO.xlsx" -OutDir .\dados
+   .\scripts\atualizar.ps1
    ```
 
+   Ele gera `dados\vendas_2026.csv` e `dados\devolucoes.csv`. Os outros CSVs (metas, ano anterior, carteira, estoque, mix) ficam como estão até a pasta trazer o arquivo deles.
 3. Suba os CSVs novos para o painel no Claude e faça commit aqui.
+
+`scripts\export8184.ps1` é a exportação antiga, a partir da planilha grande.
 
 ## Regras principais (iguais à planilha)
 

@@ -1,0 +1,111 @@
+﻿# Atualiza os dados do painel a partir da pasta de atualização (sem a planilha grande).
+#   .\scripts\atualizar.ps1                       (usa a pasta HEINZ da Área de Trabalho)
+#   .\scripts\atualizar.ps1 -Pasta "C:\outra\pasta"
+# Lê da pasta a planilha com a base 8184 do mês (cabeçalho com ORIGEM, CODUSUR e FILTRO GERÊNCIA)
+# e gera dados\vendas_2026.csv e dados\devolucoes.csv. As equipes (gerente / supervisor de cada RCA)
+# vêm de dados\metas_rca.csv. Os outros CSVs ficam como estão até a pasta trazer o arquivo deles.
+param([string]$Pasta = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'HEINZ'), [string]$OutDir)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+if (-not $OutDir) { $OutDir = Join-Path $root 'dados' }
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+$inv = [Globalization.CultureInfo]::InvariantCulture
+function Q($x) { if ($null -eq $x) { return '' }; if ($x -is [double]) { return $x.ToString('R', $inv) }; $s = "$x".Trim() -replace '\s+', ' '; if ($s -match '[",\r\n]') { return '"' + ($s -replace '"', '""') + '"' }; return $s }
+function D($x) { if ($x -is [double] -and $x -gt 40000) { return [DateTime]::FromOADate($x).ToString('yyyy-MM-dd') }; return '' }
+function N($x) { if ($x -is [double]) { return $x }; $d = 0.0; if ([double]::TryParse("$x", [Globalization.NumberStyles]::Any, $inv, [ref]$d)) { return $d }; return 0.0 }
+function Write-Csv($path, $header, $lines) { $sb = New-Object System.Text.StringBuilder; [void]$sb.AppendLine(($header -join ',')); foreach ($l in $lines) { [void]$sb.AppendLine($l) }; [IO.File]::WriteAllText($path, $sb.ToString(), (New-Object Text.UTF8Encoding($false))) }
+
+# ---- equipes a partir de metas_rca.csv ----
+$metas = Import-Csv (Join-Path $root 'dados\metas_rca.csv') -Encoding UTF8
+$team = @{}; $gerMap = @{}; $supMap = @{}
+foreach ($m in $metas) {
+  $team[[int]$m.cod_rca] = @{ gerente = $m.gerente; supervisor = $m.supervisor; rca = $m.rca }
+  $gerMap[[int]$m.cod_gerente] = $m.gerente; $supMap[[int]$m.cod_supervisor] = $m.supervisor
+}
+$supCodeByName = @{ 'DIST. EXTREMO SUL - JOSE HEITOR' = 50; 'DIST. SUL - THARCIO HAFNER' = 12; 'DIST. VENDA EXPRESS OESTE - MARLISON' = 122; 'DIST. VENDA EXPRESS SUL - REINALDO MALTA' = 121; 'DIST. OESTE II - DYOGO GOMES' = 24; 'DIST. OESTE III - JORGE' = 96 }
+$rcaMap = @{}
+function Resolve-Team($codrca, $cg, $cs, $gn, $sn, $rn) {
+  $t = $team[[int]$codrca]
+  if ($t) { return @($t.gerente, $t.supervisor, $t.rca) }
+  $m = $rcaMap[[int]$codrca]
+  if ($m -and [int]$cs -eq 0) { $cg = $m.cg; $cs = $m.cs; if (-not $gn) { $gn = $m.gn }; $sn = $m.sn; if ($m.rn) { $rn = $m.rn } }
+  if ([int]$cs -eq 0 -and $supCodeByName.ContainsKey("$sn".Trim())) { $cs = $supCodeByName["$sn".Trim()] }
+  if ($supMap.ContainsKey([int]$cs)) {
+    $s2 = $supMap[[int]$cs]
+    $g2 = ($team.Values | Where-Object { $_.supervisor -eq $s2 } | Select-Object -First 1).gerente
+    return @($g2, $s2, $rn)
+  }
+  $g2 = if ($gerMap.ContainsKey([int]$cg)) { $gerMap[[int]$cg] } elseif ([int]$cg -eq 0) { 'SEM GERENTE (CASA)' } else { $gn }
+  $s2 = if ([int]$cs -eq 0 -and -not $sn) { 'SEM SUPERVISOR (CASA)' } else { $sn }
+  return @($g2, $s2, $rn)
+}
+
+# ---- copia as planilhas da pasta (o Excel pode estar com elas abertas) ----
+$tmp = Join-Path $env:TEMP ('painel_heinz_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Force $tmp | Out-Null
+$arquivos = Get-ChildItem $Pasta -Filter *.xls* | Where-Object { $_.Name -notlike '~$*' }
+if (-not $arquivos) { throw "Nenhuma planilha em $Pasta" }
+
+$xl = New-Object -ComObject Excel.Application
+$xl.Visible = $false; $xl.DisplayAlerts = $false; $xl.AskToUpdateLinks = $false; $xl.EnableEvents = $false
+try {
+  $base = $null
+  foreach ($a in $arquivos) {
+    $copia = Join-Path $tmp $a.Name
+    $in = [IO.File]::Open($a.FullName, 'Open', 'Read', [IO.FileShare]'ReadWrite, Delete'); $out = [IO.File]::Create($copia); $in.CopyTo($out); $in.Close(); $out.Close()
+    $wb = $xl.Workbooks.Open($copia, 0, $true)
+    foreach ($ws in $wb.Worksheets) {
+      $cab = @(); foreach ($c in 1..37) { $cab += "$($ws.Cells.Item(1, $c).Value2)".Trim().ToUpper() }
+      if ($cab[1] -eq 'ORIGEM' -and $cab[6] -eq 'CODUSUR' -and $cab[36] -like 'FILTRO GER*') { $base = @{ arquivo = $a.Name; aba = $ws.Name; wb = $wb; ws = $ws }; break }
+    }
+    if ($base) { break }
+    $wb.Close($false)
+  }
+  if (-not $base) { throw 'Não achei a base 8184 (cabeçalho com ORIGEM, CODUSUR e FILTRO GERÊNCIA) nas planilhas da pasta.' }
+  "Base do mês: $($base.arquivo) / aba $($base.aba)"
+
+  $ur = $base.ws.UsedRange; $v = $ur.Value2; $r0 = $ur.Row; $c0 = $ur.Column; $nr = $ur.Rows.Count; $nc = $ur.Columns.Count
+  function C([int]$row, [int]$col) { $i = $row - $r0 + 1; $j = $col - $c0 + 1; if ($i -lt 1 -or $j -lt 1 -or $i -gt $nr -or $j -gt $nc) { return $null }; return $v[$i, $j] }
+  $last = $r0 + $nr - 1
+  for ($r = 2; $r -le $last; $r++) {
+    $cr = C $r 7
+    if (-not ($cr -is [double])) { continue }
+    if (-not $rcaMap.ContainsKey([int]$cr)) { $rcaMap[[int]$cr] = @{ cg = [int](N (C $r 3)); cs = [int](N (C $r 5)); gn = (C $r 4); sn = (C $r 6); rn = (C $r 8) } }
+  }
+  $lines = @(); $devLines = @(); $dmin = '9999'; $dmax = '0000'; $tot = @{}
+  for ($r = 2; $r -le $last; $r++) {
+    $codrca = C $r 7
+    if (-not ($codrca -is [double])) { continue }
+    $dt = D (C $r 19)
+    if (-not $dt) { continue }
+    if ($dt -lt $dmin) { $dmin = $dt }; if ($dt -gt $dmax) { $dmax = $dt }
+    $origem = "$(C $r 2)".Trim()
+    $val = N (C $r 21); $qtd = N (C $r 20)
+    $tot[$origem] = [double]$tot[$origem] + $val
+    if ((N (C $r 37)) -ne 1) { continue }
+    $tm = Resolve-Team $codrca (N (C $r 3)) (N (C $r 5)) (C $r 4) (C $r 6) (C $r 8)
+    if (-not ($supMap.Values -contains $tm[1])) { $tm[0] = 'FORA DAS GERENCIAS' }
+    $cond = "$(C $r 26)"; $inno = "$(C $r 27)"
+    $cid = "$(C $r 35)"; if (-not $cid -or $cid -eq '0') { $cid = "$(C $r 11)" }
+    $f = @(
+      $dt, $tm[0], $tm[1], $codrca, $tm[2], (C $r 9), (C $r 10), (C $r 23), (C $r 14), $cid,
+      (C $r 25), (C $r 24), $(if ($cond -eq 'CONDIMENTOS') {1} else {0}), $(if ($inno -eq 'INNO') {1} else {0}),
+      (C $r 15), (C $r 16), $qtd,
+      $(if ($origem -eq 'FATURADO') { $val } else { 0.0 }),
+      $(if ($origem -eq 'DEVOLUCAO') { -$val } else { 0.0 }),
+      $val, (N (C $r 33)), $origem, (N (C $r 37)), (N (C $r 5)), (C $r 6)
+    )
+    $lines += (($f | ForEach-Object { Q $_ }) -join ',')
+    if ($origem -eq 'DEVOLUCAO') {
+      $devLines += ((@($dt, $tm[0], $tm[1], $codrca, $tm[2], (C $r 9), (C $r 10), $cid, (C $r 14), (C $r 15), (C $r 16), [math]::Abs($qtd), [math]::Abs($val)) | ForEach-Object { Q $_ }) -join ',')
+    }
+  }
+  Write-Csv "$OutDir\vendas_2026.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $lines
+  "vendas_2026.csv: $($lines.Count) linhas, $dmin .. $dmax | " + (($tot.GetEnumerator() | ForEach-Object { "$($_.Key)=$([math]::Round($_.Value,2))" }) -join '; ')
+  Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
+  "devolucoes: $($devLines.Count)"
+  $base.wb.Close($false)
+} finally {
+  $xl.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl)
+  Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
