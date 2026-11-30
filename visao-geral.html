@@ -648,6 +648,11 @@
   .kh-cpi tbody tr:nth-child(even) td { background: #fafbfd; }
   .kh-cpi tbody tr:hover td { background: #eef4fc; }
   .kh-cpi td.mk { font-weight: 700; font-size: 11px; }
+  .kh-cpi th.ft, .kh-cpi td.ft { width: 58px; text-align: center; padding: 3px 4px; }
+  .kh-foto { display: inline-block; height: 40px; width: 44px; object-fit: contain; vertical-align: middle; }
+  .kh-foto.logo { height: 22px; width: 46px; opacity: .55; }
+  .kh-cp tr.prod td.l .kh-foto.cp { float: left; height: 34px; width: 34px; margin: 0 8px 0 -4px; }
+  .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 18px; width: 34px; margin-top: 8px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
   /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
@@ -3286,7 +3291,10 @@
         rows.filter((r) => r.tipo === 'prod' && r.categoria === c.categoria && (est.semVenda || !semVenda(r))).forEach((p) => {
           const pr = el('tr', 'prod' + (semVenda(p) || !p.real ? ' zero' : '')); pr.setAttribute('data-key', p.chave);
           if (!aberta) pr.hidden = true;
-          const nm = el('td', 'l'); nm.appendChild(el('b', null, p.produto));
+          const nm = el('td', 'l');
+          const foto = window.kh.fotoProduto ? window.kh.fotoProduto(p.cod, p.marca, p.produto) : null;
+          if (foto) { foto.classList.add('cp'); nm.appendChild(foto); }
+          nm.appendChild(el('b', null, p.produto));
           const sub = el('small', null, 'Cód. ' + p.cod);
           if (p.inno) sub.appendChild(el('span', 'tag inno', 'INNO'));
           if (p.cond) sub.appendChild(el('span', 'tag cond', 'COND'));
@@ -3321,8 +3329,18 @@
 <script>
   // Categorias > por categoria: lista da base de produtos com filtro em cada coluna (como a planilha)
   (function () {
+    // fotos dos produtos (as que já temos); sem foto, entra o logo da marca
+    const FOTOS = { '116610': 'produtos/extrato-tomate-heinz-sc-240g.jpg?v=853744e6', '116979': 'produtos/ketchup-heinz-zero-373g.jpg?v=bd259a9c', '109610': 'produtos/maionese-heinz-fp-400g.jpg?v=211b3a8b', '113263': 'produtos/113263.jpg?v=6beca4cc', '115459': 'produtos/115459.jpg?v=a73d3cb2', '117029': 'produtos/117029.jpg?v=492299f3', '117030': 'produtos/117030.jpg?v=53357a94', '117028': 'produtos/117028.jpg?v=1bee331f', '113264': 'produtos/113264.jpg?v=2f65dca9', '113265': 'produtos/113265.jpg?v=3e9e176b', '115460': 'produtos/115460.jpg?v=ff2e6c1c', '117031': 'produtos/117031.jpg?v=b1c4dc3e', '109596': 'produtos/109596.jpg?v=8498350f', '109612': 'produtos/109612.jpg?v=1d835920', '109611': 'produtos/109611.jpg?v=fb3bdb66', '112936': 'produtos/112936.jpg?v=2bd404c1', '109598': 'produtos/109598.jpg?v=4760f722', '109608': 'produtos/109608.jpg?v=b082c309', '109615': 'produtos/109615.jpg?v=a4888e39', '110448': 'produtos/110448.jpg?v=5813d413' };
+    const LOGOS = { HEINZ: 'logos/heinz.png?v=f785a7ad', HEMMER: 'logos/hemmer.png?v=309419a4', QUERO: 'logos/quero.png?v=ed20bd8a' };
+    window.kh.fotoProduto = (cod, marca, nome) => {
+      const im = document.createElement('img');
+      im.loading = 'lazy'; im.alt = nome || ('Produto ' + cod);
+      if (FOTOS[cod]) { im.src = FOTOS[cod]; im.className = 'kh-foto'; }
+      else if (LOGOS[marca]) { im.src = LOGOS[marca]; im.className = 'kh-foto logo'; im.title = 'Sem foto: logo da marca'; }
+      else return null;
+      return im;
+    };
     const COLS = [
-      ['cod_fornecedor', 'Código fornecedor', 'sel', 'n'],
       ['categoria', 'Categoria', 'sel', 'l'],
       ['cod_produto', 'Cód.', 'txt', 'n'],
       ['produto', 'Descrição', 'txt', 'l'],
@@ -3354,9 +3372,10 @@
       const lim = document.getElementById('cp-limpar'); if (lim) lim.hidden = !Object.values(filtros).some(Boolean);
       const t = el('table', 'kh-cpi'); t.setAttribute('data-row-key', 'cod_produto');
       const th = el('thead');
-      const h = el('tr'); COLS.forEach((c) => h.appendChild(el('th', c[3], c[1])));
+      const h = el('tr'); h.appendChild(el('th', 'ft', 'Foto')); COLS.forEach((c) => h.appendChild(el('th', c[3], c[1])));
       // linha de filtros (fica fora do Excel exportado)
       const hf = el('tr', 'flt kh-nexp');
+      hf.appendChild(el('th'));
       COLS.forEach((c) => {
         const cell = el('th');
         if (c[2] === 'txt') {
@@ -3379,6 +3398,7 @@
       const tb = el('tbody');
       rows.forEach((r) => {
         const tr = el('tr'); tr.setAttribute('data-key', r.cod_produto);
+        const ft = el('td', 'ft'); const im = window.kh.fotoProduto(r.cod_produto, r.marca, r.produto); if (im) ft.appendChild(im); tr.appendChild(ft);
         COLS.forEach((c) => { const v = valor(r, c); const td = el('td', c[3] + (c[4] && v ? ' mk mk-' + c[0] : ''), v); tr.appendChild(td); });
         tb.appendChild(tr);
       });
@@ -3389,7 +3409,7 @@
     // redesenha mantendo o foco na caixa de texto que estava sendo digitada
     function redesenhar(foco) {
       document.querySelectorAll('[data-draw="cp_ident"]').forEach(quadro);
-      if (foco) { const i = document.querySelector('.kh-cpi tr.flt th:nth-child(' + (COLS.findIndex((c) => c[0] === foco) + 1) + ') input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+      if (foco) { const i = document.querySelector('.kh-cpi tr.flt th:nth-child(' + (COLS.findIndex((c) => c[0] === foco) + 2) + ') input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
     }
     dash.draw('cp_ident', quadro);
     const lim = document.getElementById('cp-limpar');
