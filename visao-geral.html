@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VisÃ£o geral Kraft Heinz</title>
+<title>Painel Kraft Heinz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
@@ -22,15 +22,7 @@
   button { font: inherit; }
 </style>
 </head>
-<body><style>
-  .kh-nav, .kh-menu-btn, .kh-page:not(#visao-geral) { display: none !important; }
-  .kh-app { grid-template-columns: minmax(0, 1fr) !important; }
-  .kh-main { grid-column: 1 / -1 !important; }
-</style>
-<script>
-  // esta pÃ¡gina mostra sempre a VisÃ£o geral, mesmo que o link traga outra aba
-  if (location.hash && location.hash !== '#visao-geral') history.replaceState(null, '', location.pathname + location.search);
-</script><meta name="dash-one-writer">
+<body><meta name="dash-one-writer">
 <meta name="dash-form" content="dashboard">
 <style>
   /* Layout: faixa vermelha Heinz no topo, 5 KPIs coloridos lado a lado, gráficos em linha e ranking. Paleta clara fixa, a pedido. */
@@ -661,24 +653,12 @@
         <li>
           <button type="button" class="kh-item" data-group="g-analises" aria-expanded="false" aria-controls="g-analises">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg></span>
-            <span class="kh-txt"><b>Análises</b><small>3 abas</small></span>
+            <span class="kh-txt"><b>Análises</b><small>2 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-analises" hidden>
             <li><button type="button" class="kh-subitem" data-page="evolucao">Evolução do mês</button></li>
             <li><button type="button" class="kh-subitem" data-page="ano-anterior">Ano anterior</button></li>
-            <li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>
-          </ul>
-        </li>
-        <li>
-          <button type="button" class="kh-item" data-group="g-devolucoes" aria-expanded="false" aria-controls="g-devolucoes">
-            <span class="kh-ico g"><svg viewBox="0 0 24 24"><path d="M9 7H5V3"/><path d="M5.5 7A8 8 0 1 1 4 12"/></svg></span>
-            <span class="kh-txt"><b>Devoluções</b><small>2 abas</small></span>
-            <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
-          </button>
-          <ul class="kh-sub" id="g-devolucoes" hidden>
-            <li><button type="button" class="kh-subitem" data-page="devol-rca">Por RCA</button></li>
-            <li><button type="button" class="kh-subitem" data-page="devol-produto">Por produto</button></li>
           </ul>
         </li>
       </ul>
@@ -1016,39 +996,6 @@
               <tbody data-draw="t_vs_ano"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-
-      <section class="kh-page" id="cidades" hidden>
-        <h2 class="kh-page-t">Cidades</h2>
-        <p class="kh-page-d">As 15 cidades com maior sell-out no mês, comparadas com a base do ano anterior.</p>
-        <div class="kh-tw">
-          <table class="kh-table" id="tabela-cidades" data-source="cidades" data-row-key="cidade">
-            <thead><tr><th class="l" data-field="cidade">Cidade</th><th data-field="real_2026">2026</th><th data-field="real_2025">2025</th><th data-field="cresc">Cresc.</th><th data-field="pos_2026">Cli. 26</th><th data-field="pos_2025">Cli. 25</th></tr></thead>
-            <tbody data-draw="t_cidades"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="kh-page" id="devol-rca" hidden>
-        <h2 class="kh-page-t">Devoluções por RCA</h2>
-        <p class="kh-page-d">Total devolvido no mês: <b data-draw="pv" data-source="kpis" data-field="devolucao" data-row="0" data-fmt="brl">—</b>, <b data-draw="pv" data-source="kpis" data-field="devol_pct" data-row="0" data-fmt="pct1">—</b> do faturado. Linhas de devolução da base.</p>
-        <div class="kh-tw">
-          <table class="kh-table" id="tabela-devol-rca" data-source="devol_rca" data-row-key="rca">
-            <thead><tr><th class="l" data-field="rca">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="valor">Valor</th><th data-field="clientes">Clientes</th></tr></thead>
-            <tbody data-draw="t_devol_rca"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="kh-page" id="devol-produto" hidden>
-        <h2 class="kh-page-t">Produtos mais devolvidos</h2>
-        <p class="kh-page-d">Os produtos com maior valor devolvido no mês.</p>
-        <div class="kh-tw">
-          <table class="kh-table" id="tabela-devol-prod" data-source="devol_produto" data-row-key="produto">
-            <thead><tr><th class="l" data-field="produto">Produto</th><th data-field="qtd">Unid.</th><th data-field="valor">Valor</th></tr></thead>
-            <tbody data-draw="t_devol_prod"></tbody>
-          </table>
         </div>
       </section>
 

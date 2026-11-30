@@ -45,18 +45,20 @@ $html = $head + $body + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'index.html'), $html, (New-Object Text.UTF8Encoding $false))
 "index.html gerado ($([math]::Round($html.Length / 1KB)) KB)"
 
-# visao-geral.html: link à parte só com a Visão geral (sem o menu lateral e sem as outras abas)
-$so = @'
-<style>
-  .kh-nav, .kh-menu-btn, .kh-page:not(#visao-geral) { display: none !important; }
-  .kh-app { grid-template-columns: minmax(0, 1fr) !important; }
-  .kh-main { grid-column: 1 / -1 !important; }
-</style>
-<script>
-  // esta página mostra sempre a Visão geral, mesmo que o link traga outra aba
-  if (location.hash && location.hash !== '#visao-geral') history.replaceState(null, '', location.pathname + location.search);
-</script>
-'@
-$vg = ($head -replace '<title>[^<]*</title>', '<title>Visão geral Kraft Heinz</title>') + $so + $body + "`n</body>`n</html>`n"
+# visao-geral.html: link à parte com o painel todo, menos a aba Cidades e o grupo Devoluções
+$vb = $body
+$tira = @(
+  '(?s)\s*<li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>',
+  '(?s)\s*<li>\s*<button type="button" class="kh-item" data-group="g-devolucoes".*?</ul>\s*</li>',
+  '(?s)\s*<section class="kh-page" id="cidades" hidden>.*?</section>',
+  '(?s)\s*<section class="kh-page" id="devol-rca" hidden>.*?</section>',
+  '(?s)\s*<section class="kh-page" id="devol-produto" hidden>.*?</section>'
+)
+foreach ($re in $tira) {
+  if ($vb -notmatch $re) { throw "visao-geral.html: trecho não encontrado: $re" }
+  $vb = ([regex]$re).Replace($vb, '', 1)
+}
+$vb = $vb.Replace('lises</b><small>3 abas</small>', 'lises</b><small>2 abas</small>')  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
+$vg = $head + $vb + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'visao-geral.html'), $vg, (New-Object Text.UTF8Encoding $false))
-"visao-geral.html gerado"
+"visao-geral.html gerado (sem Cidades e Devoluções)"
