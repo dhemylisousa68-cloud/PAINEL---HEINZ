@@ -2523,7 +2523,7 @@
   // As bibliotecas só são baixadas no primeiro clique.
   (function () {
     const LIBS = {
-      xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
+      xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'],
       pdf: ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']
     };
     const carregadas = {};
@@ -2569,43 +2569,189 @@
     };
     const dataBr = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : s);
 
-    function folhaDados(X, sec, rows, cols) {
-      const ws = X.utils.aoa_to_sheet(cabecalho(sec).concat([cols.map((c) => c.label)]));
-      const corpo = rows.map((r) => cols.map((c) => {
-        const v = r[c.key];
-        if (c.fmt === 'txt') return v == null ? '' : dataBr(String(v));
-        const n = +v; return Number.isFinite(n) ? { t: 'n', v: n, z: Z[c.fmt] } : '';
-      }));
-      X.utils.sheet_add_aoa(ws, corpo, { origin: -1 });
-      ws['!cols'] = cols.map((c) => ({ wch: c.fmt === 'txt' ? Math.min(42, Math.max(10, c.label.length + 2, ...rows.slice(0, 200).map((r) => String(r[c.key] || '').length + 1))) : Math.max(12, c.label.length + 2) }));
-      return ws;
+    // Excel com a cara do painel (ExcelJS): cores, fontes, células mescladas, logos e fotos da tela.
+    const NAVY = 'FF1F3B6E';
+    const argb = (css) => {
+      const m = css && css.match(/rgba?\(([^)]+)\)/);
+      if (!m) return null;
+      const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(Number);
+      const a = p.length > 3 ? p[3] : 1;
+      if (!(a > 0.02)) return null;
+      const mix = (v) => Math.round(v * a + 255 * (1 - a));
+      return 'FF' + [0, 1, 2].map((i) => mix(p[i]).toString(16).padStart(2, '0')).join('').toUpperCase();
+    };
+    const fonte = (el) => {
+      const s = getComputedStyle(el);
+      return { name: 'Calibri', size: Math.max(7, Math.round(parseFloat(s.fontSize) * 0.7 * 2) / 2), bold: (+s.fontWeight || 400) >= 600, color: { argb: argb(s.color) || 'FF1D2433' } };
+    };
+    // fundo da célula: a própria célula, a linha, a tabela… ou um bloco colorido que cubra a célula
+    function fundo(cell, tabela) {
+      const cr = cell.getBoundingClientRect(), area = cr.width * cr.height;
+      for (const e of cell.querySelectorAll('*')) {
+        const b = e.getBoundingClientRect();
+        if (b.width * b.height >= area * 0.7) { const c = argb(getComputedStyle(e).backgroundColor); if (c) return c; }
+      }
+      for (let n = cell; n && n !== tabela.parentElement; n = n.parentElement) { const c = argb(getComputedStyle(n).backgroundColor); if (c) return c; }
+      return 'FFFFFFFF';
     }
-
-    // tabela da tela -> planilha, com os números convertidos (R$ 1.234 -> 1234; 45% -> 0,45)
+    // textos visíveis da célula, na ordem, com posição e estilo de cada um
+    function trechos(cell) {
+      const w = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() && n.parentElement.getClientRects().length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      const out = []; let n;
+      while ((n = w.nextNode())) {
+        const r = document.createRange(); r.selectNodeContents(n);
+        const b = r.getBoundingClientRect();
+        const tt = getComputedStyle(n.parentElement).textTransform;
+        let text = n.textContent.replace(/\s+/g, ' ').trim();
+        if (tt === 'uppercase') text = text.toUpperCase(); else if (tt === 'lowercase') text = text.toLowerCase();
+        out.push({ text, top: b.top, bottom: b.bottom, el: n.parentElement });
+      }
+      return out;
+    }
+    // texto em partes (richText); com imagem, linhas em branco deixam o espaço da foto como na tela
+    function textoCelula(cell, comImagem) {
+      const t = trechos(cell);
+      const cr = cell.getBoundingClientRect();
+      const lh = (x) => parseFloat(getComputedStyle(x.el).fontSize) * 1.3;
+      const runs = []; let prev = null;
+      t.forEach((x, i) => {
+        let sep = '';
+        if (!prev) { if (comImagem) sep = '\n'.repeat(Math.max(0, Math.round((x.top - cr.top - 6) / lh(x)))); }
+        else if (x.top >= prev.bottom - 3) sep = '\n' + (comImagem ? '\n'.repeat(Math.max(0, Math.round((x.top - prev.bottom) / lh(x)))) : '');
+        else sep = ' ';
+        runs.push({ text: sep + x.text, font: fonte(x.el) });
+        prev = x;
+      });
+      return { runs, plain: t.map((x) => x.text).join(' '), unico: t.length === 1 ? t[0] : null };
+    }
+    // tabela da tela -> números (R$ 1.234 -> 1234; 45% -> 0,45), com o formato que aparece na tela
     function numeroBr(s) {
       const t = s.replace(/[  ]/g, ' ').replace(/−/g, '-').trim();
       let m;
-      if ((m = t.match(/^([+-]?)\s*R\$\s*([+-]?)\s*(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/))) return { v: +((m[1] || m[2]) + m[3].replace(/\./g, '') + (m[4] || '').replace(',', '.')), z: Z.brl };
-      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?\s*%$/))) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')) / 100, z: Z.pct };
-      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?$/)) && !/^0\d/.test(m[2])) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')), z: m[3] ? Z.num : Z.int };
+      if ((m = t.match(/^([+-]?)\s*R\$\s*([+-]?)\s*(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/))) return { v: +((m[1] || m[2]) + m[3].replace(/\./g, '') + (m[4] || '').replace(',', '.')), z: m[4] ? '"R$" #,##0.00' : '"R$" #,##0' };
+      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?\s*%$/))) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')) / 100, z: m[3] ? '0.' + '0'.repeat(m[3].length - 1) + '%' : '0%' };
+      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?$/)) && !/^0\d/.test(m[2]) && m[2].length < 7) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')), z: m[3] ? '#,##0.' + '0'.repeat(m[3].length - 1) : '#,##0' };
       return null;
     }
-    function folhaTabela(X, sec, tabela) {
-      const t = tabela.cloneNode(true);
-      const orig = tabela.querySelectorAll('th, td');
-      t.querySelectorAll('th, td').forEach((c, i) => {
-        // innerText da tabela da tela: separa nome e código que estão em linhas diferentes na célula
-        const s = String(orig[i].innerText || orig[i].textContent || '').replace(/\s+/g, ' ').trim() || (c.querySelector('img[alt]') ? c.querySelector('img[alt]').alt : '');
-        const n = c.tagName === 'TD' ? numeroBr(s) : null;
-        c.textContent = s;
-        if (n) { c.setAttribute('data-t', 'n'); c.setAttribute('data-v', String(n.v)); c.setAttribute('data-z', n.z); }
-        else { c.setAttribute('data-t', 's'); c.setAttribute('data-v', s); }
+    const imgCache = new Map();
+    function imagemPng(wb, img, w, h) {
+      const k = img.currentSrc + '|' + Math.round(w) + 'x' + Math.round(h);
+      if (!imgCache.has(k)) {
+        let id = null;
+        try {
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * 2)); c.height = Math.max(1, Math.round(h * 2));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          id = wb.addImage({ base64: c.toDataURL('image/png'), extension: 'png' });
+        } catch (e) { console.warn('imagem fora do Excel', img.currentSrc, e); }
+        imgCache.set(k, id);
+      }
+      return imgCache.get(k);
+    }
+    const EMU = 9525; // 1 px
+    // cabeçalho da planilha (título, mês e seleção, data)
+    function topoPlanilha(wb, ws, sec, ncols) {
+      const linhas = cabecalho(sec);
+      ws.getRow(1).height = 30; ws.getRow(2).height = 16; ws.getRow(3).height = 15; ws.getRow(4).height = 8;
+      const c1 = ws.getCell(1, 1); c1.value = linhas[0][0]; c1.font = { name: 'Calibri', size: 15, bold: true, color: { argb: NAVY } }; c1.alignment = { vertical: 'middle' };
+      const c2 = ws.getCell(2, 1); c2.value = linhas[1][0]; c2.font = { name: 'Calibri', size: 10, color: { argb: 'FF475467' } };
+      const c3 = ws.getCell(3, 1); c3.value = linhas[2][0]; c3.font = { name: 'Calibri', size: 9, italic: true, color: { argb: 'FF667085' } };
+      return 4;
+    }
+    const ajustePagina = (ws, ySplit) => {
+      ws.views = [{ state: 'frozen', ySplit, xSplit: 0, showGridLines: false }];
+      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
+    };
+
+    function folhaTabela(wb, ws, sec, tabela) {
+      const OFF = topoPlanilha(wb, ws, sec);
+      const linhas = Array.from(tabela.rows);
+      // grade com rowspan/colspan
+      const occ = [], lay = [];
+      linhas.forEach((tr, ri) => {
+        occ[ri] = occ[ri] || [];
+        let ci = 0;
+        Array.from(tr.cells).forEach((cell) => {
+          while (occ[ri][ci]) ci++;
+          const rs = Math.max(1, cell.rowSpan || 1), cs = Math.max(1, cell.colSpan || 1);
+          for (let a = 0; a < rs; a++) { occ[ri + a] = occ[ri + a] || []; for (let b = 0; b < cs; b++) occ[ri + a][ci + b] = 1; }
+          lay.push({ cell, ri, ci, rs, cs });
+          ci += cs;
+        });
       });
-      const ws = X.utils.aoa_to_sheet(cabecalho(sec));
-      X.utils.sheet_add_dom(ws, t, { origin: -1 });
-      const larg = Array.from(t.rows).reduce((a, r) => { Array.from(r.cells).forEach((c, i) => { a[i] = Math.max(a[i] || 10, Math.min(42, c.textContent.length + 2)); }); return a; }, []);
-      ws['!cols'] = larg.map((w) => ({ wch: w }));
-      return ws;
+      const ncol = Math.max(...occ.map((r) => r.length), 1);
+      // larguras e alturas iguais às da tela
+      const colPx = new Array(ncol).fill(0);
+      lay.filter((l) => l.cs === 1).forEach((l) => { colPx[l.ci] = Math.max(colPx[l.ci], l.cell.getBoundingClientRect().width); });
+      lay.filter((l) => l.cs > 1).forEach((l) => {
+        const falta = []; let tem = 0;
+        for (let i = l.ci; i < l.ci + l.cs; i++) { if (colPx[i]) tem += colPx[i]; else falta.push(i); }
+        const w = l.cell.getBoundingClientRect().width;
+        falta.forEach((i) => { colPx[i] = Math.max(30, (w - tem) / falta.length); });
+      });
+      colPx.forEach((px, i) => { ws.getColumn(i + 1).width = Math.max(3, ((px || 80) - 5) / 7); });
+      const rowPx = linhas.map((tr) => Math.max(12, tr.getBoundingClientRect().height));
+      rowPx.forEach((px, ri) => { ws.getRow(OFF + ri + 1).height = px * 0.75; });
+      const xOff = (dx) => { let i = 0; while (i < ncol - 1 && dx >= colPx[i]) { dx -= colPx[i]; i++; } return { nativeCol: i, nativeColOff: Math.round(Math.max(0, dx) * EMU) }; };
+      const yOff = (dy) => { let i = 0; while (i < rowPx.length - 1 && dy >= rowPx[i]) { dy -= rowPx[i]; i++; } return { nativeRow: OFF + i, nativeRowOff: Math.round(Math.max(0, dy) * EMU) }; };
+      const tr0 = tabela.getBoundingClientRect();
+      const lado = (s, l) => { const w = parseFloat(s['border' + l + 'Width']); const c = argb(s['border' + l + 'Color']); return w > 0 && c ? { style: w >= 2 ? 'medium' : 'thin', color: { argb: c } } : undefined; };
+
+      lay.forEach(({ cell, ri, ci, rs, cs }) => {
+        const r = OFF + ri + 1, c = ci + 1;
+        if (rs > 1 || cs > 1) ws.mergeCells(r, c, r + rs - 1, c + cs - 1);
+        const xc = ws.getCell(r, c);
+        const imgs = Array.from(cell.querySelectorAll('img')).filter((i) => i.complete && i.naturalWidth && i.getClientRects().length);
+        const tx = textoCelula(cell, imgs.length > 0);
+        const num = !imgs.length && tx.unico ? numeroBr(tx.plain) : null;
+        if (num) { xc.value = num.v; xc.numFmt = num.z; xc.font = fonte(tx.unico.el); }
+        else if (tx.runs.length > 1 || (imgs.length && tx.runs.length)) xc.value = { richText: tx.runs };
+        else if (tx.runs.length) { xc.value = tx.runs[0].text; xc.font = tx.runs[0].font; }
+        const s = getComputedStyle(cell);
+        const ha = /center/.test(s.textAlign) ? 'center' : /right|end/.test(s.textAlign) ? 'right' : 'left';
+        const fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fundo(cell, tabela) } };
+        const border = { top: lado(s, 'Top'), left: lado(s, 'Left'), bottom: lado(s, 'Bottom'), right: lado(s, 'Right') };
+        for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) {
+          const k = ws.getCell(r + a, c + b);
+          k.fill = fill; k.border = border;
+          k.alignment = { horizontal: ha, vertical: imgs.length ? 'top' : 'middle', wrapText: true, indent: ha === 'left' ? 1 : 0 };
+        }
+        imgs.forEach((img) => {
+          const b = img.getBoundingClientRect();
+          const id = imagemPng(wb, img, b.width, b.height);
+          if (id == null) return;
+          const x = xOff(b.left - tr0.left), y = yOff(b.top - tr0.top);
+          ws.addImage(id, { tl: { ...x, ...y }, ext: { width: b.width, height: b.height }, editAs: 'oneCell' });
+        });
+      });
+      ajustePagina(ws, OFF + (tabela.tHead ? tabela.tHead.rows.length : 1));
+    }
+
+    function folhaDados(wb, ws, sec, rows, cols) {
+      const OFF = topoPlanilha(wb, ws, sec);
+      const hr = ws.getRow(OFF + 1); hr.height = 30;
+      cols.forEach((c, i) => {
+        const k = hr.getCell(i + 1); k.value = c.label;
+        k.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        k.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NAVY } };
+        k.alignment = { horizontal: c.fmt === 'txt' ? 'left' : 'center', vertical: 'middle', wrapText: true, indent: c.fmt === 'txt' ? 1 : 0 };
+        ws.getColumn(i + 1).width = c.fmt === 'txt' ? Math.min(42, Math.max(10, c.label.length + 2, ...rows.slice(0, 300).map((r) => String(r[c.key] || '').length + 2))) : Math.max(12, Math.min(22, c.label.length + 2));
+      });
+      const linha = { style: 'thin', color: { argb: 'FFE6E3DE' } };
+      rows.forEach((r, ri) => {
+        const row = ws.getRow(OFF + 2 + ri);
+        cols.forEach((c, i) => {
+          const k = row.getCell(i + 1), v = r[c.key];
+          if (c.fmt === 'txt') k.value = v == null ? '' : dataBr(String(v));
+          else { const n = +v; k.value = Number.isFinite(n) ? n : null; k.numFmt = Z[c.fmt]; }
+          k.font = { name: 'Calibri', size: 10, color: { argb: 'FF1D2433' } };
+          k.border = { bottom: linha };
+          if (ri % 2) k.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF7F6F3' } };
+          k.alignment = { vertical: 'middle', horizontal: c.fmt === 'txt' ? 'left' : 'right', indent: c.fmt === 'txt' ? 1 : 0 };
+        });
+      });
+      ws.autoFilter = { from: { row: OFF + 1, column: 1 }, to: { row: OFF + 1, column: cols.length } };
+      ajustePagina(ws, OFF + 1);
     }
 
     function nomeFolha(nome, usados) {
@@ -2615,25 +2761,34 @@
       usados.add(n.toLowerCase());
       return n;
     }
+    function baixar(blob, nome) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
 
     async function excel(sec) {
       await libs('xlsx');
-      const X = window.XLSX, wb = X.utils.book_new(), usados = new Set();
+      const wb = new window.ExcelJS.Workbook(), usados = new Set();
+      wb.creator = 'Painel Kraft Heinz';
+      imgCache.clear();
       if (DADOS[sec.id]) {
         DADOS[sec.id]().forEach(([nome, fonte, cols]) => {
           const rows = Array.isArray(fonte) ? fonte : (dash.data(fonte).data || []);
-          X.utils.book_append_sheet(wb, folhaDados(X, sec, rows, cols), nomeFolha(nome, usados));
+          folhaDados(wb, wb.addWorksheet(nomeFolha(nome, usados)), sec, rows, cols);
         });
       } else {
-        const tabelas = Array.from(sec.querySelectorAll('table')).filter((t) => !t.closest('[hidden]') && t.rows.length);
+        const tabelas = Array.from(sec.querySelectorAll('table')).filter((t) => !t.closest('[hidden]') && t.rows.length && t.getClientRects().length);
         tabelas.forEach((t, i) => {
           const card = t.closest('.kh-card, article');
           const titulo = txt(card && card.querySelector('.kh-card-t, h3')) || (tabelas.length > 1 ? nomeAba(sec) + ' ' + (i + 1) : nomeAba(sec));
-          X.utils.book_append_sheet(wb, folhaTabela(X, sec, t), nomeFolha(titulo, usados));
+          folhaTabela(wb, wb.addWorksheet(nomeFolha(titulo, usados)), sec, t);
         });
       }
-      if (!wb.SheetNames.length) throw new Error('esta aba não tem dados para exportar.');
-      X.writeFile(wb, arquivo(sec, 'xlsx'));
+      if (!wb.worksheets.length) throw new Error('esta aba não tem dados para exportar.');
+      const buf = await wb.xlsx.writeBuffer();
+      baixar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), arquivo(sec, 'xlsx'));
     }
 
     // ---------- PDF ----------
