@@ -801,12 +801,11 @@
         <li>
           <button type="button" class="kh-item" data-group="g-analises" aria-expanded="false" aria-controls="g-analises">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg></span>
-            <span class="kh-txt"><b>Análises</b><small>5 abas</small></span>
+            <span class="kh-txt"><b>Análises</b><small>4 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-analises" hidden>
             <li><button type="button" class="kh-subitem" data-page="evolucao">Evolução do mês</button></li>
-            <li><button type="button" class="kh-subitem" data-page="resumo-dia">Resumo do dia</button></li>
             <li><button type="button" class="kh-subitem" data-page="resumo-categoria">Resumo por categoria</button></li>
             <li><button type="button" class="kh-subitem" data-page="ano-anterior">Ano anterior</button></li>
             <li><button type="button" class="kh-subitem" data-page="cidades">Cidades</button></li>
@@ -1256,16 +1255,11 @@
 
       <section class="kh-page" id="evolucao" hidden>
         <h2 class="kh-page-t">Evolução do mês</h2>
-        <p class="kh-page-d">Sell-out acumulado dia a dia contra o ritmo necessário para bater a meta.</p>
+        <p class="kh-page-d">Sell-out acumulado dia a dia contra o ritmo necessário para bater a meta e, abaixo, o resumo de vendas e de positivação de cada dia por marca (Heinz, Quero e Hemmer).</p>
         <article class="kh-card" id="card-diario">
           <ul class="kh-legend"><li><span class="kh-sw real"></span>Acumulado</li><li><span class="kh-sw dash"></span>Ritmo da meta</li><li><span class="kh-sw meta"></span>Meta do mês</li></ul>
           <div class="kh-chart" id="grafico-diario" data-source="diario" data-draw="c_diario"></div>
         </article>
-      </section>
-
-      <section class="kh-page" id="resumo-dia" hidden>
-        <h2 class="kh-page-t">Resumo do dia</h2>
-        <p class="kh-page-d">Sell-out e positivação de cada dia do mês por marca (Heinz, Quero e Hemmer), como os resumos diários da planilha.</p>
         <article class="kh-card kh-rdcard" id="card-resumo-vendas">
           <h3 class="kh-card-t">Resumo de vendas por dia</h3>
           <ul class="kh-legend"><li><span class="kh-sw" style="background:#1f4e8c"></span>Heinz</li><li><span class="kh-sw" style="background:#1b7f3e"></span>Quero</li><li><span class="kh-sw" style="background:#c8102e"></span>Hemmer</li></ul>
@@ -3060,7 +3054,7 @@
   // Exportar a aba aberta (Excel e PDF): o código fica no arquivo export.js e só é baixado no primeiro clique
   (function () {
     let pronto = null;
-    const carregar = () => pronto || (pronto = fetch('export.js?v=2a3ba039', { cache: 'no-cache' })
+    const carregar = () => pronto || (pronto = fetch('export.js?v=42f94cf1', { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error('não consegui baixar o exportador (' + r.status + ')'); return r.text(); })
       .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); if (!window.kh.exportar) throw new Error('o exportador não carregou'); })
       .catch((e) => { pronto = null; throw e; }));

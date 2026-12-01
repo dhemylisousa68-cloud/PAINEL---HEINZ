@@ -39,7 +39,6 @@
       ],
       'ranking-pex': () => [['Ranking PEX', 'pex', [C('posicao', 'Posição', 'int'), C('cod_rca', 'Cód. RCA'), C('vendedor', 'Vendedor'), C('equipe', 'Equipe'), C('meta', 'Meta sell-out', 'brl'), C('real', 'Sell-out', 'brl'), C('pct_sell', '% sell-out', 'pct'), C('meta_pos', 'Meta positivação', 'int'), C('pos', 'Positivados', 'int'), C('pct_pos', '% positivação', 'pct'), C('aprov', '% aproveitamento', 'pct')]]],
       'mix-obrigatorio': () => [['Mix obrigatório', 'mix', [C('supervisor', 'Supervisão'), C('carteira', 'Carteira', 'int'), C('mix_kraft', 'Mix + Kraft', 'int'), C('apenas_kraft', 'Apenas Kraft', 'int'), C('apenas_obgt', 'Apenas OBGT', 'int'), C('a_positivar', 'A positivar', 'int'), C('pct_com_obrigatorio', '% com obrigatório', 'pct')]]],
-      'evolucao': () => [['Evolução do mês', 'diario', [C('data', 'Data'), C('dia', 'Venda do dia', 'brl'), C('acumulado', 'Acumulado', 'brl'), C('ritmo_meta', 'Ritmo da meta (acumulado)', 'brl'), C('meta', 'Meta do mês', 'brl'), C('dia_util', 'Dia útil', 'int')]]],
       'msl-cliente': () => {
         const m = window.kh.mslExport ? window.kh.mslExport() : { rows: [], skus: [] };
         const cols = [C('cod_cliente', 'Cód. cliente'), C('cliente', 'Cliente'), C('cnpj', 'CNPJ'), C('cidade', 'Cidade'), C('endereco', 'Endereço'), C('ramo', 'Ramo'), C('cod_rca', 'Cód. RCA'), C('rca', 'RCA'), C('supervisor', 'Supervisão'), C('gerente', 'Gerência')]
@@ -592,7 +591,7 @@
       ['RESUMO CATEGORIA', 'resumo-categoria'],
       ['PEX 2026', 'pex-2026'],
       ['JBP 2026', 'jbp-2026'],
-      ['VENDA DIA GRAFICO', 'resumo-dia'],
+      ['VENDA DIA GRAFICO', 'evolucao'],
       ['MIX OBRIGATORIO', 'msl-cliente', 'msl', '', 'mslExport'],
       ['MIX OBRIGATORIO INNO', 'msl-inno', 'msl', '', 'mslInnoExport'],
       ['MIX OBRIGATORIO TOP CONTAS', 'msl-top', 'msl', '', 'mslTopExport']
