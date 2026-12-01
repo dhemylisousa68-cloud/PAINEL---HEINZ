@@ -1156,7 +1156,7 @@
 
       <section class="kh-page" id="msl-inno" hidden>
         <h2 class="kh-page-t">Mix INNO por cliente</h2>
-        <p class="kh-page-d">Os 12 SKUs do mix obrigatório INNO cliente a cliente: o que cada um já comprou no mês e o que falta. A lista começa por quem compra Kraft mas nenhum SKU INNO, depois quem já tem parte do mix, e por último quem não comprou nada.</p>
+        <p class="kh-page-d">Os 11 SKUs do mix obrigatório INNO cliente a cliente: o que cada um já comprou no mês e o que falta. A lista começa por quem compra Kraft mas nenhum SKU INNO, depois quem já tem parte do mix, e por último quem não comprou nada.</p>
         <div class="kh-msl-kpis" data-source="msl_inno" data-draw="msli_kpis"></div>
         <div class="kh-msl-filtros">
           <label>RCA<select class="dash-select" id="msli-rca" aria-label="Filtrar por RCA"><option value="">Todos os RCAs</option></select></label>
@@ -1166,7 +1166,7 @@
         <article class="kh-card kh-mslcard">
           <div class="kh-tw"><div data-source="msl_inno" data-draw="msli_board"></div></div>
         </article>
-        <p class="kh-note">Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total INNO = soma dos 12 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Calculado com a base do mês (FILTRO GERÊNCIA = 1), na mesma regra da aba MIX OBRIGATORIO INNO; a carteira de clientes vem da aba MIX OBRIGATORIO.</p>
+        <p class="kh-note">Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total INNO = soma dos 11 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Calculado com a base do mês (FILTRO GERÊNCIA = 1), na mesma regra da aba MIX OBRIGATORIO INNO; a carteira de clientes vem da aba MIX OBRIGATORIO.</p>
       </section>
 
       <section class="kh-page" id="evolucao" hidden>
@@ -2698,7 +2698,7 @@
     }
   });
   calcMsl('msl', 'MSL por cliente', ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'], 'OBGT');
-  calcMsl('msl_inno', 'Mix INNO por cliente', ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'], 'INNO');
+  calcMsl('msl_inno', 'Mix INNO por cliente', ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460'], 'INNO');
 </script>
 <script>
   const montaMsl = (cfg) => {
@@ -2831,7 +2831,7 @@
     }));
   };
   montaMsl({ fonte: 'msl', k: 'msl_kpis', b: 'msl_board', id: 'msl', rot: 'OBGT', rotPos: 'MSL', titulo: "SKU's foco MSL · clientes", exp: 'mslExport', goto: true, skus: [['109596', 'Ketchup Heinz 260 g', 'Cond'], ['109612', 'Maionese Heinz 390 g', 'Cond'], ['109611', 'Maionese Heinz 215 g', 'Cond'], ['112936', 'Molho trad. Heinz SC 240 g', 'Ob Heinz'], ['109598', 'Ketchup Heinz 397 g', 'Ob Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'Ob Quero'], ['109615', 'Maionese Quero SC 200 g', 'Ob Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'Ob Quero']] });
-  montaMsl({ fonte: 'msl_inno', k: 'msli_kpis', b: 'msli_board', id: 'msli', rot: 'INNO', rotPos: 'INNO', titulo: 'Mix obrigatório INNO · clientes', exp: 'mslInnoExport', skus: [['116610', 'Ext. de tomate Heinz SC 240 g', 'INNO'], ['115459', 'Ketchup tradicional Heinz FP 743 g', 'INNO'], ['117029', 'Maionese Heinz bacon FP 215 g', 'INNO'], ['109610', 'Maionese Heinz FP 400 g', 'INNO'], ['117030', 'Maionese Heinz churrasco FP 215 g', 'INNO'], ['116979', 'Ketchup Heinz Zero FP 373 g', 'INNO'], ['117028', 'Ketchup Heinz Zero FP 530 g', 'INNO'], ['113263', 'Molho trad. Heinz VD 320 g', 'INNO'], ['113264', 'Molho basílico Heinz VD 320 g', 'INNO'], ['113265', 'Molho Olivia Heinz VD 320 g', 'INNO'], ['115460', 'Pepino rodela agridoce Hemmer 200 g', 'INNO'], ['117031', 'Maionese SC 190 g', 'INNO']] });
+  montaMsl({ fonte: 'msl_inno', k: 'msli_kpis', b: 'msli_board', id: 'msli', rot: 'INNO', rotPos: 'INNO', titulo: 'Mix obrigatório INNO · clientes', exp: 'mslInnoExport', skus: [['116610', 'Ext. de tomate Heinz SC 240 g', 'INNO'], ['115459', 'Ketchup tradicional Heinz FP 743 g', 'INNO'], ['117029', 'Maionese Heinz bacon FP 215 g', 'INNO'], ['109610', 'Maionese Heinz FP 400 g', 'INNO'], ['117030', 'Maionese Heinz churrasco FP 215 g', 'INNO'], ['116979', 'Ketchup Heinz Zero FP 373 g', 'INNO'], ['117028', 'Ketchup Heinz Zero FP 530 g', 'INNO'], ['113263', 'Molho trad. Heinz VD 320 g', 'INNO'], ['113264', 'Molho basílico Heinz VD 320 g', 'INNO'], ['113265', 'Molho Olivia Heinz VD 320 g', 'INNO'], ['115460', 'Pepino rodela agridoce Hemmer 200 g', 'INNO']] });
 </script>
 <script>
   dash.calc('pex', {
