@@ -68,7 +68,7 @@ foreach ($re in $tira) {
   if ($vb -notmatch $re) { throw "visao-geral.html: trecho não encontrado: $re" }
   $vb = ([regex]$re).Replace($vb, '', 1)
 }
-$vb = $vb.Replace('lises</b><small>4 abas</small>', 'lises</b><small>3 abas</small>')
+$vb = $vb.Replace('lises</b><small>5 abas</small>', 'lises</b><small>4 abas</small>')
 $vb = $vb.Replace('<b>Categorias</b><small>5 abas</small>', '<b>Categorias</b><small>4 abas</small>')  # Por categoria fica so no painel interno  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
 # bases congeladas do executivo: cada CSV em dados\executivo substitui o de dados\ só no visao-geral.html
 # (para atualizar o executivo também, apague o arquivo de dados\executivo ou copie o novo para lá)
