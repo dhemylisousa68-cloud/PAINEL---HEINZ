@@ -19,7 +19,7 @@ Acompanhamento interno de sell-out, cobertura, mix e top contas da Kraft Heinz, 
 
 A planilha grande não é mais usada. Os arquivos de atualização ficam na pasta **HEINZ** da Área de Trabalho.
 
-1. Cole a base 8184 do mês na planilha da pasta (hoje `Atualização Heinz.xlsx`; o cabeçalho precisa ter ORIGEM, CODUSUR e FILTRO GERÊNCIA).
+1. Coloque na pasta o relatório **8401** do mês (`8401.xls`, direto do sistema). A planilha `Atualização Heinz.xlsx` continua na pasta: dela saem as colunas calculadas (fator de caixa, cidade corrigida, faixa de checkout e as gerências do FILTRO GERÊNCIA); marca e categoria de produto novo vêm de `dados\produtos.csv`. Sem a 8401 na pasta, o script usa a base colada na `Atualização Heinz.xlsx`.
 2. Rode no PowerShell (precisa do Excel instalado):
 
    ```powershell
@@ -28,6 +28,8 @@ A planilha grande não é mais usada. Os arquivos de atualização ficam na past
 
    Ele gera `dados\vendas_2026.csv` e `dados\devolucoes.csv`. Os outros CSVs (metas, ano anterior, carteira, estoque, mix) ficam como estão até a pasta trazer o arquivo deles.
 3. Suba os CSVs novos para o painel no Claude e faça commit aqui.
+
+**Atualizar só o painel interno:** antes de rodar o script, copie os CSVs atuais que o executivo deve manter (por exemplo `vendas_2026.csv` e `devolucoes.csv`) para `dados\executivo\`. O `build-pages.ps1` faz o `visao-geral.html` ler esses arquivos no lugar dos de `dados\`. Para o executivo voltar a acompanhar o interno, apague a pasta `dados\executivo`.
 
 `scripts\export8184.ps1` é a exportação antiga, a partir da planilha grande.
 
