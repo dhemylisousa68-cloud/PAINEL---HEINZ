@@ -26,7 +26,7 @@ A planilha grande não é mais usada. Os arquivos de atualização ficam na past
    .\scripts\atualizar.ps1
    ```
 
-   Ele gera `dados\vendas_2026.csv` e `dados\devolucoes.csv`. Os outros CSVs (metas, ano anterior, carteira, estoque, mix) ficam como estão até a pasta trazer o arquivo deles.
+   Ele gera `dados\vendas_2026.csv` e `dados\devolucoes.csv` (com integração) e, com o relatório **8404** na pasta, `dados\vendas_2026_sem.csv` (sem integração, só no painel interno). Os outros CSVs (metas, ano anterior, carteira, estoque, mix) ficam como estão até a pasta trazer o arquivo deles.
 3. Suba os CSVs novos para o painel no Claude e faça commit aqui.
 
 **Atualizar só o painel interno:** antes de rodar o script, copie os CSVs atuais que o executivo deve manter (por exemplo `vendas_2026.csv` e `devolucoes.csv`) para `dados\executivo\`. O `build-pages.ps1` faz o `visao-geral.html` ler esses arquivos no lugar dos de `dados\`. Para o executivo voltar a acompanhar o interno, apague a pasta `dados\executivo`.
