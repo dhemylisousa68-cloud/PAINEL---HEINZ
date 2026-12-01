@@ -85,9 +85,11 @@
         const b = e.getBoundingClientRect();
         if (b.width * b.height >= area * 0.7) { const c = argb(getComputedStyle(e).backgroundColor); if (c) return c; }
       }
-      for (let n = cell; n && n !== tabela.parentElement; n = n.parentElement) { const c = argb(getComputedStyle(n).backgroundColor); if (c) return c; }
+      for (let n = cell; n && n !== document.body; n = n.parentElement) { const c = argb(getComputedStyle(n).backgroundColor); if (c) return c; if (n.classList && n.classList.contains('kh-card')) break; }
       return 'FFFFFFFF';
     }
+    // cor do fundo do quadro onde a tabela está (azul nos quadros do dashboard; branco nos demais)
+    const corQuadro = (el) => { for (let n = el && el.parentElement; n && n !== document.body; n = n.parentElement) { const c = argb(getComputedStyle(n).backgroundColor); if (c) return c; if (n.classList && n.classList.contains('kh-card')) break; } return 'FFFFFFFF'; };
     // textos visíveis da célula, na ordem, com posição e estilo de cada um
     function trechos(cell) {
       const w = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() && n.parentElement.getClientRects().length ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
@@ -198,6 +200,8 @@
       const yOff = (dy) => { let i = 0; while (i < rowPx.length - 1 && dy >= rowPx[i]) { dy -= rowPx[i]; i++; } return { nativeRow: OFF + i, nativeRowOff: Math.round(Math.max(0, dy) * EMU) }; };
       const tr0 = tabela.getBoundingClientRect();
       const lado = (s, l) => { const w = parseFloat(s['border' + l + 'Width']); const c = argb(s['border' + l + 'Color']); return w > 0 && c ? { style: w >= 2 ? 'medium' : 'thin', color: { argb: c } } : undefined; };
+      const quadro = corQuadro(tabela), vao = parseFloat((getComputedStyle(tabela).borderSpacing || '0').split(' ')[0]) || 0;
+      const sep = vao > 2 && quadro !== 'FFFFFFFF' ? { style: 'thick', color: { argb: quadro } } : null;
 
       lay.forEach(({ cell, ri, ci, rs, cs }) => {
         const r = OFF + ri + 1, c = ci + 1;
@@ -212,7 +216,7 @@
         const s = getComputedStyle(cell);
         const ha = /center/.test(s.textAlign) ? 'center' : /right|end/.test(s.textAlign) ? 'right' : 'left';
         const fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fundo(cell, tabela) } };
-        const border = { top: lado(s, 'Top'), left: lado(s, 'Left'), bottom: lado(s, 'Bottom'), right: lado(s, 'Right') };
+        const border = { top: lado(s, 'Top'), left: sep || lado(s, 'Left'), bottom: lado(s, 'Bottom'), right: sep || lado(s, 'Right') };
         for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) {
           const k = ws.getCell(r + a, c + b);
           k.fill = fill; k.border = border;
@@ -500,7 +504,8 @@
       if (sec.id === 'visao-geral') await folhaVisaoGeral(wb, wb.addWorksheet(nomeFolha('Painel', usados)), sec);
       const mslAba = { 'msl-cliente': ['MSL por cliente', window.kh.mslExport], 'msl-inno': ['Mix INNO por cliente', window.kh.mslInnoExport], 'msl-top': ['Mix top contas por cliente', window.kh.mslTopExport] }[sec.id];
       if (mslAba) { const ws = wb.addWorksheet(nomeFolha(mslAba[0], usados)); if (!folhaMsl(wb, ws, sec, mslAba[1])) { wb.removeWorksheet(ws.id); usados.delete(mslAba[0].toLowerCase()); } }
-      if (DADOS[sec.id]) {
+      if (sec.id === 'cat-geral') await folhaPagina(wb, wb.addWorksheet(nomeFolha('Dashboard', usados)), sec);
+      else if (DADOS[sec.id]) {
         DADOS[sec.id]().forEach(([nome, fonte, cols]) => {
           const rows = Array.isArray(fonte) ? fonte : (dash.data(fonte).data || []);
           folhaDados(wb, wb.addWorksheet(nomeFolha(nome, usados)), sec, rows, cols);
@@ -547,9 +552,11 @@
       for (const n of itens) {
         const card = n.closest('.kh-card, article');
         const titulo = txt(card && card.querySelector('.kh-card-t, .kh-px-q, h3'));
+        let linhaTitulo = 0;
         if (titulo && titulo !== ultTitulo) {
-          const c = ws.getCell(linha, 1); c.value = titulo; c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: NAVY } };
-          ws.getRow(linha).height = 20; linha += 1; ultTitulo = titulo;
+          const tEl = card && card.querySelector('.kh-card-t, .kh-px-q, h3');
+          const c = ws.getCell(linha, 1); c.value = titulo; c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: (tEl && argb(getComputedStyle(tEl).color)) || NAVY } };
+          ws.getRow(linha).height = 22; linhaTitulo = linha; linha += 1; ultTitulo = titulo;
         }
         if (n.tagName.toLowerCase() === 'svg') {
           const img = await svgPng(wb, n);
@@ -559,7 +566,14 @@
         } else {
           const r = folhaTabela(wb, ws, sec, n, false, linha);
           if (primeira) { ws.views = [{ showGridLines: false }]; primeira = false; }
-          linha = r.linha + 1;
+          // quadro colorido (dashboard): pinta a faixa do título e uma linha de margem embaixo na cor do quadro
+          const q = corQuadro(n);
+          if (q !== 'FFFFFFFF') {
+            const fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: q } };
+            [linhaTitulo, r.linha].filter(Boolean).forEach((ln) => { for (let c = 1; c <= r.ncol; c++) ws.getCell(ln, c).fill = fill; });
+            ws.getRow(r.linha).height = 10;
+            linha = r.linha + 2;
+          } else linha = r.linha + 1;
         }
       }
       ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
