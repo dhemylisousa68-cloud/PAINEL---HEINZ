@@ -67,6 +67,67 @@ try {
   $ur = $base.ws.UsedRange; $v = $ur.Value2; $r0 = $ur.Row; $c0 = $ur.Column; $nr = $ur.Rows.Count; $nc = $ur.Columns.Count
   function C([int]$row, [int]$col) { $i = $row - $r0 + 1; $j = $col - $c0 + 1; if ($i -lt 1 -or $j -lt 1 -or $i -gt $nr -or $j -gt $nc) { return $null }; return $v[$i, $j] }
   $last = $r0 + $nr - 1
+
+  # classificação de produto e dados de cliente da base com integração (planilha Atualização), usados para
+  # completar a 8401 bruta e a 8281: produto, cliente, ramo -> faixa, município -> cidade corrigida, gerências do filtro
+  $prodInfo = @{}; $cliInfo = @{}; $ramoFaixa = @{}; $cidCorr = @{}; $gerFiltro = @{}
+  for ($r = 2; $r -le $last; $r++) {
+    $cp = C $r 15; if ($cp -is [double] -and -not $prodInfo.ContainsKey([int64]$cp)) { $prodInfo[[int64]$cp] = @{ marca = (C $r 25); categoria = (C $r 24); cond = "$(C $r 26)"; inno = "$(C $r 27)"; fator = (N (C $r 32)) } }
+    $cc = C $r 9; if ($cc -is [double] -and -not $cliInfo.ContainsKey([int64]$cc)) { $cid = "$(C $r 35)"; if (-not $cid -or $cid -eq '0') { $cid = "$(C $r 11)" }; $cliInfo[[int64]$cc] = @{ faixa = (C $r 23); cidade = $cid } }
+    $rm = "$(C $r 14)".Trim(); $fx = "$(C $r 23)"; if ($rm -and $fx -and $fx -ne '0' -and -not $ramoFaixa.ContainsKey($rm)) { $ramoFaixa[$rm] = $fx }
+    $mu = "$(C $r 11)".Trim(); $cz = "$(C $r 35)"; if ($mu -and $cz -and $cz -ne '0' -and -not $cidCorr.ContainsKey($mu)) { $cidCorr[$mu] = $cz }
+    $cg = C $r 3; if ($cg -is [double]) { $k = [int]$cg; if ((N (C $r 37)) -eq 1) { $gerFiltro[$k] = 1 } elseif (-not $gerFiltro.ContainsKey($k)) { $gerFiltro[$k] = 0 } }
+  }
+
+  # ---- 8401 bruta (relatório direto, 21 colunas: ORIGEM, CODGERENTE ... VALORVENDA, CODOPER) ----
+  # quando ela está na pasta, as vendas do mês saem dela; as colunas calculadas da planilha Atualização
+  # (categoria, marca, condimento, INNO, fator de caixa, cidade, FILTRO GERÊNCIA) são completadas aqui
+  $bruta = $null
+  foreach ($a in $arquivos) {
+    if ($a.Name -eq $base.arquivo) { continue }
+    $copia = Join-Path $tmp ('bruta_' + $a.Name)
+    $in = [IO.File]::Open($a.FullName, 'Open', 'Read', [IO.FileShare]'ReadWrite, Delete'); $out = [IO.File]::Create($copia); $in.CopyTo($out); $in.Close(); $out.Close()
+    $wb2 = $xl.Workbooks.Open($copia, 0, $true); $ws2 = $wb2.Worksheets.Item(1)
+    $cab = @(); foreach ($c in 1..21) { $cab += "$($ws2.Cells.Item(1, $c).Value2)".Trim().ToUpper() }
+    if ($cab[0] -eq 'ORIGEM' -and $cab[5] -eq 'CODUSUR' -and $cab[19] -eq 'VALORVENDA') { $bruta = @{ arquivo = $a.Name; v = $ws2.UsedRange.Value2 } }
+    $wb2.Close($false)
+    if ($bruta) { break }
+  }
+  if ($bruta) {
+    $prodCsv = @{}; foreach ($p in (Import-Csv (Join-Path $root 'dados\produtos.csv') -Encoding UTF8)) { $prodCsv[[int64]$p.cod_produto] = $p }
+    # fator de caixa de produto que não estava na base: o mais frequente (qtd / caixas) nas vendas do ano anterior
+    $fatorAnt = @{}
+    $ant = Join-Path $root 'dados\vendas_2025.csv'
+    if (Test-Path $ant) {
+      $cont = @{}
+      foreach ($x in (Import-Csv $ant -Encoding UTF8)) { $cx = N $x.caixas; if ($cx -eq 0) { continue }; $f = (N $x.qtd) / $cx; if ([math]::Abs($f - [math]::Round($f)) -gt 0.01 -or $f -le 0) { continue }; $k = "$($x.cod_produto)|$([math]::Round($f))"; $cont[$k] = [int]$cont[$k] + 1 }
+      foreach ($k in $cont.Keys) { $p, $f = $k -split '\|'; $p = [int64]$p; if (-not $fatorAnt.ContainsKey($p) -or $cont[$k] -gt $cont["$p|$($fatorAnt[$p])"]) { $fatorAnt[$p] = [double]$f } }
+    }
+    $bv = $bruta.v; $n = $bv.GetLength(0)
+    $nv = [Array]::CreateInstance([object], [int[]]@($n, 37), [int[]]@(1, 1))
+    $semProd = @{}; $semGer = @{}
+    for ($i = 1; $i -le $n; $i++) {
+      for ($c = 1; $c -le 21; $c++) { $nv[$i, ($c + 1)] = $bv[$i, $c] }
+      if ($i -eq 1) { continue }
+      $prod = [int64](N $bv[$i, 14]); $cli = [int64](N $bv[$i, 8]); $pi = $prodInfo[$prod]; $pc = $prodCsv[$prod]; $ci = $cliInfo[$cli]
+      $ramo = "$($bv[$i, 13])".Trim(); $mun = "$($bv[$i, 10])".Trim()
+      $nv[$i, 23] = if ($ramoFaixa.ContainsKey($ramo)) { $ramoFaixa[$ramo] } elseif ($ci) { $ci.faixa } else { '' }
+      if ($pi) { $nv[$i, 24] = $pi.categoria; $nv[$i, 25] = $pi.marca; $nv[$i, 26] = $pi.cond; $nv[$i, 27] = $pi.inno; $fator = $pi.fator }
+      elseif ($pc) { $nv[$i, 24] = $pc.categoria_base; $nv[$i, 25] = $pc.marca; $nv[$i, 26] = $(if ($pc.condimentos -eq '1') { 'CONDIMENTOS' } else { '' }); $nv[$i, 27] = $(if ($pc.inno -eq '1') { 'INNO' } else { '' }); $fator = $(if ($fatorAnt.ContainsKey($prod)) { $fatorAnt[$prod] } else { 0.0 }); if (-not $fator) { $semProd[$prod] = "$($bv[$i, 15])" } }
+      else { $nv[$i, 24] = '0'; $nv[$i, 25] = '0'; $nv[$i, 26] = ''; $nv[$i, 27] = ''; $fator = $(if ($fatorAnt.ContainsKey($prod)) { $fatorAnt[$prod] } else { 0.0 }); if ($prod) { $semProd[$prod] = "$($bv[$i, 15]) (fora da base de produtos)" } }
+      $nv[$i, 32] = $fator
+      $nv[$i, 33] = if ($fator -gt 0) { [math]::Round((N $bv[$i, 19]) / $fator, 0, [MidpointRounding]::AwayFromZero) } else { 0.0 }
+      $nv[$i, 35] = if ($cidCorr.ContainsKey($mun)) { $cidCorr[$mun] } elseif ($ci) { $ci.cidade } else { $mun }
+      $cg = [int](N $bv[$i, 2])
+      if (-not $gerFiltro.ContainsKey($cg)) { $semGer[$cg] = "$($bv[$i, 3])" }
+      $nv[$i, 37] = if ($gerFiltro[$cg] -eq 1) { 1.0 } else { 0.0 }
+    }
+    "8401 bruta: $($bruta.arquivo) ($($n - 1) linhas); colunas calculadas completadas pela base $($base.arquivo) e pela base de produtos"
+    "  gerencias no filtro (codigo): " + ((($gerFiltro.GetEnumerator() | Where-Object { $_.Value -eq 1 } | ForEach-Object { $_.Key }) | Sort-Object) -join ', ')
+    if ($semProd.Count) { "  AVISO: produtos sem fator de caixa (caixas = 0): " + (($semProd.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join '; ') }
+    if ($semGer.Count) { "  AVISO: gerencias que nao estavam na base (ficam fora do filtro): " + (($semGer.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join '; ') }
+    $v = $nv; $r0 = 1; $c0 = 1; $nr = $n; $nc = 37; $last = $n
+  }
   for ($r = 2; $r -le $last; $r++) {
     $cr = C $r 7
     if (-not ($cr -is [double])) { continue }
@@ -104,14 +165,6 @@ try {
   "vendas_2026.csv: $($lines.Count) linhas, $dmin .. $dmax | " + (($tot.GetEnumerator() | ForEach-Object { "$($_.Key)=$([math]::Round($_.Value,2))" }) -join '; ')
   Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
   "devolucoes: $($devLines.Count)"
-
-  # classificação de produto e dados de cliente da base com integração, para completar a 8281
-  $prodInfo = @{}; $cliInfo = @{}
-  for ($r = 2; $r -le $last; $r++) {
-    $cp = C $r 15; if ($cp -is [double] -and -not $prodInfo.ContainsKey([int64]$cp)) { $prodInfo[[int64]$cp] = @{ marca = (C $r 25); categoria = (C $r 24); cond = "$(C $r 26)"; inno = "$(C $r 27)"; fator = (N (C $r 32)) } }
-    $cc = C $r 9; if ($cc -is [double] -and -not $cliInfo.ContainsKey([int64]$cc)) { $cid = "$(C $r 35)"; if (-not $cid -or $cid -eq '0') { $cid = "$(C $r 11)" }; $cliInfo[[int64]$cc] = @{ faixa = (C $r 23); cidade = $cid } }
-  }
-  $base.wb.Close($false)
 
   # ---- SEM integração: rotina 8281 (vendas por cliente e produto; cabeçalho com CODCLI, CODUSUR, PVENDA) ----
   # gera vendas_2026_sem.csv no mesmo formato de vendas_2026.csv; só aparece no painel interno

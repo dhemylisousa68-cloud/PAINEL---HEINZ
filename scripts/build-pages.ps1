@@ -70,6 +70,14 @@ foreach ($re in $tira) {
 }
 $vb = $vb.Replace('lises</b><small>3 abas</small>', 'lises</b><small>2 abas</small>')
 $vb = $vb.Replace('<b>Categorias</b><small>5 abas</small>', '<b>Categorias</b><small>4 abas</small>')  # Por categoria fica so no painel interno  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
-$vg = $head + $vb + "`n</body>`n</html>`n"
+# bases congeladas do executivo: cada CSV em dados\executivo substitui o de dados\ só no visao-geral.html
+# (para atualizar o executivo também, apague o arquivo de dados\executivo ou copie o novo para lá)
+$exec = @(Get-ChildItem (Join-Path $root 'dados\executivo') -Filter *.csv -ErrorAction SilentlyContinue)
+$headVg = $head
+if ($exec.Count) {
+  $mapa = ($exec | ForEach-Object { "$($_.BaseName): 'dados/executivo/$($_.Name)'" }) -join ', '
+  $headVg = $head.Replace('<script src="dash-runtime.js"></script>', "<script>window.KH_DADOS = { $mapa };</script>`n<script src=`"dash-runtime.js`"></script>")
+}
+$vg = $headVg + $vb + "`n</body>`n</html>`n"
 [IO.File]::WriteAllText((Join-Path $root 'visao-geral.html'), $vg, (New-Object Text.UTF8Encoding $false))
-"visao-geral.html gerado (sem Cidades e Devoluções)"
+"visao-geral.html gerado (sem Cidades e Devolucoes); bases do executivo: " + $(if ($exec.Count) { ($exec | ForEach-Object Name) -join ", " } else { "as mesmas do interno" })

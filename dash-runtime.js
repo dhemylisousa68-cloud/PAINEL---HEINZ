@@ -23,6 +23,8 @@
     vendas_2026_sem: 'dados/vendas_2026_sem.csv',
     produtos: 'dados/produtos.csv'
   };
+  // o link do executivo pode apontar algumas bases para outra pasta (dados/executivo), definida antes deste script
+  if (window.KH_DADOS) Object.keys(window.KH_DADOS).forEach(function (k) { DATASETS[k] = window.KH_DADOS[k]; });
 
   var calcs = {};
   var draws = {};
