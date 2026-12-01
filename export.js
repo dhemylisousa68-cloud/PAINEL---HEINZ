@@ -132,7 +132,7 @@
       let m;
       if ((m = t.match(/^([+-]?)\s*R\$\s*([+-]?)\s*(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/))) return { v: +((m[1] || m[2]) + m[3].replace(/\./g, '') + (m[4] || '').replace(',', '.')), z: m[4] ? '"R$" #,##0.00' : '"R$" #,##0' };
       if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?\s*%$/))) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')) / 100, z: m[3] ? '0.' + '0'.repeat(m[3].length - 1) + '%' : '0%' };
-      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?$/)) && !/^0\d/.test(m[2]) && m[2].length < 7) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')), z: m[3] ? '#,##0.' + '0'.repeat(m[3].length - 1) : '#,##0' };
+      if ((m = t.match(/^([+-]?)(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?$/)) && !/^0\d/.test(m[2]) && (m[2].includes('.') || m[2].length < 7)) return { v: +(m[1] + m[2].replace(/\./g, '') + (m[3] || '').replace(',', '.')), z: m[3] ? '#,##0.' + '0'.repeat(m[3].length - 1) : '#,##0' };
       return null;
     }
     const imgCache = new Map();
@@ -215,12 +215,19 @@
         else if (tx.runs.length) { xc.value = tx.runs[0].text; xc.font = tx.runs[0].font; }
         const s = getComputedStyle(cell);
         const ha = /center/.test(s.textAlign) ? 'center' : /right|end/.test(s.textAlign) ? 'right' : 'left';
+        // foto ao lado do texto (ex.: produtos do PBP): o texto começa depois da foto
+        let recuo = 0, aoLado = false;
+        if (imgs.length && tx.runs.length) {
+          const t0 = trechos(cell)[0], cr = cell.getBoundingClientRect(), ib = imgs[0].getBoundingClientRect();
+          if (t0 && ib.right <= t0.el.getBoundingClientRect().left + 2) { aoLado = true; recuo = Math.max(1, Math.round((t0.el.getBoundingClientRect().left - cr.left) / 9)); }
+        }
+        if (aoLado) xc.value = { richText: tx.runs.map((r, i) => ({ text: i === 0 ? r.text.replace(/^\n+/, '') : r.text, font: r.font })) };
         const fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fundo(cell, tabela) } };
         const border = { top: lado(s, 'Top'), left: sep || lado(s, 'Left'), bottom: lado(s, 'Bottom'), right: sep || lado(s, 'Right') };
         for (let a = 0; a < rs; a++) for (let b = 0; b < cs; b++) {
           const k = ws.getCell(r + a, c + b);
           k.fill = fill; k.border = border;
-          k.alignment = { horizontal: ha, vertical: imgs.length ? 'top' : 'middle', wrapText: true, indent: ha === 'left' ? 1 : 0 };
+          k.alignment = { horizontal: ha, vertical: imgs.length && !aoLado ? 'top' : 'middle', wrapText: true, indent: ha === 'left' ? (recuo || 1) : 0 };
         }
         imgs.forEach((img) => {
           const b = img.getBoundingClientRect();
@@ -496,7 +503,10 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     }
 
-    async function excel(sec) {
+    // mostra os dias do PBP durante a exportação (o botão − da tela só esconde na tela)
+    const comDias = async (fn) => { const c = document.querySelector('.kh-pbpcard.sem-dias'); if (c) c.classList.remove('sem-dias'); try { return await fn(); } finally { if (c) c.classList.add('sem-dias'); } };
+    async function excel(sec) { return comDias(() => excel0(sec)); }
+    async function excel0(sec) {
       await libs('xlsx');
       const wb = new window.ExcelJS.Workbook(), usados = new Set();
       wb.creator = 'Painel Kraft Heinz';
@@ -669,5 +679,5 @@
     }
 
     // chamado pelo botão da página (que baixa este arquivo no primeiro clique)
-    window.kh.exportar = (tipo, botao) => { if (tipo === 'fechamento') return fechamento(botao); const sec = abaAberta(); if (!sec) return Promise.resolve(); return tipo === 'pdf' ? pdf(sec) : excel(sec); };
+    window.kh.exportar = (tipo, botao) => { if (tipo === 'fechamento') return comDias(() => fechamento(botao)); const sec = abaAberta(); if (!sec) return Promise.resolve(); return tipo === 'pdf' ? pdf(sec) : excel(sec); };
   })();

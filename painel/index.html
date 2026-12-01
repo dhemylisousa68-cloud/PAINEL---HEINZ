@@ -3030,7 +3030,7 @@
   // Exportar a aba aberta (Excel e PDF): o código fica no arquivo export.js e só é baixado no primeiro clique
   (function () {
     let pronto = null;
-    const carregar = () => pronto || (pronto = fetch('/_blob/73d65914107f84bcdcbb12d73afdba7f', { cache: 'no-cache' })
+    const carregar = () => pronto || (pronto = fetch('/_blob/d5f70627db9d25e165c04d8ca5e58c98', { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error('não consegui baixar o exportador (' + r.status + ')'); return r.text(); })
       .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); if (!window.kh.exportar) throw new Error('o exportador não carregou'); })
       .catch((e) => { pronto = null; throw e; }));
