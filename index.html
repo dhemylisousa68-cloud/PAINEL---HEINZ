@@ -718,6 +718,10 @@
   .kh-px .kh-pct { min-width: 0; padding: 2px 6px; font-size: 10.5px; }
   .kh-jbp tr.tot th, .kh-jbp tr.tot td { background: #f1f5fb; font-weight: 800; border-top: 2px solid #163a63; }
   .kh-jbp + .kh-jbp, .kh-px-tw + .kh-px-tw { margin-top: 10px; }
+  .kh-jbp-geral .kh-cr-topo h3 { margin: 0 0 0 auto; }
+  .kh-jbp-geral-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+  .kh-jbp-geral-g .kh-px-tw + .kh-px-tw { margin-top: 0; }
+  .kh-jbpt { font-size: 12.5px; } .kh-jbpt th, .kh-jbpt td { padding: 7px 10px; }
   /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
   .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
@@ -1301,7 +1305,13 @@
       <section class="kh-page" id="jbp-2026" hidden>
         <h2 class="kh-page-t">JBP 2026</h2>
         <p class="kh-page-d">Plano de negócios conjunto: sell-out e positivação de cada categoria, mês a mês, com o total do ano.</p>
-        <article class="kh-card kh-pxcard"><h3 class="kh-card-t">Metas · sell-out</h3>
+        <article class="kh-card kh-pxcard kh-jbp-geral" id="jbp-geral">
+          <div class="kh-cr-topo"><img src="logos/kraft-heinz-hd.png?v=895ef9f5" alt="Kraft Heinz"><img src="logos/cabral-sousa.png?v=5a258c2d" alt="Cabral &amp; Sousa"><h3 class="kh-card-t" id="jbp-geral-t">Resultado geral do ano</h3></div>
+          <div class="kh-jbp-geral-g">
+            <div class="kh-tw kh-px-tw"><div data-source="pex_jbp" data-draw="jbp_total" data-kind="sellout"></div></div>
+            <div class="kh-tw kh-px-tw"><div data-source="pex_jbp" data-draw="jbp_total" data-kind="pos"></div></div>
+          </div>
+        </article>        <article class="kh-card kh-pxcard"><h3 class="kh-card-t">Metas · sell-out</h3>
           <div class="kh-tw kh-px-tw"><div data-source="pex_jbp" data-draw="jbp_quadro" data-kind="sellout" data-sem="1"></div></div>
           <div class="kh-tw kh-px-tw"><div data-source="pex_jbp" data-draw="jbp_quadro" data-kind="sellout" data-sem="2"></div></div>
         </article>
@@ -3300,7 +3310,7 @@
 </script>
 <script>
   (function () {
-    const { fInt, fBrl, fPct, ok, tone } = window.kh;
+    const { fInt, fBrl, fBrl2, fPct, ok, tone } = window.kh;
     const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const vazio = (host, d) => { host.replaceChildren(); if (d.status === 'ok' && d.data.length) return false; host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : 'Não foi possível carregar o histórico.')); return true; };
@@ -3351,6 +3361,29 @@
       resumo.appendChild(b);
     });
 
+    // JBP: resultado geral do ano (soma dos meses com dados), por categoria
+    dash.draw('jbp_total', (host) => {
+      const d = dash.data('pex_jbp');
+      if (vazio(host, d)) return;
+      const campo = host.dataset.kind === 'pos' ? 'pos' : 'sellout', f = campo === 'sellout' ? fBrl2 : fInt;
+      const CATS = [['heinz', 'Heinz'], ['condimentos', 'Condimentos'], ['hemmer', 'Hemmer'], ['quero', 'Quero'], ['inno', 'INNO'], ['total', 'Total']];
+      const ultMes = Math.max(...d.data.map((r) => r.mes)); const tit = document.getElementById('jbp-geral-t'); if (tit) tit.textContent = 'Resultado geral · janeiro a ' + MESES[ultMes - 1].toLowerCase();
+      const t = el('table', 'kh-px kh-jbp kh-jbpt'); t.setAttribute('data-row-key', 'categoria');
+      const th = el('thead'); const g = el('tr', 'g');
+      g.append(el('th', 'l', campo === 'pos' ? 'Metas · positivação' : 'Metas · sell-out'));
+      const x = el('th', 'sep', 'Total'); x.colSpan = 3; g.appendChild(x);
+      const h = el('tr'); ['Categoria', 'Meta', 'Real', '%'].forEach((n, i) => h.appendChild(el('th', i === 0 ? 'l' : i === 1 ? 'sep' : '', n)));
+      th.append(g, h); t.appendChild(th);
+      const tb = el('tbody');
+      CATS.forEach(([cat, nome]) => {
+        let meta = 0, real = 0; d.data.filter((r) => r.categoria === cat).forEach((r) => { meta += r['meta_' + campo]; real += r['real_' + campo]; });
+        const tr = el('tr', cat === 'total' ? 'tot' : ''); tr.setAttribute('data-key', cat);
+        tr.append(el('th', 'l', nome), el('td', 'sep', f(meta)), el('td', 'cur', f(real)), pct(meta, real));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      host.appendChild(t);
+    });
     dash.draw('jbp_quadro', (host) => {
       const d = dash.data('pex_jbp');
       if (vazio(host, d)) return;
