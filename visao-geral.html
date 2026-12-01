@@ -2990,12 +2990,12 @@
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     const vazio = (host, d) => { host.replaceChildren(); if (d.status === 'ok' && d.data.length) return false; host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : 'Não foi possível carregar o histórico.')); return true; };
     const pct = (meta, real) => { const c = el('td', 'pc'); const v = meta ? real / meta : null; const p = el('span', 'kh-pct', ok(v) ? fPct(v) : '—'); p.setAttribute('data-tone', tone(v)); c.appendChild(p); return c; };
-    const gap = (g, money) => { const c = el('td', 'gp', g == null ? '—' : (g > 0 ? '+' : g < 0 ? '−' : '') + (money ? fBrl(Math.abs(g)) : fInt(Math.abs(g)))); if (g != null) c.setAttribute('data-tone', g >= 0 ? 'ok' : 'bad'); return c; };
+    const gap = (g, money) => { const c = el('td', 'gp', g == null ? '—' : (g > 0 ? '+' : g < 0 ? '−' : '') + (money ? fBrl2(Math.abs(g)) : fInt(Math.abs(g)))); if (g != null) c.setAttribute('data-tone', g >= 0 ? 'ok' : 'bad'); return c; };
     const linhaVal = (r, campo) => (r ? [r['meta_' + campo], r['real_' + campo]] : null);
     // células de um bloco meta / real / % / gap (gap de cobertura só mostra o que falta, como na planilha)
     const bloco = (tr, v, money, cob, sep) => {
       if (!v) { ['', '', '', ''].forEach((_, i) => tr.appendChild(el('td', i === 0 && sep ? 'sep vazio' : 'vazio', '—'))); return; }
-      const [meta, real] = v; const f = money ? fBrl : fInt;
+      const [meta, real] = v; const f = money ? fBrl2 : fInt;
       tr.append(el('td', sep ? 'sep' : '', meta ? f(meta) : '—'), el('td', 'cur', f(real)), pct(meta, real), gap(meta ? (cob ? Math.min(0, Math.round(real) - Math.round(meta)) : real - meta) : null, money));
     };
 
@@ -3031,7 +3031,7 @@
         const tw = el('div', 'kh-tw kh-px-tw'); tw.appendChild(t); card.appendChild(tw);
         host.appendChild(card);
       });
-      const b = el('div', 'kh-px-gap'); b.append(el('small', null, 'Gap do ano · sell-out Kraft Heinz'), el('b', null, (gapAno < 0 ? '−' : '+') + fBrl(Math.abs(gapAno))));
+      const b = el('div', 'kh-px-gap'); b.append(el('small', null, 'Gap do ano · sell-out Kraft Heinz'), el('b', null, (gapAno < 0 ? '−' : '+') + fBrl2(Math.abs(gapAno))));
       b.setAttribute('data-tone', gapAno >= 0 ? 'ok' : 'bad');
       resumo.appendChild(b);
     });
@@ -3066,7 +3066,7 @@
       const sem = +host.dataset.sem || 1; const meses = sem === 1 ? [1, 2, 3, 4, 5, 6] : [7, 8, 9, 10, 11, 12];
       const CATS = [['heinz', 'Heinz'], ['condimentos', 'Condimentos'], ['hemmer', 'Hemmer'], ['quero', 'Quero'], ['inno', 'INNO'], ['total', 'Total']];
       const por = {}; d.data.forEach((r) => { por[r.categoria + '|' + r.mes] = r; });
-      const f = money ? fBrl : fInt;
+      const f = money ? fBrl2 : fInt;
       const t = el('table', 'kh-px kh-jbp'); t.setAttribute('data-row-key', 'categoria');
       const th = el('thead'); const g = el('tr', 'g'); g.appendChild(el('th', 'l', 'Categoria'));
       meses.forEach((m) => { const r = por['total|' + m]; const x = el('th', 'sep', MESES[m - 1] + (r && r.fonte === 'painel' ? ' · parcial' : '')); x.colSpan = 3; g.appendChild(x); });
