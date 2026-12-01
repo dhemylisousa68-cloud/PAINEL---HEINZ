@@ -655,7 +655,22 @@
   .kh-cp tr.prod td.l .kh-foto.cp.logo { height: 20px; width: 44px; margin-top: 12px; }
   .kh-cpi td.mk-condimentos { color: #1b7f3e; } .kh-cpi td.mk-inno { color: #8a5a00; } .kh-cpi td.mk-obrigatorio, .kh-cpi td.mk-obrigatorio_pe { color: #2f6fc0; }
   /* sombra leve em volta das fotos dos produtos, para destacar do fundo */
-  .kh-foto:not(.logo), .kh-pbp tbody th.prod img, .kh-msl thead tr.foto img.p, .kh-mixt thead tr.foto img { filter: drop-shadow(0 1px 1.5px rgba(16, 24, 40, .35)) drop-shadow(0 3px 6px rgba(16, 24, 40, .14)); }  /* exportar a aba aberta (Excel e PDF) */
+  .kh-foto:not(.logo), .kh-pbp tbody th.prod img, .kh-msl thead tr.foto img.p, .kh-mixt thead tr.foto img { filter: drop-shadow(0 1px 1.5px rgba(16, 24, 40, .35)) drop-shadow(0 3px 6px rgba(16, 24, 40, .14)); }  /* Análises: resumo do dia (vendas e positivação por dia e marca) */
+  .kh-rdcard { display: grid; gap: 8px; margin-bottom: 16px; }
+  .kh-rdcard .kh-chart { min-height: 270px; }
+  .kh-rd-tw { overflow-x: auto; max-height: none; }
+  .kh-rd { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .kh-rd th, .kh-rd td { padding: 5px 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid #eceef2; border-right: 1px solid #f1f2f5; }
+  .kh-rd thead th { background: #163a63; color: #fff; font-weight: 800; text-align: center; }
+  .kh-rd thead th:first-child { border-radius: 8px 0 0 0; } .kh-rd thead th:last-child { border-radius: 0 8px 0 0; }
+  .kh-rd th.l { text-align: left; position: sticky; left: 0; z-index: 1; padding-left: 8px; }
+  .kh-rd tbody th.l { background: #fff; font-weight: 800; color: #1d2433; }
+  .kh-rd-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .kh-rd td.zero { color: #c3c8d1; } .kh-rd td.neg { color: #c0392b; }
+  .kh-rd .tot { background: #eef4fc; font-weight: 800; color: #163a63; }
+  .kh-rd thead th.tot { background: #2f6fc0; color: #fff; }
+  .kh-rd tr.tot th.l, .kh-rd tr.tot td { background: #f1f5fb; font-weight: 800; border-top: 2px solid #163a63; }
+  /* exportar a aba aberta (Excel e PDF) */
   .kh-export { margin-left: auto; display: grid; gap: 4px; }
   .kh-export-t { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
   .kh-export .kh-seg-b { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; }
@@ -732,11 +747,12 @@
         <li>
           <button type="button" class="kh-item" data-group="g-analises" aria-expanded="false" aria-controls="g-analises">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg></span>
-            <span class="kh-txt"><b>Análises</b><small>2 abas</small></span>
+            <span class="kh-txt"><b>Análises</b><small>3 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-analises" hidden>
             <li><button type="button" class="kh-subitem" data-page="evolucao">Evolução do mês</button></li>
+            <li><button type="button" class="kh-subitem" data-page="resumo-dia">Resumo do dia</button></li>
             <li><button type="button" class="kh-subitem" data-page="ano-anterior">Ano anterior</button></li>
           </ul>
         </li>
@@ -751,7 +767,7 @@
           <h1 class="kh-hero-t"><span>PAINEL GERENCIAL</span><span class="kh-hero-sep" aria-hidden="true">—</span><img class="kh-logo-kh" src="logos/kraft-heinz-hd.png?v=895ef9f5" alt="Kraft Heinz"></h1>
           <div class="kh-fr" role="group" aria-label="Faturado e real do mês">
             <div class="kh-fr-i" id="chip-faturado"><span class="kh-fr-l"><i class="f"></i>Faturado</span><b id="chip-real-fat" data-draw="pv" data-source="kpis" data-field="faturado" data-row="0" data-fmt="brl">—</b></div>
-            <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real" data-row="0" data-fmt="brl">—</b></div>
+            <div class="kh-fr-i real" id="chip-real"><span class="kh-fr-l"><i class="r"></i>Real</span><b data-draw="pv" data-source="kpis" data-field="real_topo" data-row="0" data-fmt="brl">—</b></div>
           </div>
         </div>
         <p class="kh-strip"><span>Sell-out &amp; Cobertura</span><span>Mês: <b data-draw="mes" data-source="calendario" data-field="ultima_venda" data-row="0">—</b></span><span>Dia útil <b data-draw="pv" data-source="calendario" data-field="dias_decorridos" data-row="0" data-fmt="int">—</b> de <b data-draw="pv" data-source="calendario" data-field="dias_mes" data-row="0" data-fmt="int">—</b></span><span>Seleção: <b data-draw="selecao">—</b></span></p>
@@ -1090,6 +1106,24 @@
         </article>
       </section>
 
+      <section class="kh-page" id="resumo-dia" hidden>
+        <h2 class="kh-page-t">Resumo do dia</h2>
+        <p class="kh-page-d">Sell-out e positivação de cada dia do mês por marca (Heinz, Quero e Hemmer), como os resumos diários da planilha.</p>
+        <article class="kh-card kh-rdcard" id="card-resumo-vendas">
+          <h3 class="kh-card-t">Resumo de vendas por dia</h3>
+          <ul class="kh-legend"><li><span class="kh-sw" style="background:#1f4e8c"></span>Heinz</li><li><span class="kh-sw" style="background:#1b7f3e"></span>Quero</li><li><span class="kh-sw" style="background:#c8102e"></span>Hemmer</li></ul>
+          <div class="kh-chart" data-source="resumo_dia" data-draw="c_resumo_dia" data-kind="vendas"></div>
+          <div class="kh-tw kh-rd-tw"><div data-source="resumo_dia" data-draw="t_resumo_dia" data-kind="vendas"></div></div>
+        </article>
+        <article class="kh-card kh-rdcard" id="card-resumo-pos">
+          <h3 class="kh-card-t">Resumo de positivação por dia</h3>
+          <ul class="kh-legend"><li><span class="kh-sw" style="background:#1f4e8c"></span>Heinz</li><li><span class="kh-sw" style="background:#1b7f3e"></span>Quero</li><li><span class="kh-sw" style="background:#c8102e"></span>Hemmer</li></ul>
+          <div class="kh-chart" data-source="resumo_dia" data-draw="c_resumo_dia" data-kind="pos"></div>
+          <div class="kh-tw kh-rd-tw"><div data-source="resumo_dia" data-draw="t_resumo_dia" data-kind="pos"></div></div>
+        </article>
+        <p class="kh-note">Só linhas com FILTRO GERÊNCIA = 1, com os filtros de gerência e equipe. Sell-out = faturado + a faturar − devolução (no mês fechado, só o faturado). Positivação = clientes distintos com quantidade maior que zero no dia; na coluna Mês, cada cliente conta uma vez no mês, por isso não é a soma dos dias.</p>
+      </section>
+
       <section class="kh-page" id="ano-anterior" hidden>
         <h2 class="kh-page-t">Ano anterior</h2>
         <p class="kh-page-d">Sell-out por categoria no mês atual comparado com a base do ano anterior (aba 2025 da planilha).</p>
@@ -1158,23 +1192,21 @@
 
 <script>
   // Base de vendas do mês que todos os cálculos usam.
-  // Fechamento: quando o mês da base já terminou, os pedidos "a faturar" (A_FATURAR) não entram mais;
-  // o que não foi faturado no mês não conta, e o Real fica igual ao Faturado, como na planilha.
-  window.kh.fechaMes = (rows) => {
+  // Fechamento: quando o mês da base já terminou, o "Real" do topo mostra só o faturado (Real = Faturado, como na planilha).
+  // O resto do painel continua com o total vendido (faturado + a faturar − devolução).
+  window.kh.mesFechado = (rows) => {
     let ult = '';
     rows.forEach((r) => { if (r.data > ult) ult = r.data; });
-    if (!ult) return rows;
+    if (!ult) return false;
     const [a, m] = ult.split('-').map(Number);
-    const fimMes = new Date(a, m, 1); // primeiro dia do mês seguinte
-    return new Date() >= fimMes ? rows.filter((r) => r.origem !== 'A_FATURAR') : rows;
-  };
-  
+    return new Date() >= new Date(a, m, 1);
+  };  
   
   dash.calc('vendas_mes', {
     title: 'Vendas do mês',
-    description: 'Base da rotina 8401. Com o mês já encerrado, os pedidos a faturar saem (fechamento: Real = Faturado).',
+    description: 'Base da rotina 8401.',
     inputs: ['vendas_2026'],
-    fn: (com) => window.kh.fechaMes(com)
+    fn: (com) => com
   });
   
 
@@ -1217,7 +1249,8 @@
       const real = soma(v, 'valor_real'), meta = soma(m, 'meta_sellout'), real25 = soma(a, 'valor_real'), faturado = soma(v.filter((r) => r.origem !== 'A_FATURAR'), 'valor_real'), bruto = soma(v, 'valor_vendido');
       const pos = clientes(v), pos_meta = Math.round(soma(m, 'meta_pos')), pos25 = clientes(a), devol = soma(dv, 'valor');
       const tendencia = real / cal.dias_decorridos * cal.dias_mes;
-      return [{ faturado, real, meta, pct: meta ? real / meta : null, tendencia, tend_pct: meta ? tendencia / meta : null, pos, pos_meta, pos_pct: pos_meta ? pos / pos_meta : null,
+      const real_topo = window.kh.mesFechado(v) ? faturado : real; // chip Real do topo: no mês fechado, igual ao faturado
+      return [{ faturado, real, real_topo, meta, pct: meta ? real / meta : null, tendencia, tend_pct: meta ? tendencia / meta : null, pos, pos_meta, pos_pct: pos_meta ? pos / pos_meta : null,
         real_2025: real25, cresc: real25 ? real / real25 - 1 : null, pos_2025: pos25, devolucao: devol, devol_pct: bruto ? devol / bruto : null }];
     }
   });
@@ -1335,6 +1368,44 @@
         return { cab, rcas };
       }).sort((a, b) => (b.cab.pct ?? -1) - (a.cab.pct ?? -1) || b.cab.real - a.cab.real);
       return blocos.flatMap((b) => [b.cab, ...b.rcas]);
+    }
+  });
+
+  dash.calc('resumo_dia', {
+    title: 'Resumo de vendas e positivação por dia',
+    description: 'Para cada dia do mês e cada marca (Heinz, Quero, Hemmer): sell-out (faturado + a faturar − devolução; no mês fechado, só o faturado) e clientes positivados (clientes distintos com quantidade maior que zero), só linhas com FILTRO GERÊNCIA = 1, com os filtros de gerência e equipe. A linha dia = 0 traz o total do mês (positivação: clientes distintos no mês).',
+    inputs: ['vendas_mes'],
+    fn: (vendas) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const v = vendas.filter((r) => r.filtro_gerencia === '1' && (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor));
+      let ult = '';
+      v.forEach((r) => { if (r.data > ult) ult = r.data; });
+      if (!ult) return [];
+      const [a, m] = ult.split('-').map(Number);
+      const nd = new Date(a, m, 0).getDate();
+      const MARCAS = ['heinz', 'quero', 'hemmer'];
+      const linha = (rows, dia, data) => {
+        const o = { dia, data };
+        let vt = 0; const ct = new Set();
+        MARCAS.forEach((mk) => {
+          const s = rows.filter((r) => String(r.marca).toLowerCase() === mk);
+          const val = s.reduce((t, r) => t + (+r.valor_real || 0), 0);
+          const cli = new Set(s.filter((r) => +r.qtd > 0).map((r) => r.cod_cliente));
+          o['v_' + mk] = val; o['p_' + mk] = cli.size;
+          vt += val; cli.forEach((c) => ct.add(c));
+        });
+        // total: todas as linhas do dia (inclusive produto ainda sem marca na base)
+        o.v_total = rows.reduce((t, r) => t + (+r.valor_real || 0), 0); o.p_total = new Set(rows.filter((r) => +r.qtd > 0).map((r) => r.cod_cliente)).size;
+        return o;
+      };
+      const porDia = d3.group(v, (r) => r.data);
+      const out = [];
+      for (let d = 1; d <= nd; d++) {
+        const ds = a + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        out.push(linha(porDia.get(ds) || [], d, ds));
+      }
+      out.push(linha(v, 0, 'mes'));
+      return out;
     }
   });
 
@@ -1701,6 +1772,79 @@
           tip.show([[fmt.date(r.data), ''], ['No dia', fBrl(r.dia)], ['Acumulado', fBrl(r.acumulado)], ['Ritmo da meta', fBrl(r.ritmo_meta)]], cx, cy);
         })
         .on('pointerleave', () => { focus.style('display', 'none'); tip.hide(); });
+    });
+
+    // Resumo do dia: vendas e positivação por dia e marca (barras agrupadas + tabela)
+    const RD_MARCAS = [['heinz', 'Heinz', '#1f4e8c'], ['quero', 'Quero', '#1b7f3e'], ['hemmer', 'Hemmer', '#c8102e']];
+    dash.draw('c_resumo_dia', (el) => {
+      const d = dash.data('resumo_dia');
+      if (!chartState(el, d)) return;
+      const rows = d.data.filter((r) => r.dia > 0);
+      el.replaceChildren();
+      const pos = el.dataset.kind === 'pos';
+      const k = (mk) => (pos ? 'p_' : 'v_') + mk;
+      const fy = pos ? (x) => fInt(x) : brlAxis;
+      const W = el.clientWidth || 900, H = 270;
+      const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', pos ? 'Barras de clientes positivados por dia e marca' : 'Barras de sell-out por dia e marca');
+      const vals = rows.flatMap((r) => RD_MARCAS.map(([mk]) => r[k(mk)]));
+      const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), (d3.max(vals) || 1) * 1.08]).nice().range([H - 24, 10]);
+      const yTicks = y.ticks(5);
+      const probe = svg.append('text').text(fy(yTicks[yTicks.length - 1]));
+      const lw = probe.node().getComputedTextLength() || 40; probe.remove();
+      const m = { l: lw + 10, r: 6 };
+      const x = d3.scaleBand().domain(rows.map((r) => r.dia)).range([m.l, W - m.r]).paddingInner(0.2).paddingOuter(0.05);
+      const xi = d3.scaleBand().domain(RD_MARCAS.map((q) => q[0])).range([0, x.bandwidth()]).padding(0.08);
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yTicks).tickFormat(fy).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - 24})`).call(d3.axisBottom(x).tickSizeOuter(0).tickFormat((dd) => dd));
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#98a2b3');
+      const g = svg.append('g');
+      rows.forEach((r) => {
+        const gx = g.append('g').attr('transform', `translate(${x(r.dia)},0)`);
+        RD_MARCAS.forEach(([mk, , cor]) => {
+          const val = r[k(mk)] || 0;
+          gx.append('rect').attr('x', xi(mk)).attr('width', xi.bandwidth()).attr('y', Math.min(y(val), y(0))).attr('height', Math.max(val ? 1 : 0, Math.abs(y(val) - y(0)))).attr('fill', cor).attr('rx', 1.5);
+        });
+      });
+      const tip = tooltip(el);
+      const hl = svg.append('rect').attr('y', 10).attr('height', H - 34).attr('fill', 'rgba(31,59,110,.07)').style('display', 'none');
+      svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r).attr('height', H - 24).attr('fill', 'transparent')
+        .on('pointermove', (ev) => {
+          const [px] = d3.pointer(ev);
+          const i = Math.max(0, Math.min(rows.length - 1, Math.floor((px - m.l) / ((W - m.l - m.r) / rows.length))));
+          const r = rows[i];
+          hl.style('display', null).attr('x', x(r.dia) - 2).attr('width', x.bandwidth() + 4);
+          const [cx, cy] = d3.pointer(ev, el);
+          const f = pos ? (q) => fInt(q) + ' clientes' : fBrl;
+          tip.show([[fmt.date(r.data), ''], ...RD_MARCAS.map(([mk, nome]) => [nome, f(r[k(mk)] || 0)]), ['Total', f(r[(pos ? 'p_' : 'v_') + 'total'] || 0)]], cx, cy);
+        })
+        .on('pointerleave', () => { hl.style('display', 'none'); tip.hide(); });
+    });
+    dash.draw('t_resumo_dia', (host) => {
+      const d = dash.data('resumo_dia');
+      host.replaceChildren();
+      if (d.status !== 'ok' || !d.data.length) return;
+      const pos = host.dataset.kind === 'pos';
+      const dias = d.data.filter((r) => r.dia > 0), mes = d.data.find((r) => r.dia === 0) || {};
+      const f = (x) => (pos ? (x ? fInt(x) : '0') : (x ? fBrl(x) : 'R$ 0'));
+      const t = document.createElement('table'); t.className = 'kh-rd'; t.setAttribute('data-row-key', 'marca');
+      const th = document.createElement('thead'); const hr = document.createElement('tr');
+      const c0 = document.createElement('th'); c0.className = 'l'; c0.textContent = pos ? 'Positivação' : 'Sell-out'; hr.appendChild(c0);
+      dias.forEach((r) => { const c = document.createElement('th'); c.textContent = r.dia; hr.appendChild(c); });
+      const ct = document.createElement('th'); ct.className = 'tot'; ct.textContent = pos ? 'Mês (clientes)' : 'Mês'; hr.appendChild(ct);
+      th.appendChild(hr); t.appendChild(th);
+      const tb = document.createElement('tbody');
+      [...RD_MARCAS, ['total', 'Total', '#1d2433']].forEach(([mk, nome, cor]) => {
+        const tr = document.createElement('tr'); if (mk === 'total') tr.className = 'tot'; tr.setAttribute('data-key', mk);
+        const c = document.createElement('th'); c.className = 'l';
+        if (mk !== 'total') { const sw = document.createElement('span'); sw.className = 'kh-rd-sw'; sw.style.background = cor; c.appendChild(sw); }
+        c.appendChild(document.createTextNode(nome)); tr.appendChild(c);
+        dias.forEach((r) => { const x = r[(pos ? 'p_' : 'v_') + mk] || 0; const td = document.createElement('td'); td.textContent = f(x); if (!x) td.className = 'zero'; else if (x < 0) td.className = 'neg'; tr.appendChild(td); });
+        const tt = document.createElement('td'); tt.className = 'tot'; tt.textContent = f(mes[(pos ? 'p_' : 'v_') + mk] || 0); tr.appendChild(tt);
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb);
+      host.appendChild(t);
     });
 
     dash.draw('c_mix', (el) => {
