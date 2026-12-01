@@ -1158,13 +1158,23 @@
 
 <script>
   // Base de vendas do mês que todos os cálculos usam.
+  // Fechamento: quando o mês da base já terminou, os pedidos "a faturar" (A_FATURAR) não entram mais;
+  // o que não foi faturado no mês não conta, e o Real fica igual ao Faturado, como na planilha.
+  window.kh.fechaMes = (rows) => {
+    let ult = '';
+    rows.forEach((r) => { if (r.data > ult) ult = r.data; });
+    if (!ult) return rows;
+    const [a, m] = ult.split('-').map(Number);
+    const fimMes = new Date(a, m, 1); // primeiro dia do mês seguinte
+    return new Date() >= fimMes ? rows.filter((r) => r.origem !== 'A_FATURAR') : rows;
+  };
   
   
   dash.calc('vendas_mes', {
     title: 'Vendas do mês',
-    description: 'Base da rotina 8401.',
+    description: 'Base da rotina 8401. Com o mês já encerrado, os pedidos a faturar saem (fechamento: Real = Faturado).',
     inputs: ['vendas_2026'],
-    fn: (com) => com
+    fn: (com) => window.kh.fechaMes(com)
   });
   
 
