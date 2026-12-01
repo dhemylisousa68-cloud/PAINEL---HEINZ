@@ -165,8 +165,8 @@
     };
 
     // soCab: só o cabeçalho da tabela (as linhas vêm dos dados, ex.: MSL com todos os clientes); devolve a 1ª linha livre
-    function folhaTabela(wb, ws, sec, tabela, soCab) {
-      const OFF = topoPlanilha(wb, ws, sec);
+    function folhaTabela(wb, ws, sec, tabela, soCab, inicio) {
+      const OFF = inicio ? inicio - 1 : topoPlanilha(wb, ws, sec);
       const nCab = tabela.tHead ? tabela.tHead.rows.length : 1;
       const linhas = Array.from(tabela.rows).slice(0, soCab ? nCab : undefined).filter((tr) => tr.getClientRects().length && !tr.classList.contains('kh-nexp')); // linhas fechadas e linha de filtros (ex.: produtos de categoria recolhida) ficam fora
       // grade com rowspan/colspan
@@ -192,7 +192,7 @@
         const w = l.cell.getBoundingClientRect().width;
         falta.forEach((i) => { colPx[i] = Math.max(30, (w - tem) / falta.length); });
       });
-      colPx.forEach((px, i) => { ws.getColumn(i + 1).width = Math.max(3, (px || 80) / 7); });
+      colPx.forEach((px, i) => { const col = ws.getColumn(i + 1), w = Math.max(3, (px || 80) / 7 + 1); col.width = inicio && col.width ? Math.max(col.width, w) : w; });
       const rowPx = linhas.map((tr) => Math.max(12, tr.getBoundingClientRect().height));
       rowPx.forEach((px, ri) => { ws.getRow(OFF + ri + 1).height = px * 0.75; });
       const xOff = (dx) => { let i = 0; while (i < ncol - 1 && dx >= colPx[i]) { dx -= colPx[i]; i++; } return { nativeCol: i, nativeColOff: Math.round(Math.max(0, dx) * EMU) }; };
@@ -227,7 +227,7 @@
           ws.addImage(id, { tl: { ...x, ...y }, ext: { width: b.width, height: b.height }, editAs: 'oneCell' });
         });
       });
-      ajustePagina(ws, OFF + nCab);
+      if (!inicio) ajustePagina(ws, OFF + nCab);
       return { linha: OFF + linhas.length + 1, ncol };
     }
 
@@ -519,6 +519,114 @@
       baixar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), arquivo(sec, 'xlsx'));
     }
 
+
+    // ---------- Fechamento do mês: um Excel com as abas da planilha de fechamento ----------
+    const PROPS_SVG = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'letter-spacing', 'paint-order', 'visibility'];
+    // gráfico (svg) da tela -> png, sem cortar rótulos que passam da borda
+    const svgPng = (wb, svg) => new Promise((ok) => {
+      const r = svg.getBoundingClientRect();
+      const vb0 = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: r.width, height: r.height };
+      const k = r.width / vb0.width;
+      let bb; try { bb = svg.getBBox(); } catch (e) { bb = vb0; }
+      const x0 = Math.min(vb0.x, bb.x - 3), y0 = Math.min(vb0.y, bb.y - 3), x1 = Math.max(vb0.x + vb0.width, bb.x + bb.width + 3), y1 = Math.max(vb0.y + vb0.height, bb.y + bb.height + 3);
+      const cl = svg.cloneNode(true);
+      const a = [svg, ...svg.querySelectorAll('*')], b = [cl, ...cl.querySelectorAll('*')];
+      a.forEach((e, i) => { const cs = getComputedStyle(e); b[i].setAttribute('style', PROPS_SVG.map((p) => p + ':' + cs.getPropertyValue(p)).join(';') + (cs.display === 'none' ? ';display:none' : '')); });
+      const W = (x1 - x0) * k, H = (y1 - y0) * k;
+      cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); cl.setAttribute('viewBox', [x0, y0, x1 - x0, y1 - y0].join(' ')); cl.setAttribute('width', W); cl.setAttribute('height', H);
+      cl.style.fontFamily = getComputedStyle(svg).fontFamily;
+      const im = new Image();
+      im.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(W * 2); c.height = Math.round(H * 2); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); ok({ id: wb.addImage({ base64: c.toDataURL('image/png'), extension: 'png' }), w: W, h: H }); };
+      im.onerror = () => ok(null);
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(cl));
+    });
+    // aba inteira numa folha: título de cada quadro, gráficos (imagem) e tabelas, um embaixo do outro
+    async function folhaPagina(wb, ws, sec) {
+      let linha = topoPlanilha(wb, ws, sec) + 1, ultTitulo = '', primeira = true;
+      const visivel = (n) => !n.closest('[hidden]') && n.getClientRects().length;
+      const itens = Array.from(sec.querySelectorAll('.kh-chart svg, table')).filter((n) => visivel(n) && !(n.tagName === 'svg' && n.closest('table')) && !n.closest('.kh-msl-kpis'));
+      for (const n of itens) {
+        const card = n.closest('.kh-card, article');
+        const titulo = txt(card && card.querySelector('.kh-card-t, .kh-px-q, h3'));
+        if (titulo && titulo !== ultTitulo) {
+          const c = ws.getCell(linha, 1); c.value = titulo; c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: NAVY } };
+          ws.getRow(linha).height = 20; linha += 1; ultTitulo = titulo;
+        }
+        if (n.tagName.toLowerCase() === 'svg') {
+          const img = await svgPng(wb, n);
+          if (!img) continue;
+          ws.addImage(img.id, { tl: { nativeCol: 0, nativeColOff: 4 * EMU, nativeRow: linha - 1, nativeRowOff: 4 * EMU }, ext: { width: img.w, height: img.h }, editAs: 'oneCell' });
+          linha += Math.ceil((img.h + 8) / 20) + 1;
+        } else {
+          const r = folhaTabela(wb, ws, sec, n, false, linha);
+          if (primeira) { ws.views = [{ showGridLines: false }]; primeira = false; }
+          linha = r.linha + 1;
+        }
+      }
+      ws.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
+      return itens.length > 0;
+    }
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const quadros = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    async function irPara(id, visao) {
+      const b = document.querySelector('.kh-subitem[data-page="' + id + '"], .kh-item[data-page="' + id + '"], [data-page="' + id + '"]');
+      if (b) b.click();
+      if (visao) { const v = document.querySelector('[data-mix-view="' + visao + '"]'); if (v) v.click(); }
+      await quadros(); await espera(350);
+      // espera as imagens da aba carregarem (as fotos entram no Excel)
+      const sec = document.getElementById(id);
+      const imgs = sec ? Array.from(sec.querySelectorAll('img')).filter((i) => !i.complete) : [];
+      await Promise.race([Promise.all(imgs.map((i) => new Promise((ok) => { i.onload = i.onerror = ok; }))), espera(4000)]);
+      return sec;
+    }
+    const FECHAMENTO = [
+      ['PAINEL GERENCIAL - HEINZ', 'visao-geral', 'painel'],
+      ['DASHBOARD', 'cat-geral'],
+      ['PBP', 'cat-pbp'],
+      ['VERSUS ANO ANTERIOR', 'ano-anterior'],
+      ['MIX OBRIGATORIO SUP INNO', 'cat-mix-inno', '', 'mix-inno-sup'],
+      ['MIX OBRIGATORIO INNO RCA', 'cat-mix-inno', '', 'mix-inno-rca'],
+      ['MIX OBRIGATORIO RCA', 'cat-mix-obrig', '', 'mix-obrig-rca'],
+      ['MIX OBRIGATORIO SUP', 'cat-mix-obrig', '', 'mix-obrig-sup'],
+      ['RANKING RCA', 'ranking-pex'],
+      ['RESUMO CATEGORIA', 'resumo-categoria'],
+      ['PEX 2026', 'pex-2026'],
+      ['JBP 2026', 'jbp-2026'],
+      ['VENDA DIA GRAFICO', 'resumo-dia'],
+      ['MIX OBRIGATORIO', 'msl-cliente', 'msl', '', 'mslExport'],
+      ['MIX OBRIGATORIO INNO', 'msl-inno', 'msl', '', 'mslInnoExport'],
+      ['MIX OBRIGATORIO TOP CONTAS', 'msl-top', 'msl', '', 'mslTopExport']
+    ];
+    async function fechamento(botao) {
+      await libs('xlsx');
+      const volta = abaAberta(), voltaId = volta ? volta.id : 'visao-geral';
+      const visoes = Array.from(document.querySelectorAll('[data-mix-view][aria-pressed="true"]')).map((b) => b.dataset.mixView);
+      const wb = new window.ExcelJS.Workbook(), usados = new Set(), faltou = [];
+      wb.creator = 'Painel Kraft Heinz';
+      imgCache.clear();
+      try {
+        for (let i = 0; i < FECHAMENTO.length; i++) {
+          const [nome, id, modo, visao, exp] = FECHAMENTO[i];
+          if (botao) botao.lastChild.textContent = 'Gerando ' + (i + 1) + '/' + FECHAMENTO.length + '…';
+          const sec = await irPara(id, visao);
+          if (!sec) { faltou.push(nome); continue; }
+          const ws = wb.addWorksheet(nomeFolha(nome, usados));
+          let ok = true;
+          if (modo === 'painel') await folhaVisaoGeral(wb, ws, sec);
+          else if (modo === 'msl') ok = folhaMsl(wb, ws, sec, window.kh[exp]);
+          else ok = await folhaPagina(wb, ws, sec);
+          if (!ok) faltou.push(nome);
+        }
+      } finally {
+        visoes.forEach((v) => { const b = document.querySelector('[data-mix-view="' + v + '"]'); if (b) b.click(); });
+        const b = document.querySelector('[data-page="' + voltaId + '"]'); if (b) b.click();
+      }
+      const mes = txt(document.querySelector('.kh-strip [data-draw="mes"]')) || hoje();
+      const buf = await wb.xlsx.writeBuffer();
+      baixar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), ('Fechamento Kraft Heinz - ' + mes).replace(/[\\/:*?"<>|]+/g, '-') + '.xlsx');
+      if (faltou.length) alert('Fechamento gerado. Sem dados para: ' + faltou.join(', ') + '.');
+    }
+
     // ---------- PDF ----------
     async function pdf(sec) {
       await libs('pdf');
@@ -548,5 +656,5 @@
     }
 
     // chamado pelo botão da página (que baixa este arquivo no primeiro clique)
-    window.kh.exportar = (tipo) => { const sec = abaAberta(); if (!sec) return Promise.resolve(); return tipo === 'pdf' ? pdf(sec) : excel(sec); };
+    window.kh.exportar = (tipo, botao) => { if (tipo === 'fechamento') return fechamento(botao); const sec = abaAberta(); if (!sec) return Promise.resolve(); return tipo === 'pdf' ? pdf(sec) : excel(sec); };
   })();
