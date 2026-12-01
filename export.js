@@ -53,6 +53,13 @@
           .concat(m.skus.map(([cod, nome]) => C('s_' + cod, cod + ' ' + nome, 'int')))
           .concat([C('total_obgt', 'Total INNO', 'int'), C('mix', 'Mix (SKUs no mês)', 'int'), C('status', 'Status')]);
         return [['Dados completos', m.rows, cols]];
+      },
+      'msl-top': () => {
+        const m = window.kh.mslTopExport ? window.kh.mslTopExport() : { rows: [], skus: [] };
+        const cols = [C('cod_cliente', 'Cód. cliente'), C('cliente', 'Cliente'), C('cnpj', 'CNPJ'), C('cidade', 'Cidade'), C('endereco', 'Endereço'), C('ramo', 'Ramo'), C('cod_rca', 'Cód. RCA'), C('rca', 'RCA'), C('supervisor', 'Supervisão'), C('gerente', 'Gerência')]
+          .concat(m.skus.map(([cod, nome]) => C('s_' + cod, cod + ' ' + nome, 'int')))
+          .concat([C('total_obgt', 'Total OBGT', 'int'), C('mix', 'Mix (SKUs no mês)', 'int'), C('status', 'Status')]);
+        return [['Dados completos', m.rows, cols]];
       }
     };
     const dataBr = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : s);
@@ -492,7 +499,7 @@
       wb.creator = 'Painel Kraft Heinz';
       imgCache.clear();
       if (sec.id === 'visao-geral') await folhaVisaoGeral(wb, wb.addWorksheet(nomeFolha('Painel', usados)), sec);
-      const mslAba = { 'msl-cliente': ['MSL por cliente', window.kh.mslExport], 'msl-inno': ['Mix INNO por cliente', window.kh.mslInnoExport] }[sec.id];
+      const mslAba = { 'msl-cliente': ['MSL por cliente', window.kh.mslExport], 'msl-inno': ['Mix INNO por cliente', window.kh.mslInnoExport], 'msl-top': ['Mix top contas por cliente', window.kh.mslTopExport] }[sec.id];
       if (mslAba) { const ws = wb.addWorksheet(nomeFolha(mslAba[0], usados)); if (!folhaMsl(wb, ws, sec, mslAba[1])) { wb.removeWorksheet(ws.id); usados.delete(mslAba[0].toLowerCase()); } }
       if (DADOS[sec.id]) {
         DADOS[sec.id]().forEach(([nome, fonte, cols]) => {

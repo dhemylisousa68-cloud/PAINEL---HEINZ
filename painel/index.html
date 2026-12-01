@@ -457,7 +457,7 @@
   .kh-msl thead tr.foto th.l span { display: block; margin-top: 6px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #667085; }
   .kh-msl thead tr.foto img.p { height: 46px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
   .kh-msl thead tr.foto .grp { display: inline-block; margin-bottom: 4px; padding: 1px 5px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; }
-  .kh-msl .grp.g-cond { background: #e3f4e8; color: #1b7f3e; } .kh-msl .grp.g-ob-heinz { background: #fdecee; color: #c0392b; } .kh-msl .grp.g-inno { background: #fff3dc; color: #8a5a00; } .grp.g-vazio { visibility: hidden; } .kh-msl .grp.g-ob-quero { background: #ece9fb; color: #5b45b0; }
+  .kh-msl .grp.g-cond { background: #e3f4e8; color: #1b7f3e; } .kh-msl .grp.g-ob-heinz { background: #fdecee; color: #c0392b; } .kh-msl .grp.g-inno { background: #fff3dc; color: #8a5a00; } .grp.g-vazio { visibility: hidden; } .kh-msl thead tr.foto img.p.logo { height: 22px; opacity: .55; filter: none; margin: 12px auto; } .kh-msl .grp.g-ob-quero { background: #ece9fb; color: #5b45b0; }
   .kh-msl thead tr.foto small.cod { display: block; margin-top: 3px; font-size: 9px; color: #98a2b3; font-weight: 600; }
   .kh-msl thead tr.foto th.tot-grande { background: #2f6fc0; color: #fff; border-radius: 12px 12px 0 0; vertical-align: middle; }
   .kh-msl thead tr.foto th.tot-grande small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
@@ -762,7 +762,7 @@
         <li>
           <button type="button" class="kh-item" data-group="g-oportunidades" aria-expanded="false" aria-controls="g-oportunidades">
             <span class="kh-ico v"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
-            <span class="kh-txt"><b>Oportunidades</b><small>5 abas</small></span>
+            <span class="kh-txt"><b>Oportunidades</b><small>6 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-oportunidades" hidden>
@@ -771,6 +771,7 @@
             <li><button type="button" class="kh-subitem" data-page="mix-obrigatorio">Mix obrigatório</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-cliente">MSL por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-inno">Mix INNO por cliente</button></li>
+            <li><button type="button" class="kh-subitem" data-page="msl-top">Mix top contas por cliente</button></li>
           </ul>
         </li>
         <li>
@@ -1211,6 +1212,21 @@
           <div class="kh-tw"><div data-source="msl_inno" data-draw="msli_board"></div></div>
         </article>
         <p class="kh-note">Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total INNO = soma dos 11 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Calculado com a base do mês (FILTRO GERÊNCIA = 1), na mesma regra da aba MIX OBRIGATORIO INNO; a carteira de clientes vem da aba MIX OBRIGATORIO.</p>
+      </section>
+
+      <section class="kh-page" id="msl-top" hidden>
+        <h2 class="kh-page-t">Mix obrigatório top contas</h2>
+        <p class="kh-page-d">Os 10 SKUs do mix obrigatório das top contas, cliente a cliente: o que cada top conta já comprou no mês e o que falta. A lista começa por quem compra Kraft mas nenhum SKU do mix, depois quem já tem parte do mix, e por último quem não comprou nada.</p>
+        <div class="kh-msl-kpis" data-source="msl_top" data-draw="mslt_kpis"></div>
+        <div class="kh-msl-filtros">
+          <label>RCA<select class="dash-select" id="mslt-rca" aria-label="Filtrar por RCA"><option value="">Todos os RCAs</option></select></label>
+          <label>Buscar cliente<input type="search" class="kh-msl-busca" id="mslt-busca" placeholder="Nome, código, CNPJ ou cidade"></label>
+          <p class="kh-msl-info" id="mslt-info"></p>
+        </div>
+        <article class="kh-card kh-mslcard">
+          <div class="kh-tw"><div data-source="msl_top" data-draw="mslt_board"></div></div>
+        </article>
+        <p class="kh-note">Clientes: a lista de top contas. Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total OBGT = soma dos 10 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Base do mês com FILTRO GERÊNCIA = 1, na regra da aba MIX OBRIGATORIO TOP CONTAS (lá a Mostarda Heinz 255 g aparece duas vezes; aqui conta uma vez só).</p>
       </section>
 
       <section class="kh-page" id="evolucao" hidden>
@@ -2776,12 +2792,18 @@
 </script>
 <script>
   // MSL por cliente (8 SKUs obrigatórios) e Mix INNO por cliente (12 SKUs INNO): mesma regra, outra lista de SKUs
-  const calcMsl = (nome, titulo, SKUS, rot) => dash.calc(nome, {
+  const calcMsl = (nome, titulo, SKUS, rot, top) => dash.calc(nome, {
     title: titulo,
     description: 'Clientes da aba MIX OBRIGATORIO com a compra de cada SKU da lista no mês (linhas da base com FILTRO GERÊNCIA = 1), o total, o mix do cliente (produtos diferentes) e o status (KRAFT X ' + rot + '). Ordem: apenas Kraft, mix + Kraft, apenas ' + rot + ', a positivar; dentro de cada status, pelo mix do cliente.',
-    inputs: ['mix_obrigatorio', 'vendas_mes'],
-    fn: (carteira, vendas) => {
+    inputs: top ? ['mix_obrigatorio', 'vendas_mes', 'top_contas'] : ['mix_obrigatorio', 'vendas_mes'],
+    fn: (carteira, vendas, topContas) => {
       const ORDEM = { 'APENAS KRAFT': 0, 'MIX + KRAFT': 1, ['APENAS ' + rot]: 2, 'A POSITIVAR': 3 };
+      // top contas: a carteira são os clientes da lista de top contas (dados da carteira quando o cliente está nela; senão, da própria lista e a cidade das vendas)
+      if (topContas) {
+        const cart = new Map(carteira.map((r) => [r.cod_cliente, r]));
+        const cid = new Map(); vendas.forEach((r) => { if (r.cidade && !cid.has(r.cod_cliente)) cid.set(r.cod_cliente, r.cidade); });
+        carteira = topContas.map((t) => { const c = cart.get(t.cod_cliente) || {}; return { ...c, cod_cliente: t.cod_cliente, cliente: c.cliente || t.cliente, cidade: c.cidade || cid.get(t.cod_cliente) || '', cod_rca: t.cod_rca, rca: t.rca, supervisor: t.supervisor, gerente: t.gerente }; });
+      }
       const { gerente = '', supervisor = '' } = dash.params();
       // compras do mês por cliente (FILTRO GERÊNCIA = 1): linhas de cada SKU (CONT.SES da planilha) e produtos diferentes (mix)
       const compras = d3.rollup(vendas.filter((r) => r.filtro_gerencia === '1'), (g) => ({ linhas: d3.rollup(g, (x) => x.length, (x) => x.cod_produto), mix: new Set(g.map((x) => x.cod_produto)).size }), (r) => r.cod_cliente);
@@ -2797,6 +2819,7 @@
     }
   });
   calcMsl('msl', 'MSL por cliente', ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'], 'OBGT');
+  calcMsl('msl_top', 'Mix obrigatório top contas por cliente', ['109598', '109612', '109638', '109615', '109608', '110470', '112960', '110609', '111706', '112936'], 'OBGT', true);
   calcMsl('msl_inno', 'Mix INNO por cliente', ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460'], 'INNO');
 </script>
 <script>
@@ -2865,10 +2888,10 @@
       const logo = document.createElement('img'); logo.src = '/_blob/bc8085766759e0508d83d85d3946ceed'; logo.alt = 'Kraft Heinz'; marca.appendChild(logo);
       marca.appendChild(el('span', null, cfg.titulo));
       hf.appendChild(marca);
-      SKUS.forEach(([cod, nome, grupo]) => {
+      SKUS.forEach(([cod, nome, grupo, marca]) => {
         const th = el('th'); th.title = nome + ' (' + cod + ')';
-        th.appendChild(el('span', 'grp ' + (!grupo ? 'g-vazio' : grupo === 'Cond' ? 'g-cond' : grupo === 'Ob Heinz' ? 'g-ob-heinz' : grupo === 'INNO' ? 'g-inno' : 'g-ob-quero'), grupo || 'INNO'));
-        const img = document.createElement('img'); img.className = 'p'; img.src = FOTOS[cod]; img.alt = nome; th.appendChild(img);
+        th.appendChild(el('span', 'grp ' + (!grupo ? 'g-vazio' : grupo === 'Cond' || grupo === 'Heinz' ? 'g-cond' : grupo === 'Ob Heinz' ? 'g-ob-heinz' : grupo === 'INNO' ? 'g-inno' : 'g-ob-quero'), grupo || 'INNO'));
+        const img = document.createElement('img'); img.className = 'p' + (FOTOS[cod] ? '' : ' logo'); img.src = FOTOS[cod] || (window.kh.LOGOS || {})[marca] || ''; img.alt = nome; th.appendChild(img);
         th.appendChild(el('small', 'cod', cod));
         hf.appendChild(th);
       });
@@ -2930,6 +2953,7 @@
     }));
   };
   montaMsl({ fonte: 'msl', k: 'msl_kpis', b: 'msl_board', id: 'msl', rot: 'OBGT', rotPos: 'MSL', titulo: "SKU's foco MSL · clientes", exp: 'mslExport', goto: true, skus: [['109596', 'Ketchup Heinz 260 g', 'Cond'], ['109612', 'Maionese Heinz 390 g', 'Cond'], ['109611', 'Maionese Heinz 215 g', 'Cond'], ['112936', 'Molho trad. Heinz SC 240 g', 'Ob Heinz'], ['109598', 'Ketchup Heinz 397 g', 'Ob Heinz'], ['109608', 'Ketchup trad. Quero 400 g', 'Ob Quero'], ['109615', 'Maionese Quero SC 200 g', 'Ob Quero'], ['110448', 'Extrato de tomate Quero 130 g', 'Ob Quero']] });
+  montaMsl({ fonte: 'msl_top', k: 'mslt_kpis', b: 'mslt_board', id: 'mslt', rot: 'OBGT', rotPos: 'top contas', titulo: 'Mix obrigatório top contas · clientes', exp: 'mslTopExport', skus: [['109598', 'Ketchup Heinz FP 397 g', 'Heinz', 'HEINZ'], ['109612', 'Maionese Heinz FP 390 g', 'Heinz', 'HEINZ'], ['109638', 'Mostarda Heinz FP 255 g', 'Heinz', 'HEINZ'], ['109615', 'Maionese Quero SC 200 g', 'Quero', 'QUERO'], ['109608', 'Ketchup trad. Quero FP 400 g', 'Quero', 'QUERO'], ['110470', 'Mostarda Quero FP 190 g', 'Quero', 'QUERO'], ['112960', 'Molho trad. Quero SC 240 g', 'Quero', 'QUERO'], ['110609', 'Maionese Quero FP 495 g', 'Quero', 'QUERO'], ['111706', 'Barbecue Quero FP 210 g', 'Quero', 'QUERO'], ['112936', 'Molho trad. Heinz SC 240 g', 'Heinz', 'HEINZ']] });
   montaMsl({ fonte: 'msl_inno', k: 'msli_kpis', b: 'msli_board', id: 'msli', rot: 'INNO', rotPos: 'INNO', titulo: 'Mix obrigatório INNO · clientes', exp: 'mslInnoExport', skus: [['116610', 'Ext. de tomate Heinz SC 240 g', 'INNO'], ['115459', 'Ketchup tradicional Heinz FP 743 g', ''], ['117029', 'Maionese Heinz bacon FP 215 g', ''], ['109610', 'Maionese Heinz FP 400 g', ''], ['117030', 'Maionese Heinz churrasco FP 215 g', ''], ['116979', 'Ketchup Heinz Zero FP 373 g', ''], ['117028', 'Ketchup Heinz Zero FP 530 g', 'INNO'], ['113263', 'Molho trad. Heinz VD 320 g', 'INNO'], ['113264', 'Molho basílico Heinz VD 320 g', 'INNO'], ['113265', 'Molho Olivia Heinz VD 320 g', 'INNO'], ['115460', 'Pepino rodela agridoce Hemmer 200 g', 'INNO']] });
 </script>
 <script>
@@ -3011,7 +3035,7 @@
   // Exportar a aba aberta (Excel e PDF): o código fica no arquivo export.js e só é baixado no primeiro clique
   (function () {
     let pronto = null;
-    const carregar = () => pronto || (pronto = fetch('/_blob/3f857bcc0bb2ea68948e0c6e04c8271e', { cache: 'no-cache' })
+    const carregar = () => pronto || (pronto = fetch('/_blob/5cd066a3519d41e0698c052127ad42b9', { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error('não consegui baixar o exportador (' + r.status + ')'); return r.text(); })
       .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); if (!window.kh.exportar) throw new Error('o exportador não carregou'); })
       .catch((e) => { pronto = null; throw e; }));
