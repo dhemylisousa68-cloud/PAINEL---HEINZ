@@ -1323,21 +1323,23 @@
 
 <script>
   // Base de vendas do mês que todos os cálculos usam.
-  // Fechamento: quando o mês da base já terminou, o "Real" do topo mostra só o faturado (Real = Faturado, como na planilha).
-  // O resto do painel continua com o total vendido (faturado + a faturar − devolução).
+  // Fechamento: quando o mês da base já terminou, os pedidos "a faturar" saem de todo o painel (Real = Faturado = sell-out total, como na planilha).
+  // Durante o mês, o painel mostra o total vendido (faturado + a faturar − devolução).
   window.kh.mesFechado = (rows) => {
     let ult = '';
     rows.forEach((r) => { if (r.data > ult) ult = r.data; });
     if (!ult) return false;
     const [a, m] = ult.split('-').map(Number);
     return new Date() >= new Date(a, m, 1);
-  };  
+  };
+  window.kh.fechaMes = (rows) => (window.kh.mesFechado(rows) ? rows.filter((r) => r.origem !== 'A_FATURAR') : rows);
+  
   
   dash.calc('vendas_mes', {
     title: 'Vendas do mês',
     description: 'Base da rotina 8401.',
     inputs: ['vendas_2026'],
-    fn: (com) => com
+    fn: (com) => window.kh.fechaMes(com)
   });
   
 

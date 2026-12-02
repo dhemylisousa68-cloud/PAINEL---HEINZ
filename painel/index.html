@@ -1396,22 +1396,24 @@
 
 <script>
   // Base de vendas do mês que todos os cálculos usam.
-  // Fechamento: quando o mês da base já terminou, o "Real" do topo mostra só o faturado (Real = Faturado, como na planilha).
-  // O resto do painel continua com o total vendido (faturado + a faturar − devolução).
+  // Fechamento: quando o mês da base já terminou, os pedidos "a faturar" saem de todo o painel (Real = Faturado = sell-out total, como na planilha).
+  // Durante o mês, o painel mostra o total vendido (faturado + a faturar − devolução).
   window.kh.mesFechado = (rows) => {
     let ult = '';
     rows.forEach((r) => { if (r.data > ult) ult = r.data; });
     if (!ult) return false;
     const [a, m] = ult.split('-').map(Number);
     return new Date() >= new Date(a, m, 1);
-  };  /* interno:inicio */
-  // Painel interno: botão "Com integração" (rotina 8401) / "Sem integração" (rotina 8281).
+  };
+  window.kh.fechaMes = (rows) => (window.kh.mesFechado(rows) ? rows.filter((r) => r.origem !== 'A_FATURAR') : rows);
+  /* interno:inicio */
+  // Painel interno: botão "Com integração" (rotina 8401) / "Sem integração" (rotina 8404).
   // No visao-geral.html este bloco sai e entra o bloco executivo.
   dash.calc('vendas_mes', {
     title: 'Vendas do mês (com ou sem integração)',
     description: 'Com integração: base da rotina 8401 (vendas_2026). Sem integração: rotina 8281 (vendas_2026_sem), no mesmo formato. Escolha no botão do topo do painel interno.',
     inputs: ['vendas_2026', 'vendas_2026_sem'],
-    fn: (com, sem) => (dash.params().integ === 'sem' ? sem : com)
+    fn: (com, sem) => window.kh.fechaMes(dash.params().integ === 'sem' ? sem : com)
   });
   /* interno:fim */
   /* executivo:inicio
@@ -1419,7 +1421,7 @@
     title: 'Vendas do mês',
     description: 'Base da rotina 8401.',
     inputs: ['vendas_2026'],
-    fn: (com) => com
+    fn: (com) => window.kh.fechaMes(com)
   });
   executivo:fim */
 
