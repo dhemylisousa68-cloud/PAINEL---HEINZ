@@ -68,6 +68,7 @@
   .kh-integ + .kh-export { margin-left: 0; }
   /* interno:fim */
   .kh-bar label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); min-width: 0; }
+  .kh-bar .dash-select.kh-sel-mes { min-width: 170px; }
   .kh-bar .dash-select { min-width: 230px; max-width: 100%; background-color: var(--kh-card); color: var(--kh-fg); border-color: var(--kh-line); text-transform: none; letter-spacing: 0; font-weight: 400; }
   .kh-clear { font: inherit; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--kh-red); background-color: var(--kh-card); color: var(--kh-red); cursor: pointer; }
   .kh-lede { margin: 0 0 0 auto; font-size: 13px; color: var(--kh-muted); max-width: 60ch; line-height: 1.5; }
@@ -850,6 +851,9 @@
       </header>
 
       <div class="kh-bar" id="filtros">
+        <label for="f-mes">Mês
+          <select class="dash-select kh-sel-mes" id="f-mes" data-draw="f_mes" data-source="vendas_2026" aria-label="Mês"></select>
+        </label>
         <label for="f-gerente">Gerência
           <select class="dash-select" id="f-gerente" data-draw="f_gerente" data-source="vendas_2026" aria-label="Gerência"></select>
         </label>
@@ -1429,6 +1433,9 @@
     const [a, m] = ult.split('-').map(Number);
     return new Date() >= new Date(a, m, 1);
   };
+  window.kh.meses = (rows) => Array.from(new Set(rows.map((r) => String(r.data || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))).sort();
+  window.kh.mesSel = (rows) => { const ms = window.kh.meses(rows), p = dash.params().mes; return ms.includes(p) ? p : ms[ms.length - 1] || ''; };
+  window.kh.doMes = (rows, mes) => rows.filter((r) => String(r.data || '').slice(0, 7) === mes);
   window.kh.fechaMes = (rows) => (window.kh.mesFechado(rows) ? rows.filter((r) => r.origem !== 'A_FATURAR') : rows);
   /* interno:inicio */
   // Painel interno: botão "Com integração" (rotina 8401) / "Sem integração" (rotina 8404).
@@ -1437,7 +1444,7 @@
     title: 'Vendas do mês (com ou sem integração)',
     description: 'Com integração: base da rotina 8401 (vendas_2026). Sem integração: rotina 8281 (vendas_2026_sem), no mesmo formato. Escolha no botão do topo do painel interno.',
     inputs: ['vendas_2026', 'vendas_2026_sem'],
-    fn: (com, sem) => window.kh.fechaMes(dash.params().integ === 'sem' ? sem : com)
+    fn: (com, sem) => { const m = window.kh.mesSel(com); return window.kh.fechaMes(window.kh.doMes(dash.params().integ === 'sem' ? sem : com, m)); }
   });
   /* interno:fim */
   /* executivo:inicio
@@ -1445,9 +1452,29 @@
     title: 'Vendas do mês',
     description: 'Base da rotina 8401.',
     inputs: ['vendas_2026'],
-    fn: (com) => window.kh.fechaMes(com)
+    fn: (com) => window.kh.fechaMes(window.kh.doMes(com, window.kh.mesSel(com)))
   });
   executivo:fim */
+
+  // metas do mês escolhido: com a coluna "mes" (AAAA-MM) no metas_rca.csv, usa as metas daquele mês (ou do último mês com metas antes dele); sem a coluna, as mesmas metas para todos os meses
+  dash.calc('metas_mes', {
+    title: 'Metas do mês',
+    description: 'Metas por RCA (METAS RCA) do mês escolhido no filtro de mês.',
+    inputs: ['metas_rca', 'vendas_2026'],
+    fn: (metas, vendas) => {
+      if (!metas.length || !('mes' in metas[0])) return metas;
+      const m = window.kh.mesSel(vendas);
+      const ms = Array.from(new Set(metas.map((r) => r.mes))).filter((x) => x && x <= m).sort();
+      const usar = ms.includes(m) ? m : ms[ms.length - 1] || Array.from(new Set(metas.map((r) => r.mes))).sort()[0];
+      return metas.filter((r) => r.mes === usar);
+    }
+  });
+  dash.calc('devol_mes', {
+    title: 'Devoluções do mês',
+    description: 'Devoluções do mês escolhido no filtro de mês.',
+    inputs: ['devolucoes', 'vendas_2026'],
+    fn: (dev, vendas) => window.kh.doMes(dev, window.kh.mesSel(vendas))
+  });
 
   dash.calc('calendario', {
     title: 'Dias úteis do mês',
@@ -1476,7 +1503,7 @@
   dash.calc('kpis', {
     title: 'Totais do mês',
     description: 'Faturado, sell-out, meta, cobertura, crescimento vs 2025 e devoluções, com os filtros aplicados.',
-    inputs: ['vendas_mes', 'vendas_2025', 'metas_rca', 'calendario', 'devolucoes'],
+    inputs: ['vendas_mes', 'vendas_2025', 'metas_mes', 'calendario', 'devol_mes'],
     fn: (vendas, vendas2025, metas, calendario, devolucoes) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1497,7 +1524,7 @@
   dash.calc('pilares', {
     title: 'Indicadores por pilar',
     description: 'Sell-out e cobertura do total, Heinz, INNO, condimentos e top contas contra as metas; mix obrigatório das top contas.',
-    inputs: ['vendas_mes', 'metas_rca', 'top_contas', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'top_contas', 'calendario'],
     fn: (vendas, metas, topContas, calendario) => {
       const MIX_META = 6;
       const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
@@ -1536,7 +1563,7 @@
   dash.calc('marcas', {
     title: 'Meta x realizado por marca',
     description: 'Sell-out e cobertura de Heinz, Quero e Hemmer contra a soma das metas dos RCAs, com a tendência do mês.',
-    inputs: ['vendas_mes', 'metas_rca', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1578,7 +1605,7 @@
   dash.calc('equipes', {
     title: 'Ranking por equipe',
     description: 'Cada supervisão com o total da equipe e, abaixo, seus RCAs: sell-out, cobertura e % das metas de Heinz, condimentos e INNO.',
-    inputs: ['vendas_mes', 'metas_rca', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1651,7 +1678,7 @@
   dash.calc('diario', {
     title: 'Sell-out por dia',
     description: 'Venda de cada dia, acumulado do mês e ritmo da meta por dia útil.',
-    inputs: ['vendas_mes', 'metas_rca', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1716,7 +1743,7 @@
   dash.calc('devol_rca', {
     title: 'Devoluções por RCA',
     description: 'Os 10 RCAs com maior valor devolvido no mês.',
-    inputs: ['devolucoes'],
+    inputs: ['devol_mes'],
     fn: (devolucoes) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1728,7 +1755,7 @@
   dash.calc('devol_produto', {
     title: 'Produtos mais devolvidos',
     description: 'Os 8 produtos com maior valor devolvido no mês.',
-    inputs: ['devolucoes'],
+    inputs: ['devol_mes'],
     fn: (devolucoes) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -1797,6 +1824,14 @@
     dash.draw('selecao', (el) => { const p = dash.params(); el.textContent = (p.supervisor || p.gerente || 'todas') + (p.integ === 'sem' ? ' · SEM INTEGRAÇÃO' : ''); });
     /* interno:fim */
 
+    dash.draw('f_mes', (sel) => {
+      const d = dash.data('vendas_2026');
+      const ms = d.status === 'ok' ? window.kh.meses(d.data).reverse() : [];
+      const nome = (m) => { const [a, mm] = m.split('-'); const n = MESES[+mm - 1] || mm; return n.charAt(0).toUpperCase() + n.slice(1) + '/' + a; };
+      sel.replaceChildren(...ms.map((m, i) => new Option(nome(m) + (i === 0 ? ' (atual)' : ''), m)));
+      sel.value = d.status === 'ok' ? window.kh.mesSel(d.data) : '';
+      sel.onchange = () => dash.setParams({ mes: sel.value === ms[0] ? null : sel.value });
+    });
     dash.draw('f_gerente', (sel) => {
       const d = dash.data('metas_rca');
       const nomes = d.status === 'ok' ? Array.from(new Set(d.data.map((r) => r.gerente))).sort() : [];
@@ -2275,7 +2310,7 @@
   dash.calc('ranking_sup', {
     title: 'Ranking por supervisão',
     description: 'Meta e realizado de cada supervisão em sell-out total, sell-out Heinz, cobertura, positivação de condimentos e de INNO e mix obrigatório.',
-    inputs: ['vendas_mes', 'metas_rca'],
+    inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       const MIX_META = 3;
       const SKUS_MIX = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
@@ -2359,7 +2394,7 @@
   dash.calc('cat_pilares', {
     title: 'Dashboard geral por categoria',
     description: 'Para o total Kraft Heinz e para Heinz, Condimentos, Hemmer, Quero e INNO: meta, realizado, evolução (% da meta), gap e tendência do mês, em sell-out e em cobertura (clientes com FILTRO GERÊNCIA = 1). Tendência = realizado ÷ dias úteis decorridos × dias úteis do mês.',
-    inputs: ['vendas_mes', 'metas_rca', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
@@ -2546,7 +2581,7 @@
   dash.calc('pbp', {
     title: 'Linha foco PBP',
     description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Também a soma dos SKUs, a cobertura total (clientes distintos com compra) e o sell-out por dia. Só linhas com FILTRO GERÊNCIA = 1 e, na positivação, quantidade maior que zero.',
-    inputs: ['vendas_mes', 'metas_rca'],
+    inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       const SKUS = [['116610', 'Ext. de tomate Heinz SC 240 g', 333], ['116979', 'Ketchup Heinz Zero FP 373 g', 495], ['109610', 'Maionese Heinz FP 400 g', 180]];
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2641,7 +2676,7 @@
   dash.calc('mix_inno', {
     title: 'Mix obrigatório INNO',
     description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, total de clientes distintos com qualquer um deles, base total e base ativa; mais o estoque atual em caixas das filiais Oeste (9) e Extremo Sul (11).',
-    inputs: ['vendas_mes', 'metas_rca', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
+    inputs: ['vendas_mes', 'metas_mes', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'];
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2680,7 +2715,7 @@
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
     description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório (condimentos, obrigatórios Heinz e obrigatórios Quero) no mês, total de clientes distintos com qualquer um deles, base total e base ativa; mais o estoque atual em caixas das filiais Oeste (9) e Extremo Sul (11).',
-    inputs: ['vendas_mes', 'metas_rca', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
+    inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2981,7 +3016,7 @@
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
     description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
-    inputs: ['vendas_mes', 'metas_rca', 'pex_rca'],
+    inputs: ['vendas_mes', 'metas_mes', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();
       const time = new Map();
@@ -3310,25 +3345,29 @@
   // PEX e JBP 2026: meses fechados da planilha de fechamento (historico_2026.csv) + mês atual da base do painel
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
-    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX (sell-out Kraft Heinz e cobertura de Condimentos): meta e realizado de sell-out e de positivação. Meses fechados vêm da planilha de fechamento (historico_2026.csv); o mês da base vem do painel (vendas do mês e METAS RCA), sem filtro de gerência ou equipe.',
-    inputs: ['historico_2026', 'vendas_mes', 'metas_rca'],
-    fn: (hist, vendas, metas) => {
-      let ult = '';
-      vendas.forEach((r) => { if (r.data > ult) ult = r.data; });
-      const mesBase = ult ? +ult.slice(5, 7) : 0;
-      const out = hist.filter((r) => +r.mes < mesBase || !mesBase).map((r) => ({ mes: +r.mes, categoria: r.categoria, meta_sellout: +r.meta_sellout || 0, real_sellout: +r.real_sellout || 0, meta_pos: +r.meta_pos || 0, real_pos: +r.real_pos || 0, fonte: 'planilha' }));
-      if (mesBase) {
-        const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
-        const cli = (rows) => new Set(rows.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
-        const COLS = [['total', () => true, 'meta_sellout', 'meta_pos'], ['heinz', (r) => r.marca === 'HEINZ', 'meta_heinz', 'pos_heinz'], ['condimentos', (r) => r.condimentos === '1', 'meta_condimentos', 'pos_condimentos'], ['hemmer', (r) => r.marca === 'HEMMER', 'meta_hemmer', 'pos_hemmer'], ['quero', (r) => r.marca === 'QUERO', 'meta_quero', 'pos_quero'], ['inno', (r) => r.inno === '1', 'meta_inno', 'pos_inno']];
+    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX (sell-out Kraft Heinz e cobertura de Condimentos): meta e realizado de sell-out e de positivação. Meses que estão na base do painel vêm dela (com o fechamento do mês e as metas do mês); os outros, da planilha de fechamento (historico_2026.csv). Sem filtro de gerência ou equipe.',
+    inputs: ['historico_2026', 'vendas_2026', 'metas_rca'],
+    fn: (hist, vendasTodas, metasTodas) => {
+      const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));
+      const naBase = new Set(meses.map((m) => +m.slice(5, 7)));
+      const ultBase = Math.max(0, ...naBase);
+      const out = hist.filter((r) => !naBase.has(+r.mes) && (!ultBase || +r.mes < ultBase)).map((r) => ({ mes: +r.mes, categoria: r.categoria, meta_sellout: +r.meta_sellout || 0, real_sellout: +r.real_sellout || 0, meta_pos: +r.meta_pos || 0, real_pos: +r.real_pos || 0, fonte: 'planilha' }));
+      const soma = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+      const cli = (rows) => new Set(rows.filter((r) => r.filtro_gerencia === '1').map((r) => r.cod_cliente)).size;
+      const COLS = [['total', () => true, 'meta_sellout', 'meta_pos'], ['heinz', (r) => r.marca === 'HEINZ', 'meta_heinz', 'pos_heinz'], ['condimentos', (r) => r.condimentos === '1', 'meta_condimentos', 'pos_condimentos'], ['hemmer', (r) => r.marca === 'HEMMER', 'meta_hemmer', 'pos_hemmer'], ['quero', (r) => r.marca === 'QUERO', 'meta_quero', 'pos_quero'], ['inno', (r) => r.inno === '1', 'meta_inno', 'pos_inno']];
+      const temMes = metasTodas.length && 'mes' in metasTodas[0];
+      meses.forEach((m) => {
+        const vendas = window.kh.fechaMes(window.kh.doMes(vendasTodas, m));
+        let metas = metasTodas;
+        if (temMes) { const ms = Array.from(new Set(metasTodas.map((r) => r.mes))).filter((x) => x <= m).sort(); const u = ms[ms.length - 1]; metas = metasTodas.filter((r) => r.mes === u); }
+        const mn = +m.slice(5, 7), parcial = !window.kh.mesFechado(vendas);
         const atual = {};
-        COLS.forEach(([cat, f, fm, fp]) => { const s = vendas.filter(f); atual[cat] = { mes: mesBase, categoria: cat, meta_sellout: soma(metas, fm), real_sellout: soma(s, 'valor_real'), meta_pos: Math.round(soma(metas, fp)), real_pos: cli(s), fonte: 'painel' }; out.push(atual[cat]); });
-        out.push({ mes: mesBase, categoria: 'pex', meta_sellout: atual.total.meta_sellout, real_sellout: atual.total.real_sellout, meta_pos: atual.condimentos.meta_pos, real_pos: atual.condimentos.real_pos, fonte: 'painel' });
-      }
+        COLS.forEach(([cat, f, fm, fp]) => { const s = vendas.filter(f); atual[cat] = { mes: mn, categoria: cat, meta_sellout: soma(metas, fm), real_sellout: soma(s, 'valor_real'), meta_pos: Math.round(soma(metas, fp)), real_pos: cli(s), fonte: parcial ? 'painel' : 'fechado' }; out.push(atual[cat]); });
+        out.push({ mes: mn, categoria: 'pex', meta_sellout: atual.total.meta_sellout, real_sellout: atual.total.real_sellout, meta_pos: atual.condimentos.meta_pos, real_pos: atual.condimentos.real_pos, fonte: atual.total.fonte });
+      });
       return out;
     }
-  });
-</script>
+  });</script>
 <script>
   (function () {
     const { fInt, fBrl, fBrl2, fPct, ok, tone } = window.kh;

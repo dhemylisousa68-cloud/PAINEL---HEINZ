@@ -14,7 +14,16 @@ function Q($x) { if ($null -eq $x) { return '' }; if ($x -is [double]) { return 
 function D($x) { if ($x -is [double] -and $x -gt 40000) { return [DateTime]::FromOADate($x).ToString('yyyy-MM-dd') }; return '' }
 function N($x) { if ($x -is [double]) { return $x }; $d = 0.0; if ([double]::TryParse("$x", [Globalization.NumberStyles]::Any, $inv, [ref]$d)) { return $d }; return 0.0 }
 function Write-Csv($path, $header, $lines) { $sb = New-Object System.Text.StringBuilder; [void]$sb.AppendLine(($header -join ',')); foreach ($l in $lines) { [void]$sb.AppendLine($l) }; [IO.File]::WriteAllText($path, $sb.ToString(), (New-Object Text.UTF8Encoding($false))) }
-
+# bases mensais (vendas, sem integração, devoluções): guarda os outros meses do arquivo e troca só os meses que vieram agora
+function Mescla-Csv($path, $header, $lines) {
+  if (-not $lines -or -not $lines.Count) { "  (sem linhas novas: $([IO.Path]::GetFileName($path)) mantido)"; return }
+  $meses = @{}; foreach ($l in $lines) { $meses[$l.Substring(0, 7)] = 1 }
+  $velhas = @()
+  if (Test-Path $path) { $velhas = @(Get-Content $path -Encoding UTF8 | Select-Object -Skip 1 | Where-Object { $_ -and $_ -match '^\d{4}-\d{2}' -and -not $meses.ContainsKey($_.Substring(0, 7)) }) }
+  Write-Csv $path $header (@($velhas) + @($lines))
+  $outros = @($velhas | ForEach-Object { $_.Substring(0, 7) } | Sort-Object -Unique)
+  "  $([IO.Path]::GetFileName($path)): meses novos $((@($meses.Keys) | Sort-Object) -join ', ')" + $(if ($outros.Count) { " | mantidos $($outros -join ', ') ($($velhas.Count) linhas)" } else { '' })
+}
 # ---- equipes a partir de metas_rca.csv ----
 $metas = Import-Csv (Join-Path $root 'dados\metas_rca.csv') -Encoding UTF8
 $team = @{}; $gerMap = @{}; $supMap = @{}
@@ -161,9 +170,9 @@ try {
       $devLines += ((@($dt, $tm[0], $tm[1], $codrca, $tm[2], (C $r 9), (C $r 10), $cid, (C $r 14), (C $r 15), (C $r 16), [math]::Abs($qtd), [math]::Abs($val)) | ForEach-Object { Q $_ }) -join ',')
     }
   }
-  Write-Csv "$OutDir\vendas_2026.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $lines
+  Mescla-Csv "$OutDir\vendas_2026.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $lines
   "vendas_2026.csv: $($lines.Count) linhas, $dmin .. $dmax | " + (($tot.GetEnumerator() | ForEach-Object { "$($_.Key)=$([math]::Round($_.Value,2))" }) -join '; ')
-  Write-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
+  Mescla-Csv "$OutDir\devolucoes.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','cidade','ramo','cod_produto','produto','qtd','valor') $devLines
   "devolucoes: $($devLines.Count)"
 
   # ---- SEM integração: rotina 8404 (vendas e devoluções por cliente e produto; cabeçalho TIPO_MOV, CODCLI ... PVENDA, VL_DEVOLUCAO) ----
@@ -218,7 +227,7 @@ try {
       )
       $semLines += (($f | ForEach-Object { Q $_ }) -join ',')
     }
-    Write-Csv "$OutDir\vendas_2026_sem.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $semLines
+    Mescla-Csv "$OutDir\vendas_2026_sem.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $semLines
     "vendas_2026_sem.csv (sem integração, $($sem8404.arquivo) / 8404): $($semLines.Count) linhas, $sdmin .. $sdmax | vendas R$ $([math]::Round($stot, 2)) | devoluções R$ $([math]::Round($sdev, 2)) | $fora linhas fora das gerências do filtro"
   }
 
@@ -262,7 +271,7 @@ try {
       $semLines += (($f | ForEach-Object { Q $_ }) -join ',')
     }
     $sem.wb.Close($false)
-    Write-Csv "$OutDir\vendas_2026_sem.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $semLines
+    Mescla-Csv "$OutDir\vendas_2026_sem.csv" @('data','gerente','supervisor','cod_rca','rca','cod_cliente','cliente','faixa_checkout','ramo','cidade','marca','categoria','condimentos','inno','cod_produto','produto','qtd','valor_vendido','devolucao','valor_real','caixas','origem','filtro_gerencia','cod_supervisor_base','supervisor_base') $semLines
     "vendas_2026_sem.csv (sem integração, $($sem.arquivo)): $($semLines.Count) linhas, $sdmin .. $sdmax | total R$ $([math]::Round($stot, 2))"
   } elseif (-not $sem8404) { 'sem integração: nenhuma 8404 (nem 8281) na pasta, vendas_2026_sem.csv mantido' }
 
