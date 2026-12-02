@@ -1103,7 +1103,7 @@
             aplicar();
           })();
         </script>
-        <p class="kh-note">Dia a dia: clientes distintos com quantidade maior que zero e FILTRO GERÊNCIA = 1. Realizado do mês: clientes distintos no mês (um cliente que comprou em dois dias conta uma vez). Metas dos SKUs fixas, como na planilha; metas de cobertura e sell-out seguem o filtro.</p>
+        <p class="kh-note">Dia a dia: clientes distintos com quantidade maior que zero e FILTRO GERÊNCIA = 1. Realizado do mês: clientes distintos no mês (um cliente que comprou em dois dias conta uma vez). Metas dos SKUs por mês, como na planilha; metas de cobertura e sell-out seguem o filtro.</p>
       </section>
       <section class="kh-page" id="cat-mix-inno" hidden>
         <h2 class="kh-page-t">Mix obrigatório INNO</h2>
@@ -2595,7 +2595,12 @@
     description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Também a soma dos SKUs, a cobertura total (clientes distintos com compra) e o sell-out por dia. Só linhas com FILTRO GERÊNCIA = 1 e, na positivação, quantidade maior que zero.',
     inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
-      const SKUS = [['116610', 'Ext. de tomate Heinz SC 240 g', 333], ['116979', 'Ketchup Heinz Zero FP 373 g', 495], ['109610', 'Maionese Heinz FP 400 g', 180]];
+      // metas de cobertura de cada SKU foco por mês (o mês sem meta própria usa a do último mês cadastrado antes dele)
+      const METAS_PBP = { '2026-11': { 116610: 333, 116979: 495, 109610: 180 }, '2026-12': { 116610: 257, 116979: 374, 109610: 139 } };
+      const mesBase = (vendas.find((r) => r.data) || {}).data ? vendas.find((r) => r.data).data.slice(0, 7) : '';
+      const chaveMeta = Object.keys(METAS_PBP).filter((m) => !mesBase || m <= mesBase).sort().pop() || Object.keys(METAS_PBP).sort()[0];
+      const MP = METAS_PBP[chaveMeta];
+      const SKUS = [['116610', 'Ext. de tomate Heinz SC 240 g', MP[116610]], ['116979', 'Ketchup Heinz Zero FP 373 g', MP[116979]], ['109610', 'Maionese Heinz FP 400 g', MP[109610]]];
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
       const v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
