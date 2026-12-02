@@ -1445,6 +1445,18 @@
       return metas.filter((r) => r.mes === usar);
     }
   });
+  dash.calc('top_mes', {
+    title: 'Top contas do mês',
+    description: 'Lista de top contas e metas do mês escolhido no filtro de mês (coluna mes do top_contas.csv; sem ela, a mesma lista para todos os meses).',
+    inputs: ['top_contas', 'vendas_2026'],
+    fn: (top, vendas) => {
+      if (!top.length || !('mes' in top[0])) return top;
+      const m = window.kh.mesSel(vendas);
+      const ms = Array.from(new Set(top.map((r) => r.mes))).filter((x) => x && x <= m).sort();
+      const usar = ms.includes(m) ? m : ms[ms.length - 1] || Array.from(new Set(top.map((r) => r.mes))).sort()[0];
+      return top.filter((r) => r.mes === usar);
+    }
+  });
   dash.calc('devol_mes', {
     title: 'Devoluções do mês',
     description: 'Devoluções do mês escolhido no filtro de mês.',
@@ -1500,7 +1512,7 @@
   dash.calc('pilares', {
     title: 'Indicadores por pilar',
     description: 'Sell-out e cobertura do total, Heinz, INNO, condimentos e top contas contra as metas; mix obrigatório das top contas.',
-    inputs: ['vendas_mes', 'metas_mes', 'top_contas', 'calendario'],
+    inputs: ['vendas_mes', 'metas_mes', 'top_mes', 'calendario'],
     fn: (vendas, metas, topContas, calendario) => {
       const MIX_META = 6;
       const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
@@ -2148,7 +2160,7 @@
   dash.calc('top_contas_status', {
     title: 'Top contas por cliente',
     description: 'Meta, realizado e SKUs obrigatórios de cada cliente top contas, começando pelos que não compraram.',
-    inputs: ['top_contas', 'vendas_mes'],
+    inputs: ['top_mes', 'vendas_mes'],
     fn: (topContas, vendas) => {
       const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2400,7 +2412,7 @@
   dash.calc('cat_mix', {
     title: 'Mix, SKUs e top contas',
     description: 'Mix obrigatório geral (soma dos clientes de cada um dos 8 SKUs do mix geral ÷ cobertura, contra meta de 3 mix e 5.000 SKUs), top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs). Metas de 1 - 4 e 5 - 9 checks e do P.E como na planilha; o realizado desses cortes ainda não é apurado pela planilha.',
-    inputs: ['vendas_mes', 'top_contas'],
+    inputs: ['vendas_mes', 'top_mes'],
     fn: (vendas, topContas) => {
       const SKUS_GERAL = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
       const SKUS_TOP = ['K.HEINZ KETCHUP HEINZ FP 397 GR', 'K.HEINZ MAIONESE HEINZ FP 390 GR', 'K.HEINZ MOSTARDA HEINZ FP 255 GR', 'K.HEINZ MAIONESE QUERO SC 200 GR', 'K.HEINZ KETCHUP TRAD QUERO FP 400 GR', 'K.HEINZ MOSTARDA QUERO FP 190 GR', 'K.HEINZ MOLHO TRAD. QUERO SC 240 GR', 'K.HEINZ MAIONESE QUERO FP 495 GR', 'K.HEINZ BARBECUE QUERO FP 210 GR', 'K.HEINZ MOLHO TRAD. HEINZ SC 240 GR'];
@@ -2827,7 +2839,7 @@
   const calcMsl = (nome, titulo, SKUS, rot, top) => dash.calc(nome, {
     title: titulo,
     description: 'Clientes da aba MIX OBRIGATORIO com a compra de cada SKU da lista no mês (linhas da base com FILTRO GERÊNCIA = 1), o total, o mix do cliente (produtos diferentes) e o status (KRAFT X ' + rot + '). Ordem: apenas Kraft, mix + Kraft, apenas ' + rot + ', a positivar; dentro de cada status, pelo mix do cliente.',
-    inputs: top ? ['mix_obrigatorio', 'vendas_mes', 'top_contas'] : ['mix_obrigatorio', 'vendas_mes'],
+    inputs: top ? ['mix_obrigatorio', 'vendas_mes', 'top_mes'] : ['mix_obrigatorio', 'vendas_mes'],
     fn: (carteira, vendas, topContas) => {
       const ORDEM = { 'APENAS KRAFT': 0, 'MIX + KRAFT': 1, ['APENAS ' + rot]: 2, 'A POSITIVAR': 3 };
       // top contas: a carteira são os clientes da lista de top contas (dados da carteira quando o cliente está nela; senão, da própria lista e a cidade das vendas)
