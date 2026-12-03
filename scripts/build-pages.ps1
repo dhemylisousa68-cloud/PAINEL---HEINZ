@@ -62,13 +62,17 @@ $tira = @(
   '(?s)\s*<li>\s*<button type="button" class="kh-item" data-group="g-devolucoes".*?</ul>\s*</li>',
   '(?s)\s*<section class="kh-page" id="cidades" hidden>.*?</section>',
   '(?s)\s*<section class="kh-page" id="devol-rca" hidden>.*?</section>',
-  '(?s)\s*<section class="kh-page" id="devol-produto" hidden>.*?</section>'
+  '(?s)\s*<section class="kh-page" id="devol-produto" hidden>.*?</section>',
+  # TEMPORARIO (03/12/2026): Evolucao do mes fora do executivo ate o usuario liberar.
+  # Para voltar: apague as duas linhas abaixo e troque '2 abas' por '3 abas' na linha do grupo Analises.
+  '(?s)\s*<li><button type="button" class="kh-subitem" data-page="evolucao">[^<]*</button></li>',
+  '(?s)\s*<section class="kh-page" id="evolucao" hidden>.*?</section>'
 )
 foreach ($re in $tira) {
   if ($vb -notmatch $re) { throw "visao-geral.html: trecho não encontrado: $re" }
   $vb = ([regex]$re).Replace($vb, '', 1)
 }
-$vb = $vb.Replace('lises</b><small>4 abas</small>', 'lises</b><small>3 abas</small>')
+$vb = $vb.Replace('lises</b><small>4 abas</small>', 'lises</b><small>2 abas</small>')
 $vb = $vb.Replace('<b>Categorias</b><small>5 abas</small>', '<b>Categorias</b><small>4 abas</small>')  # Por categoria fica so no painel interno  # grupo Análises (sem acento aqui: o PowerShell 5 lê este arquivo como ANSI)
 # bases congeladas do executivo: cada CSV em dados\executivo substitui o de dados\ só no visao-geral.html
 # (para atualizar o executivo também, apague o arquivo de dados\executivo ou copie o novo para lá)

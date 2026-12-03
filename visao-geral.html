@@ -798,11 +798,10 @@
         <li>
           <button type="button" class="kh-item" data-group="g-analises" aria-expanded="false" aria-controls="g-analises">
             <span class="kh-ico b"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></svg></span>
-            <span class="kh-txt"><b>Análises</b><small>3 abas</small></span>
+            <span class="kh-txt"><b>Análises</b><small>2 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-analises" hidden>
-            <li><button type="button" class="kh-subitem" data-page="evolucao">Evolução do mês</button></li>
             <li><button type="button" class="kh-subitem" data-page="resumo-categoria">Resumo por categoria</button></li>
             <li><button type="button" class="kh-subitem" data-page="ano-anterior">Ano anterior</button></li>
           </ul>
@@ -1191,28 +1190,6 @@
           <div class="kh-tw"><div data-source="msl_top" data-draw="mslt_board"></div></div>
         </article>
         <p class="kh-note">Clientes: a lista de top contas. Cada SKU: ✓ quando o cliente comprou o produto no mês (o número pequeno é a quantidade de compras). Total OBGT = soma dos 11 SKUs; Mix = produtos Kraft Heinz diferentes que o cliente comprou no mês. Base do mês com FILTRO GERÊNCIA = 1, na regra da aba MIX OBRIGATORIO TOP CONTAS (lá a 5ª coluna está com o nome da Mostarda Heinz 255 g, mas a foto é do Extrato de tomate Quero; aqui é o extrato, 110448).</p>
-      </section>
-
-      <section class="kh-page" id="evolucao" hidden>
-        <h2 class="kh-page-t">Evolução do mês</h2>
-        <p class="kh-page-d">Sell-out acumulado dia a dia contra o ritmo necessário para bater a meta e, abaixo, o resumo de vendas e de positivação de cada dia por marca (Heinz, Quero e Hemmer).</p>
-        <article class="kh-card" id="card-diario">
-          <ul class="kh-legend"><li><span class="kh-sw real"></span>Acumulado</li><li><span class="kh-sw dash"></span>Ritmo da meta</li><li><span class="kh-sw meta"></span>Meta do mês</li></ul>
-          <div class="kh-chart" id="grafico-diario" data-source="diario" data-draw="c_diario"></div>
-        </article>
-        <article class="kh-card kh-rdcard" id="card-resumo-vendas">
-          <h3 class="kh-card-t">Resumo de vendas por dia</h3>
-          <ul class="kh-legend"><li><span class="kh-sw" style="background:#1f4e8c"></span>Heinz</li><li><span class="kh-sw" style="background:#1b7f3e"></span>Quero</li><li><span class="kh-sw" style="background:#c8102e"></span>Hemmer</li></ul>
-          <div class="kh-chart" data-source="resumo_dia" data-draw="c_resumo_dia" data-kind="vendas"></div>
-          <div class="kh-tw kh-rd-tw"><div data-source="resumo_dia" data-draw="t_resumo_dia" data-kind="vendas"></div></div>
-        </article>
-        <article class="kh-card kh-rdcard" id="card-resumo-pos">
-          <h3 class="kh-card-t">Resumo de positivação por dia</h3>
-          <ul class="kh-legend"><li><span class="kh-sw" style="background:#1f4e8c"></span>Heinz</li><li><span class="kh-sw" style="background:#1b7f3e"></span>Quero</li><li><span class="kh-sw" style="background:#c8102e"></span>Hemmer</li></ul>
-          <div class="kh-chart" data-source="resumo_dia" data-draw="c_resumo_dia" data-kind="pos"></div>
-          <div class="kh-tw kh-rd-tw"><div data-source="resumo_dia" data-draw="t_resumo_dia" data-kind="pos"></div></div>
-        </article>
-        <p class="kh-note">Só linhas com FILTRO GERÊNCIA = 1, com os filtros de gerência e equipe. Sell-out = faturado + a faturar − devolução (no mês fechado, só o faturado). Positivação = clientes distintos com quantidade maior que zero no dia; na coluna Mês, cada cliente conta uma vez no mês, por isso não é a soma dos dias.</p>
       </section>
 
       <section class="kh-page" id="resumo-categoria" hidden>
