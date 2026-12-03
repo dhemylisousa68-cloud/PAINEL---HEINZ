@@ -711,26 +711,6 @@
   /* durante a geração do PDF: tabelas sem rolagem interna, para sair tudo */
   .kh-gerando-pdf .kh-scroll, .kh-gerando-pdf .kh-tw { max-height: none !important; overflow: visible !important; }
   .kh-gerando-pdf .kh-table th { position: static; }
-  /* interno:inicio */
-  .kh-sl-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  @container (max-width: 1100px) { .kh-sl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @container (max-width: 640px) { .kh-sl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .kh-sl-k { background: var(--kh-card); border-radius: 14px; padding: 12px 16px; display: grid; gap: 2px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); min-width: 0; }
-  .kh-sl-k span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--kh-muted); font-weight: 700; }
-  .kh-sl-k b { font-family: var(--font-anthropic-serif); font-size: 22px; font-weight: 800; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
-  .kh-sl-k small { font-size: 12px; color: var(--kh-muted); }
-  .kh-sl-k.urg { box-shadow: inset 4px 0 0 var(--kh-bad), 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); } .kh-sl-k.urg b { color: var(--kh-bad); }
-  button.kh-sl-k { border: 0; text-align: left; font: inherit; cursor: pointer; } button.kh-sl-k:hover { background: #fbfaf8; } button.kh-sl-k[aria-pressed="true"] { outline: 2px solid var(--kh-navy); }
-  .kh-sl-seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 10px; }
-  .kh-sl-seg button { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--kh-muted); cursor: pointer; }
-  .kh-sl-seg button[aria-pressed="true"] { background: var(--kh-navy); border-color: var(--kh-navy); color: #fff; }
-  .kh-table tr.sl-urg td { background: #fdecee; }
-  .kh-sl-h { margin: 22px 0 4px; font-size: 15px; font-weight: 800; color: var(--kh-fg); }
-  .kh-sl-eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 10px; }
-  .kh-sl-eq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .kh-sl-eq li { display: grid; gap: 2px; font-size: 12.5px; padding-bottom: 8px; border-bottom: 1px solid var(--kh-line); }
-  .kh-sl-eq li:last-child { border-bottom: 0; padding-bottom: 0; }
-  .kh-sl-eq li small { color: var(--kh-muted); }
-  /* interno:fim */
 </style>
 
 <div class="kh">
@@ -1370,9 +1350,9 @@
       <!-- interno:inicio -->
       <section class="kh-page" id="shelf-life" hidden>
         <h2 class="kh-page-t">Shelf life</h2>
-        <p class="kh-page-d">Estoque Kraft Heinz perto do vencimento em Itabuna e Barreiras: quanto pode virar perda e para quais equipes direcionar cada produto.</p>
+        <p class="kh-page-d">Estoque Kraft Heinz perto do vencimento em Itabuna e Barreiras: quanto pode virar perda e quais clientes já compram cada produto.</p>
         <div data-draw="shelf_page"></div>
-        <p class="kh-note">Base: relatório de validade de 01/12/2026. Itabuna = equipes Sul, Extremo Sul e Express Sul; Barreiras = Oeste II, Oeste III e Express Oeste. Dias para vencer contados a partir de hoje. Em vermelho, os produtos marcados como urgentes no relatório. Cobertura = quantidade a vencer ÷ venda média diária (só Itabuna traz a média); em vermelho quando o estoque não acaba antes da validade. Plano por equipe: a quantidade a vencer é dividida entre as equipes da unidade na proporção do que cada uma vendeu do produto nos meses da base de vendas; sem histórico, divide igual. Os filtros de gerência e equipe valem aqui.</p>
+        <p class="kh-note">Base: relatório de validade de 01/12/2026. Itabuna = equipes Sul, Extremo Sul e Express Sul; Barreiras = Oeste II, Oeste III e Express Oeste. Dias para vencer contados a partir de hoje. Em vermelho, os produtos marcados como urgentes no relatório. Cobertura = quantidade a vencer ÷ venda média diária (só Itabuna traz a média); em vermelho quando o estoque não acaba antes da validade. Clientes que já compram: quem comprou cada produto nas equipes da unidade nos meses da base de vendas. Os filtros de gerência e equipe valem aqui.</p>
       </section>
       <!-- interno:fim -->
 
@@ -1783,44 +1763,12 @@
   });
 
   /* interno:inicio */
-  // Shelf life: estoque perto do vencimento por unidade e para quais equipes direcionar cada produto
-  const SHELF_UN = { Itabuna: ['DIST. SUL - JUNIOR', 'EXTREMO SUL - ANISIO', 'EXPRESS SUL - REINALDO'], Barreiras: ['OESTE II - DYOGO', 'OESTE III - JORGE', 'EXPRESS OESTE - MARLISON'] };
-  function shelfBase(shelf, vendas) {
-    const { gerente = '', supervisor = '', sl = '' } = dash.params();
-    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    const vv = vendas.filter((r) => +r.qtd > 0 && (r.origem === 'FATURADO' || r.origem === 'A_FATURAR'));
-    const supGer = new Map(vendas.map((r) => [r.supervisor, r.gerente]));
-    const hist = d3.rollup(vv, (g) => d3.sum(g, (r) => +r.qtd), (r) => r.cod_produto, (r) => r.supervisor);
-    const cli = d3.rollup(vv, (g) => d3.sum(g, (r) => +r.qtd), (r) => r.cod_produto + '|' + r.supervisor, (r) => r.cliente);
-    const curto = (s) => { const n = s.split(' - ').pop().toLowerCase(); return n.charAt(0).toUpperCase() + n.slice(1); };
-    const noFiltro = (e) => (!supervisor || e === supervisor) && (!gerente || supGer.get(e) === gerente);
-    return shelf.filter((r) => !sl || r.unidade === sl).map((r) => {
-      const equipes = SHELF_UN[r.unidade] || [];
-      const dias = Math.round((new Date(r.validade + 'T00:00:00') - hoje) / 864e5);
-      const h = hist.get(r.cod_produto) || new Map();
-      const tot = d3.sum(equipes, (e) => h.get(e) || 0);
-      const av = +r.qtd_a_vencer || 0;
-      const partes = equipes.map((e) => ({ supervisor: e, nome: curto(e), sugestao: Math.round(tot ? av * (h.get(e) || 0) / tot : av / equipes.length),
-        clientes: Array.from(cli.get(r.cod_produto + '|' + e) || new Map()).sort((a, b) => b[1] - a[1]).slice(0, 3).map((c) => c[0]).join(', ') })).filter((p) => noFiltro(p.supervisor));
-      const media = r.media_venda === '' || r.media_venda == null ? null : +r.media_venda;
-      const urgente = r.urgente === '1';
-      const tone = dias < 0 || urgente ? 'bad' : dias <= 90 ? 'warn' : dias <= 180 ? 'none' : 'ok';
-      const situacao = dias < 0 ? 'Vencido' : urgente ? 'Urgente' : dias <= 90 ? 'Até 90 dias' : dias <= 180 ? 'Até 180 dias' : 'Acima de 180 dias';
-      return { unidade: r.unidade, cod_produto: r.cod_produto, produto: r.produto.replace(/^K\.HEINZ /, ''), validade: r.validade, dias, estoque: +r.estoque, qtd_a_vencer: av, media,
-        cobertura: media == null ? null : media > 0 ? Math.round(av / media) : -1, perda: r.perda_prevista === '' ? null : +r.perda_prevista, urgente, tone, situacao, sem_hist: !tot, partes };
-    }).filter((r) => r.partes.length).sort((a, b) => (b.urgente - a.urgente) || (a.dias - b.dias));
-  }
+  // Shelf life: a conta e o desenho ficam em shelf.js; aqui sÃ³ a base, para o painel carregar o relatÃ³rio de validade e as vendas
   dash.calc('shelf_plano', {
-    title: 'Shelf life por produto',
-    description: 'Produtos do relatório de validade (Itabuna e Barreiras): dias para vencer contados a partir de hoje, quantidade a vencer, cobertura, perda prevista e situação.',
-    inputs: ['shelf_life', 'vendas_2026'],
-    fn: (shelf, vendas) => shelfBase(shelf, vendas).map(({ partes, ...r }) => r)
-  });
-  dash.calc('shelf_equipes', {
-    title: 'Shelf life por equipe',
-    description: 'Para cada equipe: os produtos a vencer da sua unidade, a quantidade sugerida e os três clientes que mais compraram o produto na equipe.',
-    inputs: ['shelf_life', 'vendas_2026'],
-    fn: (shelf, vendas) => shelfBase(shelf, vendas).flatMap((r) => r.partes.filter((p) => p.sugestao > 0).map((p) => ({ supervisor: p.supervisor, unidade: r.unidade, cod_produto: r.cod_produto, produto: r.produto, dias: r.dias, tone: r.tone, sugestao: p.sugestao, clientes: p.clientes })))
+    title: 'Shelf life',
+    description: 'RelatÃ³rio de validade de Itabuna e Barreiras (base shelf_life), usado pela aba Shelf life junto com o histÃ³rico de vendas por cliente e produto.',
+    inputs: ['shelf_life', 'vendas_2026', 'vendas_2025'],
+    fn: (shelf) => shelf
   });
   /* interno:fim */
 </script>
@@ -1914,46 +1862,14 @@
     document.querySelectorAll('[data-integ]').forEach((b) => b.addEventListener('click', () => { dash.setParams({ integ: b.dataset.integ || null }); syncInteg(); }));
     dash.onData(syncInteg); syncInteg();
 
-    // Shelf life: indicadores, tabela por produto e plano por equipe
+    // Shelf life: o cÃ³digo fica em shelf.js e sÃ³ Ã© baixado quando a aba aparece
+    let shelfJs = null;
     dash.draw('shelf_page', (host) => {
-      const d = dash.data('shelf_plano'), de = dash.data('shelf_equipes');
-      if (d.status !== 'ok') { host.replaceChildren(Object.assign(document.createElement('p'), { className: 'kh-empty', textContent: d.status === 'error' ? 'Não foi possível carregar a base de shelf life.' : 'Carregando…' })); return; }
-      const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); Object.entries(attrs || {}).forEach(([k, v]) => { if (v == null) return; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }); kids.forEach((k) => k != null && e.append(k)); return e; };
-      const rows = d.data, sl = dash.params().sl || '';
-      const soma = (f, arr) => d3.sum(arr, (r) => +r[f] || 0);
-      const un = (arr, u) => arr.filter((r) => r.unidade === u);
-      const urg = rows.filter((r) => r.urgente), ate30 = rows.filter((r) => r.dias <= 30), de31 = rows.filter((r) => r.dias > 30 && r.dias <= 90);
-      // cards clicáveis: filtram a tabela e o plano por equipe (clicar de novo, ou em Perda prevista, mostra tudo)
-      const slf = dash.params().slf || '', grupos = { urg, d30: ate30, d90: de31 };
-      const ver = grupos[slf] || rows, cods = new Set(ver.map((r) => r.unidade + r.cod_produto));
-      const k = (cls, l, v, s, f) => { const e = h(f == null ? 'div' : 'button', { class: 'kh-sl-k' + (cls ? ' ' + cls : ''), type: f == null ? null : 'button', 'aria-pressed': f == null ? null : String(slf === f) }, h('span', { text: l }), h('b', { text: v }), h('small', { text: s }));
-        if (f != null) e.onclick = () => dash.setParams({ slf: f && f !== slf ? f : null }); return e; };
-      const kpis = h('div', { class: 'kh-sl-kpis' },
-        k('', 'Perda prevista', fBrl(soma('perda', rows)), rows.length + ' produtos em acompanhamento', ''),
-        k('urg', 'Urgentes', fBrl(soma('perda', urg)), urg.length + ' produtos · ' + fInt(soma('qtd_a_vencer', urg)) + ' un. a vencer', 'urg'),
-        k('', 'Vencem em até 30 dias', fBrl(soma('perda', ate30)), ate30.length + ' produtos · ' + fInt(soma('qtd_a_vencer', ate30)) + ' un. a vencer', 'd30'),
-        k('', 'Vencem de 31 a 90 dias', fBrl(soma('perda', de31)), de31.length + ' produtos · ' + fInt(soma('qtd_a_vencer', de31)) + ' un. a vencer', 'd90'),
-        k('', 'Unidades a vencer', fInt(soma('qtd_a_vencer', rows)), 'Itabuna ' + fInt(soma('qtd_a_vencer', un(rows, 'Itabuna'))) + ' · Barreiras ' + fInt(soma('qtd_a_vencer', un(rows, 'Barreiras')))));
-      const seg = h('div', { class: 'kh-sl-seg', role: 'group', 'aria-label': 'Unidade' }, ...[['', 'Todas'], ['Itabuna', 'Itabuna'], ['Barreiras', 'Barreiras']].map(([v, t]) => {
-        const b = h('button', { type: 'button', 'aria-pressed': String(sl === v), text: t }); b.onclick = () => dash.setParams({ sl: v || null }); return b; }));
-      const fData = (s) => s.split('-').reverse().join('/');
-      const thead = h('thead', null, h('tr', null, ...['Unidade', 'Produto', 'Validade', 'Dias p/ vencer', 'Estoque', 'A vencer (un.)', 'Venda/dia', 'Cobertura', 'Perda prevista', 'Situação'].map((t, i) => h('th', { class: [0, 1, 9].includes(i) ? 'l' : null, text: t }))));
-      const tb = h('tbody');
-      ver.forEach((r) => {
-        const cob = r.cobertura == null ? td('—') : r.cobertura < 0 ? td('sem giro', null, 'bad') : td(fInt(r.cobertura) + (r.cobertura === 1 ? ' dia' : ' dias'), null, r.cobertura > r.dias ? 'bad' : 'ok');
-        tb.append(h('tr', { class: r.urgente ? 'sl-urg' : null }, td(r.unidade, 'l'), h('td', { class: 'l' }, h('b', { text: r.cod_produto + ' ' }), r.produto), td(fData(r.validade)),
-          td(r.dias < 0 ? 'vencido' : fInt(r.dias), null, r.tone === 'none' ? null : r.tone), td(fInt(r.estoque)), td(fInt(r.qtd_a_vencer)), td(r.media == null ? '—' : window.kh.fNum2(r.media)), cob,
-          td(r.perda == null ? '—' : fBrl(r.perda)), h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao }))));
-      });
-      if (!ver.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: '10', text: 'Nenhum produto da base de validade para esta seleção.' })));
-      const eq = de.status === 'ok' ? de.data.filter((r) => cods.has(r.unidade + r.cod_produto)) : [];
-      const cards = h('div', { class: 'kh-sl-eq' }, ...Array.from(d3.group(eq, (r) => r.supervisor), ([sup, itens]) => h('article', { class: 'kh-card' },
-        h('h3', { class: 'kh-card-t', text: sup + ' · ' + itens[0].unidade }),
-        h('ul', null, ...itens.map((i) => h('li', null,
-          h('span', null, h('b', { text: fInt(i.sugestao) + ' un. · ' }), i.cod_produto + ' ' + i.produto + ' ', h('span', { class: 'kh-pill', 'data-tone': i.tone, text: i.dias < 0 ? 'vencido' : i.dias + (i.dias === 1 ? ' dia' : ' dias') })),
-          h('small', { text: i.clientes ? 'Quem mais compra: ' + i.clientes : 'A equipe ainda não vendeu este produto na base' })))))));
-      host.replaceChildren(kpis, seg, h('div', { class: 'kh-tw kh-scroll' }, h('table', { class: 'kh-table', id: 'tabela-shelf' }, thead, tb)),
-        h('h3', { class: 'kh-sl-h', text: 'Plano por equipe' }), h('p', { class: 'kh-note', text: 'Quanto cada equipe deve vender de cada produto a vencer e os clientes que mais compram esse produto na equipe, para começar o roteiro por eles.' }), cards);
+      if (window.kh.shelf) return window.kh.shelf(host);
+      host.replaceChildren(Object.assign(document.createElement('p'), { className: 'kh-empty', textContent: 'Carregandoâ€¦' }));
+      shelfJs = shelfJs || fetch('/_blob/46010c1902d73251c94acc54f1607a1a', { cache: 'no-cache' }).then((r) => r.text())
+        .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      shelfJs.then(() => window.kh.shelf(host)).catch(() => { shelfJs = null; host.firstChild.textContent = 'NÃ£o foi possÃ­vel carregar a aba Shelf life.'; });
     });
     /* interno:fim */
     dash.onData(() => { const p = dash.params(); document.querySelectorAll('#f-limpar').forEach((b) => { b.hidden = !(p.gerente || p.supervisor); }); });
