@@ -30,6 +30,9 @@
   .kh-sl-seg button[aria-pressed="true"] { background: var(--kh-navy); border-color: var(--kh-navy); color: #fff; }
   .kh-table tr.sl-urg td { background: #fdecee; }
   #tabela-shelf tbody tr[data-k] { cursor: pointer; }
+  .kh-sl-prod { display: flex; align-items: center; gap: 10px; }
+  .kh-sl-foto { width: 44px; height: 40px; flex: none; object-fit: contain; }
+  .kh-sl-foto.vazia { display: inline-block; border-radius: 8px; background: #f1efeb; }
   #tabela-shelf tbody tr.sl-sel td { background: #e3edf9; box-shadow: inset 0 2px 0 var(--kh-navy), inset 0 -2px 0 var(--kh-navy); }
   .kh-sl-limpa { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; color: var(--kh-navy); cursor: pointer; }
   .kh-sl-h { margin: 22px 0 4px; font-size: 15px; font-weight: 800; color: var(--kh-fg); }
@@ -46,6 +49,9 @@
   };
   const td = (text, cls, tone) => h('td', { class: cls, text, 'data-tone': tone });
   const fData = (s) => s.split('-').reverse().join('/');
+  // foto do produto (mapa window.kh.FOTOS da página); sem foto, um quadro vazio do mesmo tamanho
+  const foto = (cod) => { const src = (window.kh.FOTOS || {})[cod];
+    return src ? h('img', { class: 'kh-sl-foto', src, alt: '', loading: 'lazy' }) : h('span', { class: 'kh-sl-foto vazia', 'aria-hidden': 'true' }); };
   const dias = (n) => fInt(n) + (n === 1 ? ' dia' : ' dias');
   const soma = (f, arr) => d3.sum(arr, (r) => +r[f] || 0);
   const nomeCurto = (s) => { const n = s.split(' - ').pop().toLowerCase(); return n.charAt(0).toUpperCase() + n.slice(1); };
@@ -113,7 +119,7 @@
     ver.forEach((r) => {
       const cob = r.cobertura == null ? td('—') : r.cobertura < 0 ? td('sem giro', null, 'bad') : td(dias(r.cobertura), null, r.cobertura > r.dias ? 'bad' : 'ok');
       const tr = h('tr', { class: [r.urgente ? 'sl-urg' : '', chave(r) === prodSel ? 'sl-sel' : ''].join(' ').trim() || null, 'data-k': chave(r), title: 'Clique para ver os clientes que mais compram este produto' },
-        td(r.unidade, 'l'), h('td', { class: 'l' }, h('b', { text: r.cod_produto + ' ' }), r.produto), td(fData(r.validade)),
+        td(r.unidade, 'l'), h('td', { class: 'l' }, h('div', { class: 'kh-sl-prod' }, foto(r.cod_produto), h('span', null, h('b', { text: r.cod_produto + ' ' }), r.produto))), td(fData(r.validade)),
         td(r.dias < 0 ? 'vencido' : fInt(r.dias), null, r.tone === 'none' ? null : r.tone), td(fInt(r.estoque)), td(fInt(r.qtd_a_vencer)),
         td(r.media == null ? '—' : fNum2(r.media)), cob, td(r.perda == null ? '—' : fBrl(r.perda)),
         h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao })));
