@@ -934,6 +934,8 @@
       <div class="kpi-foot">
         <div class="kpi-foot-top"><span class="lbl">Mix obrig.</span><span class="num" data-draw="pv" data-source="pilares" data-field="mix_real" data-where="pilar=top_contas" data-fmt="num2">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="mix_meta" data-where="pilar=top_contas" data-fmt="int">—</span> SKUs</span><b data-draw="pv" data-source="pilares" data-field="mix_pct" data-where="pilar=top_contas" data-fmt="pct" data-tone="pct">—</b></div>
         <div class="kh-meter" data-draw="meter" data-field="mix_pct" data-where="pilar=top_contas"></div>
+        <div class="kpi-foot-top"><span class="lbl">SKU/PDV</span><span class="num" data-draw="pv" data-source="pilares" data-field="skupdv" data-where="pilar=top_contas" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="skupdv_meta" data-where="pilar=top_contas" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="skupdv_pct" data-where="pilar=top_contas" data-fmt="pct" data-tone="pct">—</b></div>
+        <div class="kh-meter" data-draw="meter" data-field="skupdv_pct" data-where="pilar=top_contas"></div>
       </div>
     </article>
     <article class="kpi c-inno" id="pilar-inovacoes">
@@ -1548,6 +1550,10 @@
       top.mix_meta = MIX_META;
       top.mix_real = skusPorCliente.size ? d3.mean(Array.from(skusPorCliente.values())) : 0;
       top.mix_pct = top.mix_real / MIX_META;
+      // SKU/PDV: soma dos produtos diferentes que cada cliente comprou no mês (toda a operação, com os filtros); meta da planilha Metas Q4-26
+      top.skupdv_meta = 5000;
+      top.skupdv = new Set(v.filter((r) => r.filtro_gerencia === '1' && +r.qtd > 0).map((r) => r.cod_cliente + '|' + r.cod_produto)).size;
+      top.skupdv_pct = top.skupdv / top.skupdv_meta;
       return [
         linha('total', 'Total', v, soma(m, 'meta_sellout'), soma(m, 'meta_pos')),
         linha('heinz', 'Heinz', v.filter((r) => r.marca === 'HEINZ'), soma(m, 'meta_heinz'), soma(m, 'pos_heinz')),
