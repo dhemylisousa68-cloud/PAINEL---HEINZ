@@ -95,7 +95,8 @@
   .kpi-ring svg { display: block; width: 58px; height: 58px; }
   .kpi-lines { display: grid; gap: 2px; font-size: 12px; color: var(--kh-muted); font-variant-numeric: tabular-nums; min-width: 0; }
   .kpi-lines b { color: var(--kh-fg); }
-  .kpi-foot { background: var(--kh-soft); padding: 9px 14px 11px; display: grid; gap: 6px; }
+  .kpi-foot { background: var(--kh-soft); padding: 9px 14px 11px; display: grid; gap: 6px; align-content: center; }
+  .kh-kpis > .kpi { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
   .kpi-foot-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--kh-muted); font-variant-numeric: tabular-nums; }
   .kpi-foot-top .lbl { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-fg); margin-right: auto; }
   .kpi-foot-top .num { font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); }
@@ -958,8 +959,7 @@
       <div class="kpi-foot">
         <div class="kpi-foot-top"><span class="lbl">Mix obrig.</span><span class="num" data-draw="pv" data-source="pilares" data-field="mix_real" data-where="pilar=top_contas" data-fmt="num2">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="mix_meta" data-where="pilar=top_contas" data-fmt="int">—</span> SKUs</span><b data-draw="pv" data-source="pilares" data-field="mix_pct" data-where="pilar=top_contas" data-fmt="pct" data-tone="pct">—</b></div>
         <div class="kh-meter" data-draw="meter" data-field="mix_pct" data-where="pilar=top_contas"></div>
-        <div class="kpi-foot-top"><span class="lbl">SKU/PDV</span><span class="num" data-draw="pv" data-source="pilares" data-field="skupdv" data-where="pilar=top_contas" data-fmt="int">—</span><span>/ <span data-draw="pv" data-source="pilares" data-field="skupdv_meta" data-where="pilar=top_contas" data-fmt="int">—</span></span><b data-draw="pv" data-source="pilares" data-field="skupdv_pct" data-where="pilar=top_contas" data-fmt="pct" data-tone="pct">—</b></div>
-        <div class="kh-meter" data-draw="meter" data-field="skupdv_pct" data-where="pilar=top_contas"></div>
+        <div class="kpi-foot-top"><span class="lbl">SKU/PDV</span><span class="num" data-draw="pv" data-source="pilares" data-field="skupdv" data-where="pilar=top_contas" data-fmt="num2">—</span><span><span data-draw="pv" data-source="pilares" data-field="skupdv_skus" data-where="pilar=top_contas" data-fmt="int">—</span> SKUs / <span data-draw="pv" data-source="pilares" data-field="skupdv_pdvs" data-where="pilar=top_contas" data-fmt="int">—</span> PDVs</span></div>
       </div>
     </article>
     <article class="kpi c-inno" id="pilar-inovacoes">
@@ -1574,10 +1574,11 @@
       top.mix_meta = MIX_META;
       top.mix_real = skusPorCliente.size ? d3.mean(Array.from(skusPorCliente.values())) : 0;
       top.mix_pct = top.mix_real / MIX_META;
-      // SKU/PDV: soma dos produtos diferentes que cada cliente comprou no mês (toda a operação, com os filtros); meta da planilha Metas Q4-26
-      top.skupdv_meta = 5000;
-      top.skupdv = new Set(v.filter((r) => r.filtro_gerencia === '1' && +r.qtd > 0).map((r) => r.cod_cliente + '|' + r.cod_produto)).size;
-      top.skupdv_pct = top.skupdv / top.skupdv_meta;
+      // SKU/PDV: média de produtos diferentes por cliente que comprou no mês (toda a operação, com os filtros)
+      const vSku = v.filter((r) => r.filtro_gerencia === '1' && +r.qtd > 0);
+      top.skupdv_skus = new Set(vSku.map((r) => r.cod_cliente + '|' + r.cod_produto)).size;
+      top.skupdv_pdvs = new Set(vSku.map((r) => r.cod_cliente)).size;
+      top.skupdv = top.skupdv_pdvs ? top.skupdv_skus / top.skupdv_pdvs : 0;
       return [
         linha('total', 'Total', v, soma(m, 'meta_sellout'), soma(m, 'meta_pos')),
         linha('heinz', 'Heinz', v.filter((r) => r.marca === 'HEINZ'), soma(m, 'meta_heinz'), soma(m, 'pos_heinz')),
