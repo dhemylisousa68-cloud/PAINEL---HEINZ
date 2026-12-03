@@ -4,7 +4,7 @@
 #                 Depois do horario da tarde (-HoraTarde) nao corta nada: o executivo fica completo.
 #   -Modo tarde : apaga o corte, regera o visao-geral.html e faz commit + push so do executivo.
 #                 Roda sozinho pela tarefa agendada "Painel Heinz - executivo tarde".
-param([ValidateSet('manha', 'tarde')][string]$Modo = 'manha', [int]$HoraTarde = 16)
+param([ValidateSet('manha', 'tarde')][string]$Modo = 'manha', [string]$HoraTarde = '15:50')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $dirExec = Join-Path $root 'dados\executivo'
@@ -13,10 +13,10 @@ $corte = Join-Path $dirExec 'vendas_2026.csv'
 function Gera-Paginas { & (Join-Path $PSScriptRoot 'build-pages.ps1') | Out-Null }
 
 if ($Modo -eq 'manha') {
-  if ((Get-Date).Hour -ge $HoraTarde) {
+  if ((Get-Date).TimeOfDay -ge [TimeSpan]::Parse($HoraTarde)) {
     if (Test-Path $corte) { Remove-Item $corte -Force }
     Gera-Paginas
-    "executivo: depois das ${HoraTarde}h, vai completo (sem corte)"
+    "executivo: depois das $HoraTarde, vai completo (sem corte)"
     return
   }
   $arq = Join-Path $root 'dados\vendas_2026.csv'
@@ -40,7 +40,7 @@ if ($Modo -eq 'manha') {
   [IO.File]::WriteAllText($corte, $sb.ToString(), (New-Object Text.UTF8Encoding($false)))
   Gera-Paginas
   $tot = $somaA + $somaB
-  "executivo: dia $dia com $($fica.Count) de $($doDia.Count) linhas (" + $(if ($tot) { [math]::Round(100 * $somaA / $tot) } else { 0 }) + "% do valor do dia); o restante entra as ${HoraTarde}h"
+  "executivo: dia $dia com $($fica.Count) de $($doDia.Count) linhas (" + $(if ($tot) { [math]::Round(100 * $somaA / $tot) } else { 0 }) + "% do valor do dia); o restante entra as $HoraTarde"
   return
 }
 
