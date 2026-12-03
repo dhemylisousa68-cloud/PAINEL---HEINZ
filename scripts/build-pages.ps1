@@ -63,6 +63,8 @@ $tira = @(
   '(?s)\s*<section class="kh-page" id="cidades" hidden>.*?</section>',
   '(?s)\s*<section class="kh-page" id="devol-rca" hidden>.*?</section>',
   '(?s)\s*<section class="kh-page" id="devol-produto" hidden>.*?</section>',
+  # "Como os numeros sao calculados" (03/12/2026): fica so no painel interno
+  '(?s)\s*<details class="kh-defs" id="definicoes">.*?</details>',
   # TEMPORARIO (03/12/2026): Evolucao do mes fora do executivo ate o usuario liberar.
   # Para voltar: apague as duas linhas abaixo e troque '2 abas' por '3 abas' na linha do grupo Analises.
   '(?s)\s*<li><button type="button" class="kh-subitem" data-page="evolucao">[^<]*</button></li>',
