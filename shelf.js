@@ -29,6 +29,9 @@
   .kh-sl-seg button { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--kh-muted); cursor: pointer; }
   .kh-sl-seg button[aria-pressed="true"] { background: var(--kh-navy); border-color: var(--kh-navy); color: #fff; }
   .kh-table tr.sl-urg td { background: #fdecee; }
+  #tabela-shelf tbody tr[data-k] { cursor: pointer; }
+  #tabela-shelf tbody tr.sl-sel td { background: #e3edf9; box-shadow: inset 0 2px 0 var(--kh-navy), inset 0 -2px 0 var(--kh-navy); }
+  .kh-sl-limpa { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; color: var(--kh-navy); cursor: pointer; }
   .kh-sl-h { margin: 22px 0 4px; font-size: 15px; font-weight: 800; color: var(--kh-fg); }
   .kh-sl-cli-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 8px 0 10px; }
   .kh-sl-cli-bar label { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--kh-muted); }
@@ -71,7 +74,7 @@
       host.replaceChildren(h('p', { class: 'kh-empty', text: estados.includes('error') ? 'Não foi possível carregar a base de shelf life.' : 'Carregando…' }));
       return;
     }
-    const p = dash.params(), sl = p.sl || '', slf = p.slf || '', sls = p.sls || '';
+    const p = dash.params(), sl = p.sl || '', slf = p.slf || '', sls = p.sls || '', slp = p.slp || '';
     const vendas = v26.data.concat(v25.data);
     const supGer = new Map(vendas.map((r) => [r.supervisor, r.gerente]));
     const rows = produtos(d.data, supGer);
@@ -101,17 +104,24 @@
       return b;
     }));
 
-    // tabela por produto
+    // tabela por produto: clicar numa linha mostra só os clientes daquele produto (clicar de novo volta a todos)
+    const chave = (r) => r.unidade + '|' + r.cod_produto;
+    const prodSel = ver.some((r) => chave(r) === slp) ? slp : '';
     const cab = ['Unidade', 'Produto', 'Validade', 'Dias p/ vencer', 'Estoque', 'A vencer (un.)', 'Venda/dia', 'Cobertura', 'Perda prevista', 'Situação'];
     const thead = h('thead', null, h('tr', null, ...cab.map((t, i) => h('th', { class: [0, 1, 9].includes(i) ? 'l' : null, text: t }))));
     const tb = h('tbody');
     ver.forEach((r) => {
       const cob = r.cobertura == null ? td('—') : r.cobertura < 0 ? td('sem giro', null, 'bad') : td(dias(r.cobertura), null, r.cobertura > r.dias ? 'bad' : 'ok');
-      tb.append(h('tr', { class: r.urgente ? 'sl-urg' : null },
+      const tr = h('tr', { class: [r.urgente ? 'sl-urg' : '', chave(r) === prodSel ? 'sl-sel' : ''].join(' ').trim() || null, 'data-k': chave(r), title: 'Clique para ver os clientes que mais compram este produto' },
         td(r.unidade, 'l'), h('td', { class: 'l' }, h('b', { text: r.cod_produto + ' ' }), r.produto), td(fData(r.validade)),
         td(r.dias < 0 ? 'vencido' : fInt(r.dias), null, r.tone === 'none' ? null : r.tone), td(fInt(r.estoque)), td(fInt(r.qtd_a_vencer)),
         td(r.media == null ? '—' : fNum2(r.media)), cob, td(r.perda == null ? '—' : fBrl(r.perda)),
-        h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao }))));
+        h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao })));
+      tr.onclick = () => {
+        dash.setParams({ slp: chave(r) === prodSel ? null : chave(r) });
+        if (chave(r) !== prodSel) setTimeout(() => document.getElementById('sl-clientes')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      };
+      tb.append(tr);
     });
     if (!ver.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: String(cab.length), text: 'Nenhum produto da base de validade para esta seleção.' })));
 
@@ -127,7 +137,7 @@
       if (!(+r.qtd > 0) || (r.origem !== 'FATURADO' && r.origem !== 'A_FATURAR')) return;
       if (!equipes.includes(r.supervisor) || (supSel && r.supervisor !== supSel)) return;
       const chaveProd = UN_DA_EQUIPE.get(r.supervisor) + '|' + r.cod_produto;
-      if (!ordem.has(chaveProd)) return;
+      if (!ordem.has(chaveProd) || (prodSel && chaveProd !== prodSel)) return;
       const k = chaveProd + '|' + r.cod_cliente;
       let c = cli.get(k);
       if (!c) cli.set(k, c = { chaveProd, cliente: r.cliente, cidade: r.cidade, rca: r.rca, supervisor: r.supervisor, qtd: 0, ultima: '' });
@@ -143,7 +153,7 @@
     selSup.onchange = () => dash.setParams({ sls: selSup.value || null });
     const nProd = new Set(clientes.map((c) => c.chaveProd)).size;
     const barra = h('div', { class: 'kh-sl-cli-bar' }, h('label', null, 'Supervisor', selSup),
-      h('p', { class: 'kh-count', text: fInt(clientes.length) + ' clientes × produto · ' + nProd + ' de ' + ver.length + ' produtos com comprador' + (clientes.length > LIM ? ' · mostrando os ' + LIM + ' primeiros' : '') }));
+      h('p', { class: 'kh-count', text: (prodSel ? fInt(clientes.length) + ' clientes compraram este produto' : fInt(clientes.length) + ' clientes × produto · ' + nProd + ' de ' + ver.length + ' produtos com comprador') + (clientes.length > LIM ? ' · mostrando os ' + LIM + ' primeiros' : '') }));
     const cabC = ['Produto', 'Dias p/ vencer', 'Cliente', 'Cidade', 'RCA', 'Supervisor', 'Unid. compradas', 'Última compra'];
     const theadC = h('thead', null, h('tr', null, ...cabC.map((t, i) => h('th', { class: i === 1 || i >= 6 ? null : 'l', text: t }))));
     const tbC = h('tbody');
@@ -155,10 +165,17 @@
     });
     if (!clientes.length) tbC.append(h('tr', null, h('td', { class: 'l', colspan: String(cabC.length), text: 'Nenhum cliente comprou estes produtos nas equipes selecionadas no período da base.' })));
 
+    const rSel = prodSel ? info.get(prodSel) : null;
+    const tituloCli = h('h3', { class: 'kh-sl-h', id: 'sl-clientes' }, 'Clientes que já compram' + (rSel ? ' · ' + rSel.cod_produto + ' ' + rSel.produto + ' (' + rSel.unidade + ')' : ''));
+    if (rSel) {
+      const limpa = h('button', { type: 'button', class: 'kh-sl-limpa', text: 'Ver todos os produtos' });
+      limpa.onclick = () => dash.setParams({ slp: null });
+      tituloCli.append(' ', limpa);
+    }
     host.replaceChildren(kpis, seg,
       h('div', { class: 'kh-tw kh-scroll' }, h('table', { class: 'kh-table', id: 'tabela-shelf' }, thead, tb)),
-      h('h3', { class: 'kh-sl-h', text: 'Clientes que já compram' }),
-      h('p', { class: 'kh-note', text: 'Clientes que compraram os produtos da tabela acima nas equipes da unidade (out/2025, nov e dez/2026), do produto mais urgente para o menos urgente e de quem mais comprou para quem menos comprou. Os cards e os botões de unidade também filtram esta lista.' }),
+      tituloCli,
+      h('p', { class: 'kh-note', text: 'Clique num produto da tabela acima para ver só os clientes dele. Sem produto escolhido, aparecem todos, do produto mais urgente para o menos urgente e de quem mais comprou para quem menos comprou (out/2025, nov e dez/2026, nas equipes da unidade). Os cards e os botões de unidade também filtram esta lista.' }),
       barra,
       h('div', { class: 'kh-tw kh-scroll' }, h('table', { class: 'kh-table', id: 'tabela-shelf-clientes' }, theadC, tbC)));
   };

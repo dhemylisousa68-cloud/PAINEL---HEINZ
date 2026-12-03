@@ -1891,7 +1891,7 @@
     dash.draw('shelf_page', (host) => {
       if (window.kh.shelf) return window.kh.shelf(host);
       host.replaceChildren(Object.assign(document.createElement('p'), { className: 'kh-empty', textContent: 'Carregandoâ€¦' }));
-      shelfJs = shelfJs || fetch('shelf.js?v=bc90071e', { cache: 'no-cache' }).then((r) => r.text())
+      shelfJs = shelfJs || fetch('shelf.js?v=880a65a2', { cache: 'no-cache' }).then((r) => r.text())
         .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       shelfJs.then(() => window.kh.shelf(host)).catch(() => { shelfJs = null; host.firstChild.textContent = 'NÃ£o foi possÃ­vel carregar a aba Shelf life.'; });
     });
