@@ -309,3 +309,5 @@ try {
   $xl.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($xl)
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
+# executivo: de manha so metade do dia novo; o restante entra a tarde (scripts\executivo-parcial.ps1, tarefa agendada)
+if ($OutDir -eq (Join-Path $root 'dados')) { & (Join-Path $PSScriptRoot 'executivo-parcial.ps1') -Modo manha }
