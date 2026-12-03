@@ -712,13 +712,14 @@
   .kh-gerando-pdf .kh-scroll, .kh-gerando-pdf .kh-tw { max-height: none !important; overflow: visible !important; }
   .kh-gerando-pdf .kh-table th { position: static; }
   /* interno:inicio */
-  .kh-sl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @container (max-width: 860px) { .kh-sl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kh-sl-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  @container (max-width: 1100px) { .kh-sl-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @container (max-width: 640px) { .kh-sl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kh-sl-k { background: var(--kh-card); border-radius: 14px; padding: 12px 16px; display: grid; gap: 2px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); min-width: 0; }
   .kh-sl-k span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--kh-muted); font-weight: 700; }
   .kh-sl-k b { font-family: var(--font-anthropic-serif); font-size: 22px; font-weight: 800; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
   .kh-sl-k small { font-size: 12px; color: var(--kh-muted); }
   .kh-sl-k.urg { box-shadow: inset 4px 0 0 var(--kh-bad), 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); } .kh-sl-k.urg b { color: var(--kh-bad); }
+  button.kh-sl-k { border: 0; text-align: left; font: inherit; cursor: pointer; } button.kh-sl-k:hover { background: #fbfaf8; } button.kh-sl-k[aria-pressed="true"] { outline: 2px solid var(--kh-navy); }
   .kh-sl-seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 10px; }
   .kh-sl-seg button { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--kh-muted); cursor: pointer; }
   .kh-sl-seg button[aria-pressed="true"] { background: var(--kh-navy); border-color: var(--kh-navy); color: #fff; }
@@ -1921,26 +1922,31 @@
       const rows = d.data, sl = dash.params().sl || '';
       const soma = (f, arr) => d3.sum(arr, (r) => +r[f] || 0);
       const un = (arr, u) => arr.filter((r) => r.unidade === u);
-      const urg = rows.filter((r) => r.urgente), ate90 = rows.filter((r) => r.dias <= 90);
-      const k = (cls, l, v, s) => h('div', { class: 'kh-sl-k' + (cls ? ' ' + cls : '') }, h('span', { text: l }), h('b', { text: v }), h('small', { text: s }));
+      const urg = rows.filter((r) => r.urgente), ate30 = rows.filter((r) => r.dias <= 30), de31 = rows.filter((r) => r.dias > 30 && r.dias <= 90);
+      // cards clicáveis: filtram a tabela e o plano por equipe (clicar de novo, ou em Perda prevista, mostra tudo)
+      const slf = dash.params().slf || '', grupos = { urg, d30: ate30, d90: de31 };
+      const ver = grupos[slf] || rows, cods = new Set(ver.map((r) => r.unidade + r.cod_produto));
+      const k = (cls, l, v, s, f) => { const e = h(f == null ? 'div' : 'button', { class: 'kh-sl-k' + (cls ? ' ' + cls : ''), type: f == null ? null : 'button', 'aria-pressed': f == null ? null : String(slf === f) }, h('span', { text: l }), h('b', { text: v }), h('small', { text: s }));
+        if (f != null) e.onclick = () => dash.setParams({ slf: f && f !== slf ? f : null }); return e; };
       const kpis = h('div', { class: 'kh-sl-kpis' },
-        k('', 'Perda prevista', fBrl(soma('perda', rows)), rows.length + ' produtos em acompanhamento'),
-        k('urg', 'Urgentes', fBrl(soma('perda', urg)), urg.length + ' produtos · ' + fInt(soma('qtd_a_vencer', urg)) + ' un. a vencer'),
-        k('', 'Vencem em até 90 dias', fBrl(soma('perda', ate90)), ate90.length + ' produtos · ' + fInt(soma('qtd_a_vencer', ate90)) + ' un. a vencer'),
+        k('', 'Perda prevista', fBrl(soma('perda', rows)), rows.length + ' produtos em acompanhamento', ''),
+        k('urg', 'Urgentes', fBrl(soma('perda', urg)), urg.length + ' produtos · ' + fInt(soma('qtd_a_vencer', urg)) + ' un. a vencer', 'urg'),
+        k('', 'Vencem em até 30 dias', fBrl(soma('perda', ate30)), ate30.length + ' produtos · ' + fInt(soma('qtd_a_vencer', ate30)) + ' un. a vencer', 'd30'),
+        k('', 'Vencem de 31 a 90 dias', fBrl(soma('perda', de31)), de31.length + ' produtos · ' + fInt(soma('qtd_a_vencer', de31)) + ' un. a vencer', 'd90'),
         k('', 'Unidades a vencer', fInt(soma('qtd_a_vencer', rows)), 'Itabuna ' + fInt(soma('qtd_a_vencer', un(rows, 'Itabuna'))) + ' · Barreiras ' + fInt(soma('qtd_a_vencer', un(rows, 'Barreiras')))));
       const seg = h('div', { class: 'kh-sl-seg', role: 'group', 'aria-label': 'Unidade' }, ...[['', 'Todas'], ['Itabuna', 'Itabuna'], ['Barreiras', 'Barreiras']].map(([v, t]) => {
         const b = h('button', { type: 'button', 'aria-pressed': String(sl === v), text: t }); b.onclick = () => dash.setParams({ sl: v || null }); return b; }));
       const fData = (s) => s.split('-').reverse().join('/');
       const thead = h('thead', null, h('tr', null, ...['Unidade', 'Produto', 'Validade', 'Dias p/ vencer', 'Estoque', 'A vencer (un.)', 'Venda/dia', 'Cobertura', 'Perda prevista', 'Situação'].map((t, i) => h('th', { class: [0, 1, 9].includes(i) ? 'l' : null, text: t }))));
       const tb = h('tbody');
-      rows.forEach((r) => {
+      ver.forEach((r) => {
         const cob = r.cobertura == null ? td('—') : r.cobertura < 0 ? td('sem giro', null, 'bad') : td(fInt(r.cobertura) + (r.cobertura === 1 ? ' dia' : ' dias'), null, r.cobertura > r.dias ? 'bad' : 'ok');
         tb.append(h('tr', { class: r.urgente ? 'sl-urg' : null }, td(r.unidade, 'l'), h('td', { class: 'l' }, h('b', { text: r.cod_produto + ' ' }), r.produto), td(fData(r.validade)),
           td(r.dias < 0 ? 'vencido' : fInt(r.dias), null, r.tone === 'none' ? null : r.tone), td(fInt(r.estoque)), td(fInt(r.qtd_a_vencer)), td(r.media == null ? '—' : window.kh.fNum2(r.media)), cob,
           td(r.perda == null ? '—' : fBrl(r.perda)), h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao }))));
       });
-      if (!rows.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: '10', text: 'Nenhum produto da base de validade para esta seleção.' })));
-      const eq = de.status === 'ok' ? de.data : [];
+      if (!ver.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: '10', text: 'Nenhum produto da base de validade para esta seleção.' })));
+      const eq = de.status === 'ok' ? de.data.filter((r) => cods.has(r.unidade + r.cod_produto)) : [];
       const cards = h('div', { class: 'kh-sl-eq' }, ...Array.from(d3.group(eq, (r) => r.supervisor), ([sup, itens]) => h('article', { class: 'kh-card' },
         h('h3', { class: 'kh-card-t', text: sup + ' · ' + itens[0].unidade }),
         h('ul', null, ...itens.map((i) => h('li', null,
