@@ -22,7 +22,8 @@
     pex_rca: 'dados/pex_rca.csv',
     vendas_2026_sem: 'dados/vendas_2026_sem.csv',
     produtos: 'dados/produtos.csv',
-    historico_2026: 'dados/historico_2026.csv'
+    historico_2026: 'dados/historico_2026.csv',
+    shelf_life: 'dados/shelf_life.csv'
   };
   // o link do executivo pode apontar algumas bases para outra pasta (dados/executivo), definida antes deste script
   if (window.KH_DADOS) Object.keys(window.KH_DADOS).forEach(function (k) { DATASETS[k] = window.KH_DADOS[k]; });

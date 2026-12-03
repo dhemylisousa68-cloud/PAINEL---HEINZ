@@ -731,6 +731,7 @@
   /* durante a geração do PDF: tabelas sem rolagem interna, para sair tudo */
   .kh-gerando-pdf .kh-scroll, .kh-gerando-pdf .kh-tw { max-height: none !important; overflow: visible !important; }
   .kh-gerando-pdf .kh-table th { position: static; }
+  
 </style>
 
 <div class="kh">
@@ -793,6 +794,7 @@
             <li><button type="button" class="kh-subitem" data-page="msl-cliente">MSL por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-inno">Mix INNO por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-top">Mix top contas por cliente</button></li>
+            
           </ul>
         </li>
         <li>
@@ -1250,6 +1252,8 @@
         <p class="kh-note">Meses fechados: planilha de fechamento (aba JBP 2026). Mês atual (parcial): base do painel e metas da aba METAS RCA. Valores da empresa toda, sem os filtros de gerência e equipe. Total do ano = soma dos meses com dados (na positivação, soma das positivações de cada mês, como na planilha).</p>
       </section>
 
+      
+
       <details class="kh-defs" id="definicoes">
     <summary>Como os números são calculados</summary>
     <dl>
@@ -1646,6 +1650,8 @@
         .sort((a, b) => b.valor - a.valor).slice(0, 8);
     }
   });
+
+  
 </script>
 
 <script>
