@@ -747,7 +747,6 @@
   .kh-sl-seg button { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--kh-muted); cursor: pointer; }
   .kh-sl-seg button[aria-pressed="true"] { background: var(--kh-navy); border-color: var(--kh-navy); color: #fff; }
   .kh-table tr.sl-urg td { background: #fdecee; }
-  .kh-table td.kh-sl-dir { white-space: normal; min-width: 230px; }
   .kh-sl-h { margin: 22px 0 4px; font-size: 15px; font-weight: 800; color: var(--kh-fg); }
   .kh-sl-eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-top: 10px; }
   .kh-sl-eq ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -1396,7 +1395,7 @@
         <h2 class="kh-page-t">Shelf life</h2>
         <p class="kh-page-d">Estoque Kraft Heinz perto do vencimento em Itabuna e Barreiras: quanto pode virar perda e para quais equipes direcionar cada produto.</p>
         <div data-draw="shelf_page"></div>
-        <p class="kh-note">Base: relatório de validade de 01/12/2026. Itabuna = equipes Sul, Extremo Sul e Express Sul; Barreiras = Oeste II, Oeste III e Express Oeste. Dias para vencer contados a partir de hoje. Em vermelho, os produtos marcados como urgentes no relatório. Cobertura = quantidade a vencer ÷ venda média diária (só Itabuna traz a média); em vermelho quando o estoque não acaba antes da validade. Direcionamento: a quantidade a vencer é dividida entre as equipes da unidade na proporção do que cada uma vendeu do produto nos meses da base de vendas; sem histórico, divide igual. Os filtros de gerência e equipe valem aqui.</p>
+        <p class="kh-note">Base: relatório de validade de 01/12/2026. Itabuna = equipes Sul, Extremo Sul e Express Sul; Barreiras = Oeste II, Oeste III e Express Oeste. Dias para vencer contados a partir de hoje. Em vermelho, os produtos marcados como urgentes no relatório. Cobertura = quantidade a vencer ÷ venda média diária (só Itabuna traz a média); em vermelho quando o estoque não acaba antes da validade. Plano por equipe: a quantidade a vencer é dividida entre as equipes da unidade na proporção do que cada uma vendeu do produto nos meses da base de vendas; sem histórico, divide igual. Os filtros de gerência e equipe valem aqui.</p>
       </section>
       <!-- interno:fim -->
 
@@ -1836,9 +1835,9 @@
   }
   dash.calc('shelf_plano', {
     title: 'Shelf life por produto',
-    description: 'Produtos do relatório de validade (Itabuna e Barreiras): dias para vencer contados a partir de hoje, quantidade a vencer, perda prevista, situação e a divisão sugerida entre as equipes da unidade, na proporção do que cada equipe vendeu do produto nos meses da base de vendas.',
+    description: 'Produtos do relatório de validade (Itabuna e Barreiras): dias para vencer contados a partir de hoje, quantidade a vencer, cobertura, perda prevista e situação.',
     inputs: ['shelf_life', 'vendas_2026'],
-    fn: (shelf, vendas) => shelfBase(shelf, vendas).map(({ partes, ...r }) => ({ ...r, direcao: (r.sem_hist ? 'Sem histórico · ' : '') + partes.map((p) => p.nome + ' ' + p.sugestao.toLocaleString('pt-BR')).join(' · ') }))
+    fn: (shelf, vendas) => shelfBase(shelf, vendas).map(({ partes, ...r }) => r)
   });
   dash.calc('shelf_equipes', {
     title: 'Shelf life por equipe',
@@ -1956,15 +1955,15 @@
       const seg = h('div', { class: 'kh-sl-seg', role: 'group', 'aria-label': 'Unidade' }, ...[['', 'Todas'], ['Itabuna', 'Itabuna'], ['Barreiras', 'Barreiras']].map(([v, t]) => {
         const b = h('button', { type: 'button', 'aria-pressed': String(sl === v), text: t }); b.onclick = () => dash.setParams({ sl: v || null }); return b; }));
       const fData = (s) => s.split('-').reverse().join('/');
-      const thead = h('thead', null, h('tr', null, ...['Unidade', 'Produto', 'Validade', 'Dias p/ vencer', 'Estoque', 'A vencer (un.)', 'Venda/dia', 'Cobertura', 'Perda prevista', 'Situação', 'Direcionar para (un.)'].map((t, i) => h('th', { class: [0, 1, 9, 10].includes(i) ? 'l' : null, text: t }))));
+      const thead = h('thead', null, h('tr', null, ...['Unidade', 'Produto', 'Validade', 'Dias p/ vencer', 'Estoque', 'A vencer (un.)', 'Venda/dia', 'Cobertura', 'Perda prevista', 'Situação'].map((t, i) => h('th', { class: [0, 1, 9].includes(i) ? 'l' : null, text: t }))));
       const tb = h('tbody');
       rows.forEach((r) => {
         const cob = r.cobertura == null ? td('—') : r.cobertura < 0 ? td('sem giro', null, 'bad') : td(fInt(r.cobertura) + (r.cobertura === 1 ? ' dia' : ' dias'), null, r.cobertura > r.dias ? 'bad' : 'ok');
         tb.append(h('tr', { class: r.urgente ? 'sl-urg' : null }, td(r.unidade, 'l'), h('td', { class: 'l' }, h('b', { text: r.cod_produto + ' ' }), r.produto), td(fData(r.validade)),
           td(r.dias < 0 ? 'vencido' : fInt(r.dias), null, r.tone === 'none' ? null : r.tone), td(fInt(r.estoque)), td(fInt(r.qtd_a_vencer)), td(r.media == null ? '—' : window.kh.fNum2(r.media)), cob,
-          td(r.perda == null ? '—' : fBrl(r.perda)), h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao })), td(r.direcao, 'l kh-sl-dir')));
+          td(r.perda == null ? '—' : fBrl(r.perda)), h('td', { class: 'l' }, h('span', { class: 'kh-pill', 'data-tone': r.tone, text: r.situacao }))));
       });
-      if (!rows.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: '11', text: 'Nenhum produto da base de validade para esta seleção.' })));
+      if (!rows.length) tb.append(h('tr', null, h('td', { class: 'l', colspan: '10', text: 'Nenhum produto da base de validade para esta seleção.' })));
       const eq = de.status === 'ok' ? de.data : [];
       const cards = h('div', { class: 'kh-sl-eq' }, ...Array.from(d3.group(eq, (r) => r.supervisor), ([sup, itens]) => h('article', { class: 'kh-card' },
         h('h3', { class: 'kh-card-t', text: sup + ' · ' + itens[0].unidade }),
