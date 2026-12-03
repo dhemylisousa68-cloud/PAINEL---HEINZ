@@ -4,7 +4,7 @@
 #                 Depois do horario da tarde (-HoraTarde) nao corta nada: o executivo fica completo.
 #   -Modo tarde : apaga o corte, regera o visao-geral.html e faz commit + push so do executivo.
 #                 Roda sozinho pela tarefa agendada "Painel Heinz - executivo tarde".
-param([ValidateSet('manha', 'tarde')][string]$Modo = 'manha', [int]$HoraTarde = 14)
+param([ValidateSet('manha', 'tarde')][string]$Modo = 'manha', [int]$HoraTarde = 16)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $dirExec = Join-Path $root 'dados\executivo'
