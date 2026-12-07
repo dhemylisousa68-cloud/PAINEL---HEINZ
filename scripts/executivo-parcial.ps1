@@ -1,6 +1,6 @@
-# Executivo em duas etapas por dia (desde 03/12/2026).
+﻿# Executivo em duas etapas por dia (desde 03/12/2026).
 #   -Modo manha : chamado no fim do atualizar.ps1. O visao-geral.html passa a ler dados\executivo\vendas_2026.csv,
-#                 com os dias anteriores completos e so metade das vendas do dia mais novo (cerca de 50% do valor).
+#                 com os dias ja publicados completos e so metade das vendas de cada dia novo (cerca de 50% do valor).
 #                 Depois do horario da tarde (-HoraTarde) nao corta nada: o executivo fica completo.
 #   -Modo tarde : apaga o corte, regera o visao-geral.html e faz commit + push so do executivo.
 #                 Roda sozinho pela tarefa agendada "Painel Heinz - executivo tarde".
@@ -25,22 +25,38 @@ if ($Modo -eq 'manha') {
   $cab = $linhas[0]; $corpo = @($linhas | Select-Object -Skip 1)
   $rows = @(Import-Csv $arq -Encoding UTF8)
   if ($rows.Count -ne $corpo.Count) { throw "vendas_2026.csv: $($rows.Count) registros e $($corpo.Count) linhas (campo com quebra de linha?)" }
-  $dia = ($rows | ForEach-Object data | Sort-Object -Descending | Select-Object -First 1)
+  # dias novos = datas depois da ultima publicada (dados\vendas_2026.csv do ultimo commit); sem historico, so o dia mais novo
+  $ult = $null
+  Push-Location $root
+  try { $pub = @(git show HEAD:dados/vendas_2026.csv 2>$null) } finally { Pop-Location }
+  if ($pub.Count -gt 1) {
+    $iData = [array]::IndexOf(($pub[0] -split ','), 'data')
+    if ($iData -ge 0) { $ult = ($pub | Select-Object -Skip 1 | ForEach-Object { ($_ -split ',')[$iData] } | Where-Object { $_ -match '^\d{4}-\d\d-\d\d$' } | Sort-Object -Descending | Select-Object -First 1) }
+  }
+  $maisNovo = ($rows | ForEach-Object data | Sort-Object -Descending | Select-Object -First 1)
+  if (-not $ult -or $ult -ge $maisNovo) { $ult = ($rows | ForEach-Object data | Where-Object { $_ -lt $maisNovo } | Sort-Object -Descending | Select-Object -First 1) }
+  $novos = @($rows | ForEach-Object data | Where-Object { $_ -gt $ult } | Sort-Object -Unique)
+  $dia = $novos -join ', '
   $inv = [Globalization.CultureInfo]::InvariantCulture
-  $doDia = @(for ($i = 0; $i -lt $rows.Count; $i++) { if ($rows[$i].data -eq $dia) { [pscustomobject]@{ i = $i; v = [double]::Parse($rows[$i].valor_real, $inv) } } })
+  $doDia = @(for ($i = 0; $i -lt $rows.Count; $i++) { if ($rows[$i].data -gt $ult) { [pscustomobject]@{ i = $i; v = [double]::Parse($rows[$i].valor_real, $inv) } } })
   # divide o dia em duas metades de valor parecido: do maior para o menor, cada linha vai para a metade com menos valor
+  # (feito dia a dia, para cada dia novo ficar com cerca de metade do valor)
   $somaA = 0.0; $somaB = 0.0; $fica = @{}
-  foreach ($x in ($doDia | Sort-Object { [math]::Abs($_.v) } -Descending)) {
-    if ($somaA -le $somaB) { $fica[$x.i] = 1; $somaA += $x.v } else { $somaB += $x.v }
+  foreach ($g in ($doDia | Group-Object { $rows[$_.i].data })) {
+    $a = 0.0; $b = 0.0
+    foreach ($x in ($g.Group | Sort-Object { [math]::Abs($_.v) } -Descending)) {
+      if ($a -le $b) { $fica[$x.i] = 1; $a += $x.v } else { $b += $x.v }
+    }
+    $somaA += $a; $somaB += $b
   }
   $sb = New-Object System.Text.StringBuilder
   [void]$sb.AppendLine($cab)
-  for ($i = 0; $i -lt $corpo.Count; $i++) { if ($rows[$i].data -ne $dia -or $fica.ContainsKey($i)) { [void]$sb.AppendLine($corpo[$i]) } }
+  for ($i = 0; $i -lt $corpo.Count; $i++) { if ($rows[$i].data -le $ult -or $fica.ContainsKey($i)) { [void]$sb.AppendLine($corpo[$i]) } }
   New-Item -ItemType Directory -Force $dirExec | Out-Null
   [IO.File]::WriteAllText($corte, $sb.ToString(), (New-Object Text.UTF8Encoding($false)))
   Gera-Paginas
   $tot = $somaA + $somaB
-  "executivo: dia $dia com $($fica.Count) de $($doDia.Count) linhas (" + $(if ($tot) { [math]::Round(100 * $somaA / $tot) } else { 0 }) + "% do valor do dia); o restante entra as $HoraTarde"
+  "executivo: dias novos $dia com $($fica.Count) de $($doDia.Count) linhas (" + $(if ($tot) { [math]::Round(100 * $somaA / $tot) } else { 0 }) + "% do valor dos dias novos); o restante entra as $HoraTarde"
   return
 }
 
