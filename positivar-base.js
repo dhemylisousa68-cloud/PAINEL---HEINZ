@@ -58,15 +58,18 @@
   .kh-bv-lat .kh-bv-chips select { border: 1px solid var(--kh-line); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 700; color: var(--kh-fg); background: var(--kh-card); }
   .kh-bv-lat .corpo { padding-bottom: 76px; }
   .kh-bv-fab { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 11px 20px; background: #163a63; color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 22px rgba(22, 58, 99, .35); white-space: nowrap; }
+  .kh-bv-fab[hidden] { display: none; }
+  .kh-bv-vit.lado { right: calc(min(520px, 100vw) + 16px); left: 16px; top: 16px; bottom: 16px; }
   .kh-bv-fab:hover { background: #1f4d82; }
   .kh-bv-fab .ic { font-size: 16px; line-height: 1; }
   .kh-bv-vit-fundo { position: fixed; inset: 0; background: rgba(16, 24, 40, .45); z-index: 902; }
-  .kh-bv-vit { position: fixed; inset: 4vh 4vw; z-index: 903; background: var(--kh-card, #fff); border-radius: 16px; box-shadow: 0 20px 50px rgba(16, 24, 40, .3); display: grid; grid-template-rows: auto auto auto 1fr; gap: 10px; padding: 16px 20px; overflow: hidden; }
+  .kh-bv-vit { position: fixed; inset: 4vh 4vw; z-index: 903; background: var(--kh-card, #fff); border-radius: 16px; box-shadow: 0 20px 50px rgba(16, 24, 40, .3); display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 10px; padding: 16px 20px; overflow: hidden; }
   .kh-bv-vit header { display: grid; gap: 2px; position: relative; padding-right: 40px; }
   .kh-bv-vit header h4 { margin: 0; font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); }
   .kh-bv-vit header small { font-size: 12px; color: var(--kh-muted); }
   .kh-bv-vit header .fx { position: absolute; top: -4px; right: -6px; border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: var(--kh-muted); padding: 4px 8px; border-radius: 8px; }
   .kh-bv-vit header .fx:hover { background: #f0f2f5; }
+  .kh-bv-vit .lins button[aria-pressed="true"] { background: #b42318; border-color: #b42318; }
   .kh-bv-vit .cats button { font-weight: 600; font-size: 11px; }
   .kh-bv-vit .grade { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-content: start; padding: 2px 2px 8px; }
   .kh-bv-vit .card { border: 1px solid var(--kh-line); border-radius: 12px; padding: 10px; display: grid; gap: 4px; align-content: start; background: #fff; }
@@ -213,15 +216,17 @@
     const nm = (cp) => r.nomeProd.get(cp) || cp;
     const comp = new Map([...(r.prodCli.get(l.cli) || new Map()).values()].filter((p) => p.v6 + p.vMes > 0).map((p) => [p.cp, p]));
     const cods = new Set([...comp.keys(), ...[...r.estq.keys()].filter((cp) => r.estq.get(cp) > 0 && r.cat.has(cp))]);
-    const skus = [...cods].map((cp) => { const c = r.cat.get(cp) || {}; return { cp, p: comp.get(cp), cat: c.categoria || 'OUTROS', e: r.estq.get(cp) || 0 }; })
+    const skus = [...cods].map((cp) => { const c = r.cat.get(cp) || {}; return { cp, p: comp.get(cp), cat: c.categoria || 'OUTROS', lin: c.unificado || '', e: r.estq.get(cp) || 0 }; })
       .sort((a, b) => a.cat.localeCompare(b.cat) || b.e - a.e);
     const nComp = skus.filter((s) => s.p).length, nOpo = skus.length - nComp;
     const s1 = sec(`Relação de SKUs pelo estoque (${skus.length})`);
     s1.appendChild(el('p', null, `${nComp} que o cliente compra e ${nOpo} com estoque que ele não compra (oportunidade). Por categoria, do maior estoque para o menor.`));
     // filtro compartilhado entre a lista e a vitrine: compra / não compra e categoria
-    const filtro = { modo: '', cat: '' };
-    const passaF = (s) => (filtro.modo === 'c' ? s.p : filtro.modo === 'o' ? !s.p : true) && (!filtro.cat || s.cat === filtro.cat);
+    const filtro = { modo: '', cat: '', lin: '' };
+    const passaF = (s) => (filtro.modo === 'c' ? s.p : filtro.modo === 'o' ? !s.p : true) && (!filtro.cat || s.cat === filtro.cat) && (!filtro.lin || s.lin === filtro.lin);
     const cats = [...new Set(skus.map((s) => s.cat))];
+    const LINHAS = [['HEINZ', 'Heinz'], ['QUERO', 'Quero'], ['CONDIMENTOS', 'Condimentos'], ['INNO', 'INNO'], ['HEMMER', 'Hemmer']].filter(([v]) => skus.some((s) => s.lin === v));
+    const passaModo = (s) => (filtro.modo === 'c' ? s.p : filtro.modo === 'o' ? !s.p : true);
     const modos = [['', 'Todos', skus.length], ['c', 'Compra', nComp], ['o', 'Não compra', nOpo]];
     const fl = el('div', 'kh-bv-chips'); s1.appendChild(fl);
     const t = el('table'), h = el('tr');
@@ -249,32 +254,42 @@
     };
     const barraLista = () => {
       fl.replaceChildren();
-      modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; barraLista(); lista(); }); fl.appendChild(b); });
+      modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; barraLista(); lista(); if (atualizaV) atualizaV(); }); fl.appendChild(b); });
       const sc = el('select'); sc.setAttribute('aria-label', 'Categoria');
       [['', 'Todas as categorias']].concat(cats.map((c) => [c, c])).forEach(([v, x]) => { const o = el('option', null, x); o.value = v; o.selected = filtro.cat === v; sc.appendChild(o); });
-      sc.addEventListener('change', () => { filtro.cat = sc.value; lista(); }); fl.appendChild(sc);
+      sc.addEventListener('change', () => { filtro.cat = sc.value; lista(); if (atualizaV) atualizaV(); }); fl.appendChild(sc);
+      const sl = el('select'); sl.setAttribute('aria-label', 'Linha');
+      [['', 'Todas as linhas']].concat(LINHAS).forEach(([v, x]) => { const o = el('option', null, x); o.value = v; o.selected = filtro.lin === v; sl.appendChild(o); });
+      sl.addEventListener('change', () => { filtro.lin = sl.value; lista(); if (atualizaV) atualizaV(); }); fl.insertBefore(sl, sc);
     };
     barraLista(); lista();
     // botão flutuante: vitrine com foto de cada produto
     const fab = el('button', 'kh-bv-fab'); fab.type = 'button';
     fab.append(el('span', 'ic', '▦'), el('span', null, 'Ver produtos com foto'));
-    fab.addEventListener('click', () => vitrine());
+    fab.addEventListener('click', () => vitrine(false));
+    let atualizaV = null;
     lat.appendChild(fab);
-    const vitrine = () => {
+    // vitrine: em tela larga abre sozinha ao lado da lateral; em tela estreita, pelo botão, por cima
+    const vitrine = (lado) => {
       const FOTOS = window.kh.FOTOS || {}, LOGOS = window.kh.LOGOS || {};
-      const vf = el('div', 'kh-bv-vit-fundo'), vt = el('div', 'kh-bv-vit'); vt.setAttribute('role', 'dialog'); vt.setAttribute('aria-label', 'Produtos de ' + l.cliente);
+      const vf = el('div', 'kh-bv-vit-fundo'), vt = el('div', 'kh-bv-vit' + (lado ? ' lado' : '')); vt.setAttribute('role', 'dialog'); vt.setAttribute('aria-label', 'Produtos de ' + l.cliente);
       const hd2 = el('header'); hd2.appendChild(el('h4', null, 'Produtos · ' + l.cliente)); hd2.appendChild(el('small', null, `${nComp} que compra · ${nOpo} oportunidades com estoque`));
       const fx2 = el('button', 'fx', '×'); fx2.type = 'button'; fx2.title = 'Fechar (Esc)'; fx2.setAttribute('aria-label', 'Fechar'); hd2.appendChild(fx2);
-      const fm = el('div', 'kh-bv-chips'), fc = el('div', 'kh-bv-chips cats'), gr = el('div', 'grade');
-      vt.append(hd2, fm, fc, gr);
-      const fecha = () => { vf.remove(); vt.remove(); latAberta = latAberta && latAberta.filter((n) => n !== vf && n !== vt); barraLista(); lista(); };
+      const fm = el('div', 'kh-bv-chips'), fli = el('div', 'kh-bv-chips lins'), fc = el('div', 'kh-bv-chips cats'), gr = el('div', 'grade');
+      vt.append(hd2, fm, fli, fc, gr);
+      const fecha = () => { vf.remove(); vt.remove(); atualizaV = null; fab.hidden = false; latAberta = latAberta && latAberta.filter((n) => n !== vf && n !== vt); };
       fx2.addEventListener('click', fecha); vf.addEventListener('click', fecha); vt._fecha = fecha;
       const desenhaV = () => {
-        fm.replaceChildren(); fc.replaceChildren(); gr.replaceChildren();
-        modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; desenhaV(); }); fm.appendChild(b); });
+        fm.replaceChildren(); fli.replaceChildren(); fc.replaceChildren(); gr.replaceChildren();
+        [['', 'Todas as linhas']].concat(LINHAS).forEach(([v, x]) => {
+          const n = skus.filter((s) => (!v || s.lin === v) && passaModo(s)).length;
+          const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.lin === v)); b.addEventListener('click', () => { filtro.lin = v; filtro.cat = ''; desenhaV(); barraLista(); lista(); }); fli.appendChild(b);
+        });
+        modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; desenhaV(); barraLista(); lista(); }); fm.appendChild(b); });
         [['', 'Todas']].concat(cats.map((c) => [c, c])).forEach(([v, x]) => {
-          const n = skus.filter((s) => (!v || s.cat === v) && (filtro.modo === 'c' ? s.p : filtro.modo === 'o' ? !s.p : true)).length;
-          const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.cat === v)); b.addEventListener('click', () => { filtro.cat = v; desenhaV(); }); fc.appendChild(b);
+          const n = skus.filter((s) => (!v || s.cat === v) && passaModo(s) && (!filtro.lin || s.lin === filtro.lin)).length;
+          if (v && !n && filtro.cat !== v) return;
+          const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.cat === v)); b.addEventListener('click', () => { filtro.cat = v; desenhaV(); barraLista(); lista(); }); fc.appendChild(b);
         });
         const vis = skus.filter(passaF);
         if (!vis.length) gr.appendChild(el('p', 'vazio', 'Nenhum produto para o filtro.'));
@@ -296,13 +311,15 @@
         });
       };
       desenhaV();
-      document.body.append(vf, vt); latAberta.push(vf, vt); fx2.focus();
+      atualizaV = desenhaV; fab.hidden = true;
+      if (lado) { document.body.append(vt); latAberta.push(vt); } else { document.body.append(vf, vt); latAberta.push(vf, vt); fx2.focus(); }
     };
     fundo.addEventListener('click', fechaLateral);
     document.addEventListener('keydown', escLateral);
     document.body.append(fundo, lat);
     latAberta = [fundo, lat];
     fx.focus();
+    if (window.innerWidth >= 1000) vitrine(true);
   }
 
   function desenha(host) {
