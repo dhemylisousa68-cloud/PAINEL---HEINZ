@@ -51,6 +51,10 @@
   .kh-bv-lat .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px; background: #e8eef6; color: #163a63; }
   .kh-bv-lat .tag.ob { background: #fde8e7; color: #b42318; }
   .kh-bv-lat .tag.in { background: #fff4d6; color: #8a5a00; }
+  .kh-bv-lat .tag.op { background: #fff4d6; color: #8a5a00; margin: 0; }
+  .kh-bv-lat tr.opo td { background: #fffbef; }
+  .kh-bv-lat tr.grp td { background: #eef2f7; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #163a63; padding: 4px 6px; }
+  .kh-bv-lat .kh-bv-chips { margin: 6px 0; }
   .kh-bv-lat p { margin: 0; font-size: 12px; color: var(--kh-muted); }
   .kh-bv-chips input[type="search"] { border: 1px solid var(--kh-line); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12px; min-width: 200px; }
   `;
@@ -173,44 +177,44 @@
     const br = el('div', 'barras');
     ms.forEach((m, i) => { const c = el('div', m === r.mes ? 'atual' : ''); const b = el('i'); b.style.height = Math.max(2, Math.round(60 * Math.max(0, vals[i]) / mx)) + 'px'; c.append(el('b', null, fK(vals[i])), b, el('span', null, nomeMes(m))); br.appendChild(c); });
     sec('Mês a mês (R$, sem integração)').appendChild(br);
-    // produtos comprados
+    // relação de SKUs pelo estoque: tudo que tem estoque + o que o cliente compra, misturado por categoria
     const tag = (p) => { const f = el('span'); const c = r.cat.get(p); if (!c) return f; if (c.obrigatorio === '1') f.appendChild(el('span', 'tag ob', 'Obrig.')); if (c.inno === '1') f.appendChild(el('span', 'tag in', 'INNO')); return f; };
     const nm = (cp) => r.nomeProd.get(cp) || cp;
-    const comprados = [...(r.prodCli.get(l.cli) || new Map()).values()].filter((p) => p.v6 + p.vMes > 0).sort((a, b) => b.v6 + b.vMes - (a.v6 + a.vMes));
-    const s1 = sec(`Produtos que compra (${comprados.length})`);
-    if (!comprados.length) s1.appendChild(el('p', null, 'Nenhuma compra sem integração no período.'));
-    else {
-      const t = el('table'), h = el('tr');
-      [['Produto', 'l'], ['Meses', ''], ['Média/mês', ''], [nomeMes(r.mes), ''], ['Estoque cx', '']].forEach(([x, c]) => h.appendChild(el('th', c, x)));
-      t.appendChild(el('thead')).appendChild(h);
-      const tb = el('tbody');
-      comprados.forEach((p) => {
-        const tr = el('tr'), c = el('td', 'l'); c.append(el('span', null, nm(p.cp)), tag(p.cp)); c.appendChild(el('br')); c.appendChild(el('small', null, p.cp + (p.ult ? ' · última em ' + nomeMes(p.ult) : '')));
-        const e = r.estq.get(p.cp);
-        const vm = td(p.vMes > 0 ? fK(p.vMes) : 'não comprou'); if (!(p.vMes > 0)) vm.style.color = '#b42318';
-        tr.append(c, td(String([...p.meses].filter((m) => m !== r.mes).length)), td(fK(p.v6 / 6)), vm, td(e == null ? '—' : fInt(e)));
+    const comp = new Map([...(r.prodCli.get(l.cli) || new Map()).values()].filter((p) => p.v6 + p.vMes > 0).map((p) => [p.cp, p]));
+    const cods = new Set([...comp.keys(), ...[...r.estq.keys()].filter((cp) => r.estq.get(cp) > 0 && r.cat.has(cp))]);
+    const skus = [...cods].map((cp) => { const c = r.cat.get(cp) || {}; return { cp, p: comp.get(cp), cat: c.categoria || 'OUTROS', e: r.estq.get(cp) || 0 }; })
+      .sort((a, b) => a.cat.localeCompare(b.cat) || b.e - a.e);
+    const nComp = skus.filter((s) => s.p).length, nOpo = skus.length - nComp;
+    const s1 = sec(`Relação de SKUs pelo estoque (${skus.length})`);
+    s1.appendChild(el('p', null, `${nComp} que o cliente compra e ${nOpo} com estoque que ele não compra (oportunidade). Por categoria, do maior estoque para o menor.`));
+    const fl = el('div', 'kh-bv-chips'); s1.appendChild(fl);
+    const t = el('table'), h = el('tr');
+    [['Produto', 'l'], ['Meses', ''], ['Média/mês', ''], [nomeMes(r.mes), ''], ['Estoque cx', '']].forEach(([x, c]) => h.appendChild(el('th', c, x)));
+    t.appendChild(el('thead')).appendChild(h);
+    const tb = el('tbody'); t.appendChild(tb); s1.appendChild(t);
+    const lista = (modo) => {
+      tb.replaceChildren(); let ult = '';
+      skus.filter((s) => (modo === 'c' ? s.p : modo === 'o' ? !s.p : true)).forEach((s) => {
+        if (s.cat !== ult) { ult = s.cat; const g = el('tr', 'grp'); const c = el('td', 'l', s.cat); c.colSpan = 5; g.appendChild(c); tb.appendChild(g); }
+        const p = s.p, tr = el('tr', p ? '' : 'opo'), c = el('td', 'l');
+        c.append(el('span', null, nm(s.cp)), tag(s.cp)); c.appendChild(el('br'));
+        c.appendChild(el('small', null, s.cp + (p ? (p.ult ? ' · última em ' + nomeMes(p.ult) : '') : ' · ' + fInt(r.pop.get(s.cp) || 0) + ' clientes do time compram')));
+        if (p) {
+          const vm = td(p.vMes > 0 ? fK(p.vMes) : 'não comprou'); if (!(p.vMes > 0)) vm.style.color = '#b42318';
+          tr.append(c, td(String([...p.meses].filter((m) => m !== r.mes).length)), td(fK(p.v6 / 6)), vm, td(fInt(s.e), '', s.e > 0 ? '' : 'bad'));
+        } else {
+          const op = el('td', null); op.appendChild(el('span', 'tag op', 'oportunidade')); op.colSpan = 3;
+          tr.append(c, op, td(fInt(s.e)));
+        }
         tb.appendChild(tr);
       });
-      t.appendChild(tb); s1.appendChild(t);
-    }
-    // SKUs de oportunidade: no catálogo, com estoque, que o cliente não comprou no período
-    const ja = new Set(comprados.map((p) => p.cp));
-    const opo = [...r.cat.values()].filter((p) => !ja.has(p.cod_produto) && (r.estq.get(p.cod_produto) || 0) > 0)
-      .sort((a, b) => (b.obrigatorio === '1') - (a.obrigatorio === '1') || (r.pop.get(b.cod_produto) || 0) - (r.pop.get(a.cod_produto) || 0) || (r.estq.get(b.cod_produto) || 0) - (r.estq.get(a.cod_produto) || 0));
-    const s2 = sec(`SKUs de oportunidade com estoque (${opo.length})`);
-    s2.appendChild(el('p', null, 'Produtos com estoque que este cliente não comprou nos 6 meses nem no mês. Obrigatórios primeiro, depois os que mais clientes do time compram.'));
-    if (opo.length) {
-      const t = el('table'), h = el('tr');
-      [['Produto', 'l'], ['Clientes que compram', ''], ['Estoque cx', '']].forEach(([x, c]) => h.appendChild(el('th', c, x)));
-      t.appendChild(el('thead')).appendChild(h);
-      const tb = el('tbody');
-      opo.forEach((p) => {
-        const tr = el('tr'), c = el('td', 'l'); c.append(el('span', null, nm(p.cod_produto)), tag(p.cod_produto)); c.appendChild(el('br')); c.appendChild(el('small', null, [p.cod_produto, p.marca, p.categoria].filter(Boolean).join(' · ')));
-        tr.append(c, td(fInt(r.pop.get(p.cod_produto) || 0)), td(fInt(r.estq.get(p.cod_produto))));
-        tb.appendChild(tr);
-      });
-      t.appendChild(tb); s2.appendChild(t);
-    }
+    };
+    [['', `Todos (${skus.length})`], ['c', `Compra (${nComp})`], ['o', `Não compra (${nOpo})`]].forEach(([v, txt], i) => {
+      const b = el('button', null, txt); b.type = 'button'; b.setAttribute('aria-pressed', String(i === 0));
+      b.addEventListener('click', () => { fl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); lista(v); });
+      fl.appendChild(b);
+    });
+    lista('');
     fundo.addEventListener('click', fechaLateral);
     document.addEventListener('keydown', escLateral);
     document.body.append(fundo, lat);
