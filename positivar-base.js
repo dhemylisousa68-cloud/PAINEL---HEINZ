@@ -274,7 +274,7 @@
       .sort((a, b) => (estado.sit ? 0 : ordem[a.sit] - ordem[b.sit]) || a.bloq - b.bloq || (b.ult || '').localeCompare(a.ult || '') || b.v6 - a.v6 || a.cliente.localeCompare(b.cliente));
     const tw2 = el('div', 'kh-tw kh-scroll'), t2 = el('table', 'kh-table'); t2.setAttribute('data-row-key', 'cod_cliente');
     const h2 = el('tr');
-    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Média/mês', ''], [nomeMes(r.mes) + ' (mês)', ''], ['Bloq.', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
+    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Média/mês', ''], [nomeMes(r.mes) + ' (mês)', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
     const th2 = el('thead'); th2.appendChild(h2); t2.appendChild(th2);
     const tb2 = el('tbody');
     vis.slice(0, 500).forEach((l) => {
@@ -283,10 +283,10 @@
       const s = SIT[l.sit]; const p = pill(s[0], s[1]); if (l.outro) p.title = 'Na base de: ' + l.outro;
       const c = el('td', 'l'); c.appendChild(el('span', null, l.cliente)); if (l.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', l.fantasia)); }
       const rc = td(l.cod); rc.title = l.rca;
-      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6 / 6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)), td(l.bloq ? 'Sim' : '—', '', l.bloq ? 'bad' : ''));
+      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6 / 6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)));
       tb2.appendChild(tr);
     });
-    if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 13; tr.appendChild(c); tb2.appendChild(tr); }
+    if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 12; tr.appendChild(c); tb2.appendChild(tr); }
     t2.appendChild(tb2); tw2.appendChild(t2); wrap.appendChild(tw2);
     if (vis.length > 500) wrap.appendChild(el('p', 'kh-bv-d', `Mostrando 500 de ${fInt(vis.length)} clientes. Use a busca, os botões acima ou clique num vendedor para ver os demais.`));
     host.appendChild(wrap);
