@@ -21,6 +21,37 @@
   .kh-bv-chips button { border: 1px solid var(--kh-line); background: var(--kh-card); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; font-weight: 700; color: var(--kh-fg); cursor: pointer; }
   .kh-bv-chips button[aria-pressed="true"] { background: #163a63; border-color: #163a63; color: #fff; }
   .kh-bv-chips label { margin-left: auto; font-size: 12px; color: var(--kh-muted); display: flex; gap: 6px; align-items: center; }
+  .kh-bv-chips button.mes { border-style: dashed; }
+  .kh-bv-chips button.mes[aria-pressed="true"] { background: #b42318; border-color: #b42318; border-style: solid; }
+  .kh-bv table tbody tr.cli { cursor: pointer; }
+  .kh-bv table tbody tr.cli:hover td { background: #f3f6fa; }
+  .kh-bv-lat-fundo { position: fixed; inset: 0; background: rgba(16, 24, 40, .28); z-index: 900; }
+  .kh-bv-lat { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); background: var(--kh-card, #fff); z-index: 901; box-shadow: -8px 0 28px rgba(16, 24, 40, .18); display: flex; flex-direction: column; }
+  .kh-bv-lat header { padding: 16px 18px 12px; border-bottom: 1px solid var(--kh-line); display: grid; gap: 4px; position: relative; }
+  .kh-bv-lat header h4 { margin: 0; padding-right: 36px; font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); }
+  .kh-bv-lat header small { font-size: 12px; color: var(--kh-muted); }
+  .kh-bv-lat header button { position: absolute; top: 12px; right: 12px; border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--kh-muted); padding: 4px 8px; border-radius: 8px; }
+  .kh-bv-lat header button:hover { background: #f0f2f5; }
+  .kh-bv-lat .corpo { overflow: auto; padding: 14px 18px 24px; display: grid; gap: 16px; align-content: start; }
+  .kh-bv-lat h5 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--kh-muted); font-weight: 800; }
+  .kh-bv-lat .dados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .kh-bv-lat .dados div { background: #f6f8fb; border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; }
+  .kh-bv-lat .dados span { font-size: 11px; color: var(--kh-muted); font-weight: 700; }
+  .kh-bv-lat .dados b { font-size: 15px; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
+  .kh-bv-lat .barras { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; }
+  .kh-bv-lat .barras div { display: grid; gap: 3px; justify-items: center; align-content: end; height: 100%; font-size: 11px; color: var(--kh-muted); }
+  .kh-bv-lat .barras i { display: block; width: 100%; background: #163a63; border-radius: 4px 4px 0 0; min-height: 2px; }
+  .kh-bv-lat .barras div.atual i { background: #e0a100; }
+  .kh-bv-lat .barras b { font-size: 11px; color: var(--kh-fg); font-weight: 700; }
+  .kh-bv-lat table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kh-bv-lat th { text-align: right; font-size: 11px; color: var(--kh-muted); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--kh-line); }
+  .kh-bv-lat td { text-align: right; padding: 5px 6px; border-bottom: 1px solid #eef1f5; font-variant-numeric: tabular-nums; }
+  .kh-bv-lat th.l, .kh-bv-lat td.l { text-align: left; }
+  .kh-bv-lat td small { color: var(--kh-muted); }
+  .kh-bv-lat .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-left: 4px; background: #e8eef6; color: #163a63; }
+  .kh-bv-lat .tag.ob { background: #fde8e7; color: #b42318; }
+  .kh-bv-lat .tag.in { background: #fff4d6; color: #8a5a00; }
+  .kh-bv-lat p { margin: 0; font-size: 12px; color: var(--kh-muted); }
   .kh-bv-chips input[type="search"] { border: 1px solid var(--kh-line); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12px; min-width: 200px; }
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -34,11 +65,12 @@
   const td = (t, cls, tone) => { const c = el('td', cls, t); if (tone) c.setAttribute('data-tone', tone); return c; };
   const pill = (t, tone) => { const c = el('td', 'l'); const s = el('span', 'kh-pill', t); s.setAttribute('data-tone', tone); c.appendChild(s); return c; };
   const SIT = { base_ok: ['Na base · atendido', 'ok'], base_sem: ['Na base · sem venda', 'bad'], fora_outro: ['Fora da base · base de outro', 'warn'], fora_sem: ['Fora da base · sem dono', 'warn'] };
-  let estado = { rca: '', sit: '', q: '' };
+  let estado = { rca: '', sit: '', q: '', semMes: false };
 
   function calcula() {
     const base = dash.data('base_8339'), hist = dash.data('hist_sem'), sem = dash.data('vendas_2026_sem'), com = dash.data('vendas_2026'), metas = dash.data('metas_rca');
-    const todos = [base, hist, sem, com, metas];
+    const prods = dash.data('produtos'), est = dash.data('estoque');
+    const todos = [base, hist, sem, com, metas, prods, est];
     if (todos.some((d) => d.status === 'error')) return { erro: 'Não foi possível carregar a base 8339 ou o histórico sem integração.' };
     if (todos.some((d) => d.status !== 'ok')) return null;
     const mes = window.kh.mesSel(com.data);
@@ -51,14 +83,30 @@
     // vendas por RCA + cliente nos 6 meses (hist_sem para meses fora do painel; vendas_2026_sem para os que estão nele) e no mês escolhido
     const noPainel = new Set(sem.data.map((r) => String(r.data || '').slice(0, 7)));
     const vend = new Map(), info = new Map();
-    const soma = (rca, cli, m, v, nome, cid) => {
+    // produtos por cliente (todos os RCAs): cliente -> produto -> { v6, vMes, q, meses, ult }
+    const prodCli = new Map(), nomeProd = new Map();
+    const soma = (rca, cli, m, v, nome, cid, cp, q) => {
       const k = rca + '|' + cli; let x = vend.get(k);
       if (!x) { x = { rca, cli, v6: 0, meses: new Set(), vMes: 0, pm: {} }; vend.set(k, x); }
       if (m === mes) x.vMes += v; else { x.v6 += v; x.pm[m] = (x.pm[m] || 0) + v; if (v > 0) x.meses.add(m); }
       if (!info.has(cli) && nome) info.set(cli, { cliente: nome, cidade: cid });
+      if (!cp) return;
+      if (!prodCli.has(cli)) prodCli.set(cli, new Map());
+      const pc = prodCli.get(cli); let p = pc.get(cp);
+      if (!p) { p = { cp, v6: 0, vMes: 0, q: 0, meses: new Set(), ult: '' }; pc.set(cp, p); }
+      if (m === mes) p.vMes += v; else p.v6 += v;
+      p.q += q || 0; if (v > 0) { p.meses.add(m); if (m > p.ult) p.ult = m; }
     };
-    hist.data.forEach((r) => { if (janela.includes(r.mes) && !noPainel.has(r.mes)) soma(r.cod_rca, r.cod_cliente, r.mes, +r.valor_real || 0, r.cliente, r.cidade); });
-    sem.data.forEach((r) => { const m = String(r.data || '').slice(0, 7); if (r.filtro_gerencia === '1' && (m === mes || janela.includes(m))) soma(r.cod_rca, r.cod_cliente, m, +r.valor_real || 0, r.cliente, r.cidade); });
+    hist.data.forEach((r) => { if (janela.includes(r.mes) && !noPainel.has(r.mes)) soma(r.cod_rca, r.cod_cliente, r.mes, +r.valor_real || 0, r.cliente, r.cidade, r.cod_produto, +r.qtd); });
+    sem.data.forEach((r) => {
+      const m = String(r.data || '').slice(0, 7);
+      if (r.filtro_gerencia === '1' && (m === mes || janela.includes(m))) { soma(r.cod_rca, r.cod_cliente, m, +r.valor_real || 0, r.cliente, r.cidade, r.cod_produto, +r.qtd); if (r.produto) nomeProd.set(r.cod_produto, r.produto); }
+    });
+    // catálogo e estoque (caixas somando as filiais)
+    const cat = new Map(); prods.data.forEach((p) => { cat.set(p.cod_produto, p); if (p.produto) nomeProd.set(p.cod_produto, p.produto); });
+    const estq = new Map(); est.data.forEach((e) => { estq.set(e.cod_produto, (estq.get(e.cod_produto) || 0) + (+e.caixas || 0)); if (e.produto && !nomeProd.has(e.cod_produto)) nomeProd.set(e.cod_produto, e.produto); });
+    // quantos clientes compraram cada produto (popularidade)
+    const pop = new Map(); prodCli.forEach((pc) => pc.forEach((p) => { if (p.v6 + p.vMes > 0) pop.set(p.cp, (pop.get(p.cp) || 0) + 1); }));
     // base: RCA -> clientes; cliente -> RCAs que o têm na base
     const baseRca = new Map(), donos = new Map(), fant = new Map();
     base.data.forEach((r) => {
@@ -94,7 +142,80 @@
     });
     resumo.sort((a, b) => a.supervisor.localeCompare(b.supervisor) || b.base_sem - a.base_sem);
     linhas.forEach((l) => { const i = info.get(l.cli) || {}; l.cliente = i.cliente || l.cli; l.cidade = i.cidade || ''; l.fantasia = fant.get(l.cli) || ''; l.rca = nomeRca(l.cod); });
-    return { mes, janela, resumo, linhas };
+    return { mes, janela, resumo, linhas, prodCli, nomeProd, cat, estq, pop };
+  }
+
+  // lateral do cliente: dados, mês a mês, produtos comprados e SKUs de oportunidade (com estoque) que ele não compra
+  let latAberta = null;
+  function fechaLateral() { if (!latAberta) return; latAberta.forEach((n) => n.remove()); latAberta = null; document.removeEventListener('keydown', escLateral); }
+  function escLateral(e) { if (e.key === 'Escape') fechaLateral(); }
+  function lateral(l, r) {
+    fechaLateral();
+    const fundo = el('div', 'kh-bv-lat-fundo'), lat = el('aside', 'kh-bv-lat');
+    lat.setAttribute('role', 'dialog'); lat.setAttribute('aria-label', 'Cliente ' + l.cliente);
+    const hd = el('header');
+    hd.appendChild(el('h4', null, l.cliente));
+    hd.appendChild(el('small', null, [l.cli, l.fantasia, l.cidade].filter(Boolean).join(' · ')));
+    hd.appendChild(el('small', null, `RCA ${l.cod} · ${l.rca} · ${SIT[l.sit][0]}${l.outro ? ' (base de ' + l.outro + ')' : ''}`));
+    const fx = el('button', null, '×'); fx.type = 'button'; fx.title = 'Fechar (Esc)'; fx.setAttribute('aria-label', 'Fechar'); fx.addEventListener('click', fechaLateral);
+    hd.appendChild(fx); lat.appendChild(hd);
+    const corpo = el('div', 'corpo'); lat.appendChild(corpo);
+    const sec = (t) => { const s = el('section'); s.appendChild(el('h5', null, t)); corpo.appendChild(s); return s; };
+    // números
+    const dd = el('div', 'dados');
+    const dado = (t, v) => { const c = el('div'); c.append(el('span', null, t), el('b', null, v)); dd.appendChild(c); };
+    const ultC = l.ult ? l.ult.split('-').reverse().join('/') : '—';
+    dado('Média/mês (6m)', fK(l.v6 / 6)); dado(nomeMes(r.mes) + ' (mês)', fK(l.vMes)); dado('Meses com compra', `${l.meses} de 6`);
+    dado('Total 6 meses', fK(l.v6)); dado('Última compra C&S', ultC); dado('Bloqueado', l.bloq ? 'Sim' : 'Não');
+    sec('Resumo').appendChild(dd);
+    // mês a mês
+    const ms = r.janela.concat([r.mes]), vals = ms.map((m) => (m === r.mes ? l.vMes : l.pm[m] || 0)), mx = Math.max(1, ...vals);
+    const br = el('div', 'barras');
+    ms.forEach((m, i) => { const c = el('div', m === r.mes ? 'atual' : ''); const b = el('i'); b.style.height = Math.max(2, Math.round(60 * Math.max(0, vals[i]) / mx)) + 'px'; c.append(el('b', null, fK(vals[i])), b, el('span', null, nomeMes(m))); br.appendChild(c); });
+    sec('Mês a mês (R$, sem integração)').appendChild(br);
+    // produtos comprados
+    const tag = (p) => { const f = el('span'); const c = r.cat.get(p); if (!c) return f; if (c.obrigatorio === '1') f.appendChild(el('span', 'tag ob', 'Obrig.')); if (c.inno === '1') f.appendChild(el('span', 'tag in', 'INNO')); return f; };
+    const nm = (cp) => r.nomeProd.get(cp) || cp;
+    const comprados = [...(r.prodCli.get(l.cli) || new Map()).values()].filter((p) => p.v6 + p.vMes > 0).sort((a, b) => b.v6 + b.vMes - (a.v6 + a.vMes));
+    const s1 = sec(`Produtos que compra (${comprados.length})`);
+    if (!comprados.length) s1.appendChild(el('p', null, 'Nenhuma compra sem integração no período.'));
+    else {
+      const t = el('table'), h = el('tr');
+      [['Produto', 'l'], ['Meses', ''], ['Média/mês', ''], [nomeMes(r.mes), ''], ['Estoque cx', '']].forEach(([x, c]) => h.appendChild(el('th', c, x)));
+      t.appendChild(el('thead')).appendChild(h);
+      const tb = el('tbody');
+      comprados.forEach((p) => {
+        const tr = el('tr'), c = el('td', 'l'); c.append(el('span', null, nm(p.cp)), tag(p.cp)); c.appendChild(el('br')); c.appendChild(el('small', null, p.cp + (p.ult ? ' · última em ' + nomeMes(p.ult) : '')));
+        const e = r.estq.get(p.cp);
+        const vm = td(p.vMes > 0 ? fK(p.vMes) : 'não comprou'); if (!(p.vMes > 0)) vm.style.color = '#b42318';
+        tr.append(c, td(String([...p.meses].filter((m) => m !== r.mes).length)), td(fK(p.v6 / 6)), vm, td(e == null ? '—' : fInt(e)));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); s1.appendChild(t);
+    }
+    // SKUs de oportunidade: no catálogo, com estoque, que o cliente não comprou no período
+    const ja = new Set(comprados.map((p) => p.cp));
+    const opo = [...r.cat.values()].filter((p) => !ja.has(p.cod_produto) && (r.estq.get(p.cod_produto) || 0) > 0)
+      .sort((a, b) => (b.obrigatorio === '1') - (a.obrigatorio === '1') || (r.pop.get(b.cod_produto) || 0) - (r.pop.get(a.cod_produto) || 0) || (r.estq.get(b.cod_produto) || 0) - (r.estq.get(a.cod_produto) || 0));
+    const s2 = sec(`SKUs de oportunidade com estoque (${opo.length})`);
+    s2.appendChild(el('p', null, 'Produtos com estoque que este cliente não comprou nos 6 meses nem no mês. Obrigatórios primeiro, depois os que mais clientes do time compram.'));
+    if (opo.length) {
+      const t = el('table'), h = el('tr');
+      [['Produto', 'l'], ['Clientes que compram', ''], ['Estoque cx', '']].forEach(([x, c]) => h.appendChild(el('th', c, x)));
+      t.appendChild(el('thead')).appendChild(h);
+      const tb = el('tbody');
+      opo.forEach((p) => {
+        const tr = el('tr'), c = el('td', 'l'); c.append(el('span', null, nm(p.cod_produto)), tag(p.cod_produto)); c.appendChild(el('br')); c.appendChild(el('small', null, [p.cod_produto, p.marca, p.categoria].filter(Boolean).join(' · ')));
+        tr.append(c, td(fInt(r.pop.get(p.cod_produto) || 0)), td(fInt(r.estq.get(p.cod_produto))));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); s2.appendChild(t);
+    }
+    fundo.addEventListener('click', fechaLateral);
+    document.addEventListener('keydown', escLateral);
+    document.body.append(fundo, lat);
+    latAberta = [fundo, lat];
+    fx.focus();
   }
 
   function desenha(host) {
@@ -104,7 +225,7 @@
     wrap.appendChild(el('h3', 'kh-bv-t', 'Base do vendedor × clientes atendidos'));
     if (!r) { wrap.appendChild(el('p', 'kh-empty', 'Carregando…')); host.appendChild(wrap); return; }
     if (r.erro) { wrap.appendChild(el('p', 'kh-empty', r.erro)); host.appendChild(wrap); return; }
-    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais). Clique num vendedor para ver os clientes.`));
+    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais); "Média/mês" = total dos 6 meses ÷ 6. Clique num vendedor para ver os clientes e num cliente para ver os produtos dele.`));
     const tot = (k) => d3.sum(r.resumo, (s) => s[k]);
     const k = el('div', 'kh-bv-k');
     const card = (t, v, sub) => { const c = el('div'); c.append(el('span', null, t), el('b', null, v), el('small', null, sub)); k.appendChild(c); };
@@ -138,6 +259,10 @@
       const b = el('button', null, `${txt} (${fInt(n)})`); b.type = 'button'; b.setAttribute('aria-pressed', String(estado.sit === v));
       b.addEventListener('click', () => { estado.sit = v; desenha(host); }); chips.appendChild(b);
     });
+    const nSem = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && !(l.vMes > 0)).length;
+    const bm = el('button', 'mes', `Sem compra em ${nomeMes(r.mes)} (${fInt(nSem)})`); bm.type = 'button'; bm.setAttribute('aria-pressed', String(estado.semMes));
+    bm.title = 'Mostra só os clientes que ainda não compraram no mês escolhido (junta com o botão de situação)';
+    bm.addEventListener('click', () => { estado.semMes = !estado.semMes; desenha(host); }); chips.appendChild(bm);
     const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Código, cliente ou fantasia'; inp.value = estado.q;
     inp.addEventListener('input', () => { estado.q = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { desenha(host); const n = host.querySelector('.kh-bv-chips input'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
     lb.appendChild(inp); chips.appendChild(lb);
@@ -145,19 +270,20 @@
     const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const q = norm(estado.q.trim());
     const ordem = { base_sem: 0, fora_outro: 1, fora_sem: 1, base_ok: 2 };
-    const vis = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && (!q || norm(l.cliente).includes(q) || l.cli.includes(q) || norm(l.fantasia).includes(q)))
+    const vis = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && (!estado.semMes || !(l.vMes > 0)) && (!q || norm(l.cliente).includes(q) || l.cli.includes(q) || norm(l.fantasia).includes(q)))
       .sort((a, b) => (estado.sit ? 0 : ordem[a.sit] - ordem[b.sit]) || a.bloq - b.bloq || (b.ult || '').localeCompare(a.ult || '') || b.v6 - a.v6 || a.cliente.localeCompare(b.cliente));
     const tw2 = el('div', 'kh-tw kh-scroll'), t2 = el('table', 'kh-table'); t2.setAttribute('data-row-key', 'cod_cliente');
     const h2 = el('tr');
-    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Total 6 meses', ''], [nomeMes(r.mes) + ' (mês)', ''], ['Bloq.', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
+    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Média/mês', ''], [nomeMes(r.mes) + ' (mês)', ''], ['Bloq.', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
     const th2 = el('thead'); th2.appendChild(h2); t2.appendChild(th2);
     const tb2 = el('tbody');
     vis.slice(0, 500).forEach((l) => {
-      const tr = el('tr'); tr.setAttribute('data-key', l.cli);
+      const tr = el('tr', 'cli'); tr.setAttribute('data-key', l.cli); tr.title = 'Clique para ver os produtos do cliente';
+      tr.addEventListener('click', () => lateral(l, r));
       const s = SIT[l.sit]; const p = pill(s[0], s[1]); if (l.outro) p.title = 'Na base de: ' + l.outro;
       const c = el('td', 'l'); c.appendChild(el('span', null, l.cliente)); if (l.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', l.fantasia)); }
       const rc = td(l.cod); rc.title = l.rca;
-      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)), td(l.bloq ? 'Sim' : '—', '', l.bloq ? 'bad' : ''));
+      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6 / 6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)), td(l.bloq ? 'Sim' : '—', '', l.bloq ? 'bad' : ''));
       tb2.appendChild(tr);
     });
     if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 13; tr.appendChild(c); tb2.appendChild(tr); }
