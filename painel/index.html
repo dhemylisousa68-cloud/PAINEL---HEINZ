@@ -1325,6 +1325,14 @@
             <tbody data-draw="t_cidades"></tbody>
           </table>
         </div>
+        <h2 class="kh-page-t" style="margin-top:22px">Cidades de atuação Heinz</h2>
+        <p class="kh-page-d" data-draw="cid_resumo" data-source="cidades_atuacao">Cidades que podemos atender com a indústria, por filial.</p>
+        <div class="kh-tw">
+          <table class="kh-table" data-source="cidades_atuacao" data-row-key="cidade">
+            <thead><tr><th class="l" data-field="filial">Filial</th><th class="l" data-field="cidade">Cidade</th><th data-field="real">Sell-out mês</th><th data-field="pos">Clientes</th><th data-field="real_2025">2025</th><th class="l" data-field="situacao">Situação</th></tr></thead>
+            <tbody data-draw="t_cid_atuacao"></tbody>
+          </table>
+        </div>
       </section>
 
       <section class="kh-page" id="devol-rca" hidden>
@@ -1724,6 +1732,28 @@
     }
   });
 
+  dash.calc('cidades_atuacao', {
+    title: 'Cidades de atuação Heinz',
+    description: 'Cidades que podemos atender com a Kraft Heinz (base cidades_heinz), com vendas do mês e de 2025; no fim, as com venda fora da lista.',
+    inputs: ['cidades_heinz', 'vendas_mes', 'vendas_2025'],
+    fn: (lista, vendas, v25) => {
+      const { gerente = '', supervisor = '' } = dash.params();
+      const sa = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+      const nomes = lista.map((r) => sa(r.cidade));
+      // nome da venda sem acento; nome cortado (ex.: SAO JOSE DA VIT) casa com a cidade da lista que começa igual
+      const casa = (c) => { c = sa(c); if (nomes.includes(c)) return c; const p = c.length >= 6 ? nomes.filter((n) => n.startsWith(c)) : []; return p.length === 1 ? p[0] : c; };
+      const ag = (rows) => d3.rollup(rows.filter((r) => r.filtro_gerencia === '1' && (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor)), (g) => ({ real: d3.sum(g, (r) => +r.valor_real || 0), pos: new Set(g.map((r) => r.cod_cliente)).size }), (r) => casa(r.cidade));
+      const a = ag(vendas), b = ag(v25), fil = { 9: 'Oeste', 11: 'Sul / Extremo Sul' };
+      let out = lista.map((r) => { const c = sa(r.cidade), x = a.get(c) || { real: 0, pos: 0 }; return { filial: fil[r.filial] || r.filial, cidade: c, real: x.real, pos: x.pos, real_2025: (b.get(c) || {}).real || 0, situacao: x.pos ? 'Com venda' : 'Sem venda' }; });
+      // com filtro de gerência ou equipe, some a filial em que o filtro não vendeu nada
+      if (gerente || supervisor) { const f = new Set(out.filter((r) => r.pos).map((r) => r.filial)); out = out.filter((r) => f.has(r.filial)); }
+      out.sort((p, q) => p.filial.localeCompare(q.filial) || q.real - p.real);
+      const fora = [];
+      a.forEach((x, c) => { if (c && c !== '0' && !nomes.includes(c)) fora.push({ filial: 'Fora da lista', cidade: c, real: x.real, pos: x.pos, real_2025: (b.get(c) || {}).real || 0, situacao: 'Fora da lista' }); });
+      return out.concat(fora.sort((p, q) => q.real - p.real));
+    }
+  });
+
   dash.calc('mix', {
     title: 'Mix obrigatório por supervisão',
     description: 'Clientes da carteira por situação no mix obrigatório (8 SKUs), conforme as compras do mês.',
@@ -1926,6 +1956,18 @@
       tr.append(td(r.cidade, 'l'), td(fBrl(r.real_2026)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), td(ok(r.cresc) ? fPctS(r.cresc) : 'nova', '', ok(r.cresc) ? (r.cresc >= 0 ? 'ok' : 'bad') : ''), td(fInt(r.pos_2026)), td(fInt(r.pos_2025)));
       return tr;
     }, 6);
+    const cidTone = { 'Com venda': 'ok', 'Sem venda': 'bad', 'Fora da lista': 'warn' };
+    tableDraw('t_cid_atuacao', 'cidades_atuacao', (r) => {
+      const tr = document.createElement('tr'); tr.setAttribute('data-key', r.cidade);
+      const s = td('', 'l'), p = document.createElement('span'); p.className = 'kh-pill'; p.setAttribute('data-tone', cidTone[r.situacao]); p.textContent = r.situacao; s.appendChild(p);
+      tr.append(td(r.filial, 'l'), td(r.cidade, 'l'), td(r.pos ? fBrl(r.real) : '—'), td(fInt(r.pos)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), s);
+      return tr;
+    }, 6);
+    dash.draw('cid_resumo', (el) => {
+      const d = dash.data('cidades_atuacao'); if (d.status !== 'ok') return;
+      const l = d.data.filter((r) => r.situacao !== 'Fora da lista'), com = l.filter((r) => r.pos).length, f = d.data.filter((r) => r.situacao === 'Fora da lista');
+      el.textContent = `Cidades que podemos atender com a indústria: ${com} de ${l.length} compraram no mês, ${l.length - com} sem venda (oportunidade).` + (f.length ? ` Venda fora da lista: ${fBrl(d3.sum(f, (r) => r.real))} em ${f.length} cidade${f.length > 1 ? 's' : ''}.` : '');
+    });
     tableDraw('t_devol_rca', 'devol_rca', (r) => { const tr = document.createElement('tr'); tr.append(td(r.rca, 'l'), td(r.supervisor, 'l'), td(fBrl(r.valor)), td(fInt(r.clientes))); return tr; }, 4);
     tableDraw('t_devol_prod', 'devol_produto', (r) => { const tr = document.createElement('tr'); tr.append(td(r.produto, 'l'), td(fInt(r.qtd)), td(fBrl(r.valor))); return tr; }, 3);
 
@@ -2448,7 +2490,7 @@
 
   dash.calc('cat_mix', {
     title: 'Mix, SKUs e top contas',
-    description: 'Mix obrigatório geral (soma dos clientes de cada um dos 8 SKUs do mix geral ÷ cobertura, contra meta de 3 mix e 5.000 SKUs), top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs). Metas de 1 - 4 e 5 - 9 checks e do P.E como na planilha; o realizado desses cortes ainda não é apurado pela planilha.',
+    description: 'Mix obrigatório geral (soma dos clientes de cada um dos 8 SKUs do mix geral ÷ cobertura, contra meta de 3 mix e 5.000 SKUs), top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs).',
     inputs: ['vendas_mes', 'top_mes'],
     fn: (vendas, topContas) => {
       const SKUS_GERAL = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
@@ -3142,7 +3184,7 @@
   // Categorias > por categoria: cada categoria da base de produtos e os seus produtos
   dash.calc('cat_produtos', {
     title: 'Sell-out por categoria e produto',
-    description: 'Categoria e marca pela base de produtos (produtos.csv). Para cada categoria e cada produto: sell-out do mês (FILTRO GERÊNCIA = 1, faturado + a faturar − devolução), participação no total, sell-out do mesmo mês do ano anterior e crescimento; clientes distintos com quantidade maior que zero e caixas, no mês e no ano anterior. Calculado para todas as marcas e para Heinz, Quero e Hemmer (campo filtro_marca).',
+    description: 'Categoria e marca pela base de produtos (produtos.csv). Para cada categoria e cada produto: sell-out do mês (FILTRO GERÊNCIA = 1, faturado + a faturar − devolução), participação no total, sell-out, clientes (qtd > 0) e caixas no mês e no ano anterior. Para todas as marcas e para Heinz, Quero e Hemmer (filtro_marca).',
     inputs: ['vendas_mes', 'vendas_2025', 'produtos'],
     fn: (vendas, ant, produtos) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -3376,7 +3418,7 @@
   // PEX e JBP 2026: meses fechados da planilha de fechamento (historico_2026.csv) + mês atual da base do painel
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
-    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX (sell-out Kraft Heinz e cobertura de Condimentos): meta e realizado de sell-out e de positivação. Meses que estão na base do painel vêm dela (com o fechamento do mês e as metas do mês); os outros, da planilha de fechamento (historico_2026.csv). Sem filtro de gerência ou equipe.',
+    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX (sell-out Kraft Heinz e cobertura de Condimentos): meta e realizado de sell-out e de positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
     inputs: ['historico_2026', 'vendas_2026', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));
