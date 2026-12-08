@@ -68,8 +68,8 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const td = (t, cls, tone) => { const c = el('td', cls, t); if (tone) c.setAttribute('data-tone', tone); return c; };
   const pill = (t, tone) => { const c = el('td', 'l'); const s = el('span', 'kh-pill', t); s.setAttribute('data-tone', tone); c.appendChild(s); return c; };
-  const SIT = { base_ok: ['Na base · atendido', 'ok'], base_sem: ['Na base · sem venda', 'bad'], fora_outro: ['Fora da base · base de outro', 'warn'], fora_sem: ['Fora da base · sem dono', 'warn'] };
-  let estado = { rca: '', sit: '', q: '', semMes: false };
+  const SIT = { base_ok: ['Na base · atendido no mês', 'ok'], base_6m: ['Na base · sem compra no mês', 'warn'], base_sem: ['Na base · sem venda', 'bad'], fora_outro: ['Fora da base · base de outro', 'warn'], fora_sem: ['Fora da base · sem dono', 'warn'] };
+  let estado = { rca: '', sit: '', q: '' };
 
   function calcula() {
     const base = dash.data('base_8339'), hist = dash.data('hist_sem'), sem = dash.data('vendas_2026_sem'), com = dash.data('vendas_2026'), metas = dash.data('metas_rca');
@@ -129,11 +129,11 @@
       const t = time.get(cod), carteira = baseRca.get(cod) || new Map();
       const s = { cod, rca: t.rca, supervisor: t.supervisor, base: carteira.size, ativos: 0, base_ok: 0, base_sem: 0, fora: 0, mes: 0, v6: 0 };
       carteira.forEach((b, cli) => {
-        const x = vend.get(cod + '|' + cli), ok6 = x && x.v6 > 0;
+        const x = vend.get(cod + '|' + cli), ok6 = x && (x.v6 > 0 || x.vMes > 0), noMes = x && x.vMes > 0;
         if (b.bloqueado !== '1') s.ativos++;
         if (ok6) s.base_ok++; else s.base_sem++;
         if (x && x.vMes > 0) s.mes++;
-        linhas.push({ cod, cli, sit: ok6 ? 'base_ok' : 'base_sem', v6: x ? x.v6 : 0, meses: x ? x.meses.size : 0, vMes: x ? x.vMes : 0, pm: x ? x.pm : {}, bloq: b.bloqueado === '1', ult: b.ult_compra || '', outro: '' });
+        linhas.push({ cod, cli, sit: noMes ? 'base_ok' : ok6 ? 'base_6m' : 'base_sem', v6: x ? x.v6 : 0, meses: x ? x.meses.size : 0, vMes: x ? x.vMes : 0, pm: x ? x.pm : {}, bloq: b.bloqueado === '1', ult: b.ult_compra || '', outro: '' });
       });
       vend.forEach((x) => {
         if (x.rca !== cod || carteira.has(x.cli) || !(x.v6 > 0 || x.vMes > 0)) return;
@@ -258,23 +258,19 @@
     const chips = el('div', 'kh-bv-chips');
     const sel = r.resumo.find((s) => s.cod === estado.rca);
     chips.appendChild(el('b', null, sel ? 'Clientes de ' + sel.rca + ':' : 'Clientes de todos os vendedores:'));
-    [['', 'Todos'], ['base_sem', 'Na base · sem venda'], ['base_ok', 'Na base · atendido'], ['fora', 'Fora da base']].forEach(([v, txt]) => {
+    [['', 'Todos'], ['base_sem', 'Na base · sem venda'], ['base_ok', 'Na base · atendido no mês'], ['base_6m', 'Na base · sem compra no mês'], ['fora', 'Fora da base']].forEach(([v, txt]) => {
       const n = v === '' ? lin.length : lin.filter((l) => (v === 'fora' ? l.sit.startsWith('fora') : l.sit === v)).length;
       const b = el('button', null, `${txt} (${fInt(n)})`); b.type = 'button'; b.setAttribute('aria-pressed', String(estado.sit === v));
       b.addEventListener('click', () => { estado.sit = v; desenha(host); }); chips.appendChild(b);
     });
-    const nSem = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && !(l.vMes > 0)).length;
-    const bm = el('button', 'mes', `Sem compra em ${nomeMes(r.mes)} (${fInt(nSem)})`); bm.type = 'button'; bm.setAttribute('aria-pressed', String(estado.semMes));
-    bm.title = 'Mostra só os clientes que ainda não compraram no mês escolhido (junta com o botão de situação)';
-    bm.addEventListener('click', () => { estado.semMes = !estado.semMes; desenha(host); }); chips.appendChild(bm);
     const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Código, cliente ou fantasia'; inp.value = estado.q;
     inp.addEventListener('input', () => { estado.q = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { desenha(host); const n = host.querySelector('.kh-bv-chips input'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
     lb.appendChild(inp); chips.appendChild(lb);
     wrap.appendChild(chips);
     const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const q = norm(estado.q.trim());
-    const ordem = { base_sem: 0, fora_outro: 1, fora_sem: 1, base_ok: 2 };
-    const vis = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && (!estado.semMes || !(l.vMes > 0)) && (!q || norm(l.cliente).includes(q) || l.cli.includes(q) || norm(l.fantasia).includes(q)))
+    const ordem = { base_sem: 0, base_6m: 1, fora_outro: 2, fora_sem: 2, base_ok: 3 };
+    const vis = lin.filter((l) => (!estado.sit || (estado.sit === 'fora' ? l.sit.startsWith('fora') : l.sit === estado.sit)) && (!q || norm(l.cliente).includes(q) || l.cli.includes(q) || norm(l.fantasia).includes(q)))
       .sort((a, b) => (estado.sit ? 0 : ordem[a.sit] - ordem[b.sit]) || a.bloq - b.bloq || (b.ult || '').localeCompare(a.ult || '') || b.v6 - a.v6 || a.cliente.localeCompare(b.cliente));
     const tw2 = el('div', 'kh-tw kh-scroll'), t2 = el('table', 'kh-table'); t2.setAttribute('data-row-key', 'cod_cliente');
     const h2 = el('tr');
