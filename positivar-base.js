@@ -63,7 +63,7 @@
   .kh-bv-fab:hover { background: #1f4d82; }
   .kh-bv-fab .ic { font-size: 16px; line-height: 1; }
   .kh-bv-vit-fundo { position: fixed; inset: 0; background: rgba(16, 24, 40, .45); z-index: 902; }
-  .kh-bv-vit { position: fixed; inset: 4vh 4vw; z-index: 903; background: var(--kh-card, #fff); border-radius: 16px; box-shadow: 0 20px 50px rgba(16, 24, 40, .3); display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 10px; padding: 16px 20px; overflow: hidden; }
+  .kh-bv-vit { position: fixed; inset: 4vh 4vw; z-index: 903; background: var(--kh-card, #fff); border-radius: 16px; box-shadow: 0 20px 50px rgba(16, 24, 40, .3); display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; overflow: hidden; }
   .kh-bv-vit header { display: grid; gap: 2px; position: relative; padding-right: 40px; }
   .kh-bv-vit header h4 { margin: 0; font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 800; color: var(--kh-fg); }
   .kh-bv-vit header small { font-size: 12px; color: var(--kh-muted); }
@@ -71,22 +71,23 @@
   .kh-bv-vit header .fx:hover { background: #f0f2f5; }
   .kh-bv-vit .lins button[aria-pressed="true"] { background: #b42318; border-color: #b42318; }
   .kh-bv-vit .cats button { font-weight: 600; font-size: 11px; }
-  .kh-bv-vit .grade { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-content: start; padding: 2px 2px 8px; }
-  .kh-bv-vit .card { border: 1px solid var(--kh-line); border-radius: 12px; padding: 10px; display: grid; gap: 4px; align-content: start; background: #fff; }
+  .kh-bv-vit .cats[hidden] { display: none; }
+  .kh-bv-vit .grade { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; align-content: start; padding: 2px 2px 8px; }
+  .kh-bv-vit .card { border: 1px solid var(--kh-line); border-radius: 10px; padding: 7px 8px; display: grid; gap: 3px; align-content: start; background: #fff; }
   .kh-bv-vit .card.opo { background: #fffbef; border-color: #f3dfa6; }
-  .kh-bv-vit .foto { height: 120px; display: grid; place-items: center; }
-  .kh-bv-vit .foto img { max-height: 116px; max-width: 100%; object-fit: contain; }
-  .kh-bv-vit .foto img.logo { max-height: 34px; opacity: .55; }
-  .kh-bv-vit .foto .sem { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #a0a8b6; border: 1px dashed #c9d1dc; border-radius: 8px; padding: 18px 10px; }
-  .kh-bv-vit .tags { min-height: 18px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .kh-bv-vit .foto { height: 76px; display: grid; place-items: center; }
+  .kh-bv-vit .foto img { max-height: 72px; max-width: 100%; object-fit: contain; }
+  .kh-bv-vit .foto img.logo { max-height: 24px; opacity: .55; }
+  .kh-bv-vit .foto .sem { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #a0a8b6; border: 1px dashed #c9d1dc; border-radius: 8px; padding: 10px 8px; }
+  .kh-bv-vit .tags { min-height: 16px; display: flex; flex-wrap: wrap; gap: 4px; }
   .kh-bv-vit .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #e8eef6; color: #163a63; }
   .kh-bv-vit .tag.ob { background: #fde8e7; color: #b42318; } .kh-bv-vit .tag.in, .kh-bv-vit .tag.op { background: #fff4d6; color: #8a5a00; }
-  .kh-bv-vit .nome { font-size: 12px; line-height: 1.3; color: var(--kh-fg); }
-  .kh-bv-vit .cod { font-size: 11px; color: var(--kh-muted); }
-  .kh-bv-vit .num { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 4px; margin-top: 4px; border-top: 1px solid #eef1f5; padding-top: 6px; }
+  .kh-bv-vit .nome { font-size: 11px; line-height: 1.25; color: var(--kh-fg); }
+  .kh-bv-vit .cod { font-size: 10px; color: var(--kh-muted); }
+  .kh-bv-vit .num { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 2px 4px; margin-top: 2px; border-top: 1px solid #eef1f5; padding-top: 4px; }
   .kh-bv-vit .num div { display: grid; }
-  .kh-bv-vit .num span { font-size: 10px; color: var(--kh-muted); font-weight: 700; }
-  .kh-bv-vit .num b { font-size: 13px; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
+  .kh-bv-vit .num span { font-size: 9px; color: var(--kh-muted); font-weight: 700; }
+  .kh-bv-vit .num b { font-size: 12px; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
   .kh-bv-vit .vazio { color: var(--kh-muted); font-size: 13px; }
   .kh-bv-lat p { margin: 0; font-size: 12px; color: var(--kh-muted); }
   .kh-bv-chips input[type="search"] { border: 1px solid var(--kh-line); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12px; min-width: 200px; }
@@ -286,7 +287,9 @@
           const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.lin === v)); b.addEventListener('click', () => { filtro.lin = v; filtro.cat = ''; desenhaV(); barraLista(); lista(); }); fli.appendChild(b);
         });
         modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; desenhaV(); barraLista(); lista(); }); fm.appendChild(b); });
-        [['', 'Todas']].concat(cats.map((c) => [c, c])).forEach(([v, x]) => {
+        // categorias só aparecem depois de escolher uma linha
+        fc.hidden = !filtro.lin;
+        if (filtro.lin) [['', 'Todas']].concat(cats.map((c) => [c, c])).forEach(([v, x]) => {
           const n = skus.filter((s) => (!v || s.cat === v) && passaModo(s) && (!filtro.lin || s.lin === filtro.lin)).length;
           if (v && !n && filtro.cat !== v) return;
           const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.cat === v)); b.addEventListener('click', () => { filtro.cat = v; desenhaV(); barraLista(); lista(); }); fc.appendChild(b);
@@ -305,7 +308,7 @@
           const ln = el('div', 'num');
           const kv = (k, v, tone) => { const d = el('div'); d.append(el('span', null, k), el('b', null, v)); if (tone) d.querySelector('b').style.color = tone; ln.appendChild(d); };
           if (p) { kv('Média/mês', fK(p.v6 / 6)); kv(nomeMes(r.mes), p.vMes > 0 ? fK(p.vMes) : 'não comprou', p.vMes > 0 ? '' : '#b42318'); }
-          else kv('Clientes do time', fInt(r.pop.get(s.cp) || 0));
+          else kv('Clientes', fInt(r.pop.get(s.cp) || 0));
           kv('Estoque cx', fInt(s.e), s.e > 0 ? '' : '#b42318');
           card.appendChild(ln); gr.appendChild(card);
         });
