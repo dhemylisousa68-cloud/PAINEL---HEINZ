@@ -3102,8 +3102,9 @@
       host.replaceChildren();
       if (d.status !== 'ok' || !d.data.length) { host.appendChild(el('p', 'kh-empty', d.status === 'loading' ? 'Carregando…' : d.status === 'error' ? 'Não foi possível carregar este ranking.' : 'Nenhum RCA para o filtro escolhido.')); return; }
       const ruim = host.dataset.kind === 'bottom';
-      // melhores: do maior para o menor; ofensores: do menor para o maior
-      const lista = ruim ? d.data.slice().reverse() : d.data;
+      // melhores: metade de cima, do maior para o menor; ofensores: metade de baixo, do menor para o maior (ninguém aparece nos dois)
+      const meio = Math.ceil(d.data.length / 2);
+      const lista = ruim ? d.data.slice(meio).reverse() : d.data.slice(0, meio);
       const wrap = el('div', 'kh-pex-body');
       // pódio: 2º à esquerda, 1º no centro, 3º à direita
       const podio = el('div', 'kh-podio');
