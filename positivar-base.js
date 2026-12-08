@@ -68,7 +68,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const td = (t, cls, tone) => { const c = el('td', cls, t); if (tone) c.setAttribute('data-tone', tone); return c; };
   const pill = (t, tone) => { const c = el('td', 'l'); const s = el('span', 'kh-pill', t); s.setAttribute('data-tone', tone); c.appendChild(s); return c; };
-  const SIT = { base_ok: ['Na base · atendido no mês', 'ok'], base_6m: ['Na base · sem compra no mês', 'warn'], base_sem: ['Na base · sem venda', 'bad'], fora_outro: ['Fora da base · base de outro', 'warn'], fora_sem: ['Fora da base · sem dono', 'warn'] };
+  const SIT = { base_ok: ['Comprou no mês', 'ok'], base_6m: ['Comprou em 6 meses · falta no mês', 'warn'], base_sem: ['Sem compra em 6 meses', 'bad'], fora_outro: ['Fora da base · base de outro', 'warn'], fora_sem: ['Fora da base · sem dono', 'warn'] };
   let estado = { rca: '', sit: '', q: '' };
 
   function calcula() {
@@ -80,9 +80,10 @@
     const mes = window.kh.mesSel(com.data);
     const janela = [6, 5, 4, 3, 2, 1].map((n) => mesAntes(mes, n));
     const { gerente = '', supervisor = '' } = dash.params();
-    // equipe de cada RCA: metas do mês mais recente que tiver o RCA
     const time = new Map();
-    metas.data.slice().sort((a, b) => String(a.mes || '').localeCompare(String(b.mes || ''))).forEach((r) => time.set(r.cod_rca, { rca: r.rca, supervisor: r.supervisor, gerente: r.gerente }));
+    // só vendedores com meta Heinz no mês escolhido (ou no último mês com metas)
+    const mesesMeta = metas.data.map((r) => r.mes).filter(Boolean).sort(), mm = mesesMeta.includes(mes) ? mes : mesesMeta[mesesMeta.length - 1];
+    metas.data.forEach((r) => { if (r.mes === mm && +r.meta_heinz > 0) time.set(r.cod_rca, { rca: r.rca, supervisor: r.supervisor, gerente: r.gerente }); });
     const passa = (cod) => { const t = time.get(cod); return t && (!gerente || t.gerente === gerente) && (!supervisor || t.supervisor === supervisor); };
     // vendas por RCA + cliente nos 6 meses (hist_sem para meses fora do painel; vendas_2026_sem para os que estão nele) e no mês escolhido
     const noPainel = new Set(sem.data.map((r) => String(r.data || '').slice(0, 7)));
@@ -229,20 +230,20 @@
     wrap.appendChild(el('h3', 'kh-bv-t', 'Base do vendedor × clientes atendidos'));
     if (!r) { wrap.appendChild(el('p', 'kh-empty', 'Carregando…')); host.appendChild(wrap); return; }
     if (r.erro) { wrap.appendChild(el('p', 'kh-empty', r.erro)); host.appendChild(wrap); return; }
-    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais); "Média/mês" = total dos 6 meses ÷ 6. Clique num vendedor para ver os clientes e num cliente para ver os produtos dele.`));
+    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais); "Média/mês" = total dos 6 meses ÷ 6. Só vendedores com meta Heinz. Clique num vendedor para ver os clientes e num cliente para ver os produtos dele.`));
     const tot = (k) => d3.sum(r.resumo, (s) => s[k]);
     const k = el('div', 'kh-bv-k');
     const card = (t, v, sub) => { const c = el('div'); c.append(el('span', null, t), el('b', null, v), el('small', null, sub)); k.appendChild(c); };
     const base = tot('base'), ok = tot('base_ok');
     card('Clientes na base', fInt(base), fInt(tot('ativos')) + ' sem bloqueio');
     card('Base atendida em 6 meses', fInt(ok), (base ? Math.round(100 * ok / base) : 0) + '% da base');
-    card('Na base sem venda', fInt(tot('base_sem')), 'oportunidade');
+    card('Sem compra em 6 meses', fInt(tot('base_sem')), 'clientes da base a conquistar');
     card('Atendidos fora da base', fInt(tot('fora')), 'de outro vendedor ou sem dono');
     wrap.appendChild(k);
     // resumo por vendedor
     const tw = el('div', 'kh-tw kh-scroll'), t = el('table', 'kh-table');
     const hr = el('tr');
-    [['Vendedor', 'l'], ['Supervisão', 'l'], ['Base', ''], ['Sem bloqueio', ''], ['Atendidos na base', ''], ['% base', ''], ['Base sem venda', ''], ['Fora da base', ''], ['Comprou no mês', ''], ['Sell-out 6 meses', '']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
+    [['Vendedor', 'l'], ['Supervisão', 'l'], ['Base', ''], ['Sem bloqueio', ''], ['Atendidos na base', ''], ['% base', ''], ['Sem compra 6 meses', ''], ['Fora da base', ''], ['Comprou no mês', ''], ['Sell-out 6 meses', '']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
     const th = el('thead'); th.appendChild(hr); t.appendChild(th);
     const tb = el('tbody');
     r.resumo.forEach((s) => {
@@ -258,7 +259,7 @@
     const chips = el('div', 'kh-bv-chips');
     const sel = r.resumo.find((s) => s.cod === estado.rca);
     chips.appendChild(el('b', null, sel ? 'Clientes de ' + sel.rca + ':' : 'Clientes de todos os vendedores:'));
-    [['', 'Todos'], ['base_sem', 'Na base · sem venda'], ['base_ok', 'Na base · atendido no mês'], ['base_6m', 'Na base · sem compra no mês'], ['fora', 'Fora da base']].forEach(([v, txt]) => {
+    [['', 'Todos'], ['base_sem', 'Sem compra em 6 meses'], ['base_6m', 'Comprou em 6 meses · falta no mês'], ['base_ok', 'Comprou no mês'], ['fora', 'Fora da base']].forEach(([v, txt]) => {
       const n = v === '' ? lin.length : lin.filter((l) => (v === 'fora' ? l.sit.startsWith('fora') : l.sit === v)).length;
       const b = el('button', null, `${txt} (${fInt(n)})`); b.type = 'button'; b.setAttribute('aria-pressed', String(estado.sit === v));
       b.addEventListener('click', () => { estado.sit = v; desenha(host); }); chips.appendChild(b);
