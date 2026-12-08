@@ -1197,7 +1197,7 @@
       <section class="kh-page" id="a-positivar" hidden>
         <h2 class="kh-page-t">Clientes a positivar</h2>
         <p class="kh-page-d">Clientes da carteira sem compra no mês. Primeiro os que compraram na base do ano anterior, pelo valor comprado, porque são os mais fáceis de recuperar.</p>
-        <p class="kh-count"><b data-draw="pv" data-source="a_positivar_resumo" data-field="total" data-row="0" data-fmt="int">—</b> clientes sem compra, <b data-draw="pv" data-source="a_positivar_resumo" data-field="compraram_2025" data-row="0" data-fmt="int">—</b> deles compraram em 2025 (<b data-draw="pv" data-source="a_positivar_resumo" data-field="valor_2025" data-row="0" data-fmt="brl">—</b>). A lista mostra os 300 primeiros.</p>
+        <p class="kh-count"><b data-draw="pv" data-source="a_positivar_resumo" data-field="total" data-row="0" data-fmt="int">—</b> clientes sem compra, <b data-draw="pv" data-source="a_positivar_resumo" data-field="compraram_2025" data-row="0" data-fmt="int">—</b> deles compraram em 2025 (<b data-draw="pv" data-source="a_positivar_resumo" data-field="valor_2025" data-row="0" data-fmt="brl">—</b>).</p>
         <div class="kh-tw kh-scroll">
           <table class="kh-table" id="tabela-a-positivar" data-source="a_positivar" data-row-key="cod_cliente">
             <thead><tr><th class="l" data-field="cliente">Cliente</th><th class="l" data-field="cidade">Cidade</th><th class="l" data-field="rca">RCA</th><th class="l" data-field="supervisor">Supervisão</th><th data-field="valor_2025">Comprou em 2025</th></tr></thead>
@@ -1947,7 +1947,7 @@
     let bvJs = null;
     dash.draw('base_vend', (host) => {
       if (window.kh.baseVendedor) return window.kh.baseVendedor(host);
-      bvJs = bvJs || fetch('positivar-base.js?v=96915c4f', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      bvJs = bvJs || fetch('positivar-base.js?v=800693e7', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       bvJs.then(() => window.kh.baseVendedor(host)).catch(() => { bvJs = null; host.textContent = 'Não foi possível carregar a base do vendedor.'; });
     });
     /* interno:fim */
@@ -2302,7 +2302,7 @@
 
   dash.calc('a_positivar', {
     title: 'Clientes a positivar',
-    description: 'Clientes da carteira sem compra no mês, primeiro os que compraram na base do ano anterior, pelo valor (os 300 primeiros).',
+    description: 'Clientes da carteira sem compra no mês, primeiro os que compraram na base do ano anterior, pelo valor.',
     inputs: ['mix_obrigatorio', 'vendas_mes', 'vendas_2025'],
     fn: (carteira, vendas, vendas2025) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2311,8 +2311,7 @@
       const ano = d3.rollup(vendas2025, (g) => d3.sum(g, (r) => r.valor_real), (r) => r.cod_cliente);
       return carteira.filter(noFiltro).filter((c) => !compraram.has(c.cod_cliente))
         .map((c) => ({ cod_cliente: c.cod_cliente, cliente: c.cliente, cidade: c.cidade, rca: c.rca, supervisor: c.supervisor, valor_2025: ano.get(c.cod_cliente) || 0 }))
-        .sort((a, b) => b.valor_2025 - a.valor_2025 || a.cliente.localeCompare(b.cliente))
-        .slice(0, 300);
+        .sort((a, b) => b.valor_2025 - a.valor_2025 || a.cliente.localeCompare(b.cliente));
     }
   });
 

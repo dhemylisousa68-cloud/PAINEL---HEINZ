@@ -162,4 +162,43 @@
     host.appendChild(wrap);
   }
   window.kh.baseVendedor = desenha;
+
+  // Filtro da lista "Clientes a positivar" (tabela da página): vendedor, cidade, comprou em 2025 e busca.
+  // A lista vem inteira do cálculo a_positivar; aqui só escondemos as linhas que não passam no filtro.
+  (function filtroPositivar() {
+    const tab = document.getElementById('tabela-a-positivar'); if (!tab || tab.dataset.filtro) return;
+    tab.dataset.filtro = '1';
+    const tb = tab.querySelector('tbody'), box = tab.closest('.kh-tw') || tab;
+    const bar = el('div', 'kh-bv-chips'); bar.style.margin = '0 0 10px';
+    const mkSel = (rot) => { const l = el('label', null, rot); const s = el('select'); s.style.cssText = 'border:1px solid var(--kh-line);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;max-width:220px'; l.appendChild(s); bar.appendChild(l); l.style.marginLeft = '0'; return s; };
+    const sVend = mkSel('Vendedor'), sCid = mkSel('Cidade'), s25 = mkSel('Comprou em 2025');
+    [['', 'Todos'], ['s', 'Sim'], ['n', 'Não']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s25.appendChild(o); });
+    const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Cliente ou cidade'; lb.appendChild(inp); bar.appendChild(lb);
+    const cont = el('span', 'kh-bv-d'); bar.appendChild(cont);
+    box.parentNode.insertBefore(bar, box);
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const opcoes = (s, vals) => { const atual = s.value; s.replaceChildren(); const o = el('option', null, 'Todos'); o.value = ''; s.appendChild(o); vals.forEach((v) => { const x = el('option', null, v); x.value = v; s.appendChild(x); }); s.value = vals.includes(atual) ? atual : ''; };
+    let ocupado = false;
+    function aplica() {
+      const rows = [...tb.rows].filter((r) => r.cells.length >= 5);
+      const q = norm(inp.value.trim()); let n = 0;
+      rows.forEach((r) => {
+        const c = r.cells, comprou = c[4].textContent.trim() !== '—';
+        const ok = (!sVend.value || c[2].textContent === sVend.value) && (!sCid.value || c[1].textContent === sCid.value) && (!s25.value || (s25.value === 's') === comprou) && (!q || norm(c[0].textContent).includes(q) || norm(c[1].textContent).includes(q));
+        r.hidden = !ok; if (ok) n++;
+      });
+      cont.textContent = rows.length ? `Mostrando ${fInt(n)} de ${fInt(rows.length)} clientes` : '';
+    }
+    function atualiza() {
+      if (ocupado) return; ocupado = true;
+      const rows = [...tb.rows].filter((r) => r.cells.length >= 5);
+      const uniq = (i) => [...new Set(rows.map((r) => r.cells[i].textContent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      opcoes(sVend, uniq(2)); opcoes(sCid, uniq(1)); aplica();
+      ocupado = false;
+    }
+    [sVend, sCid, s25].forEach((s) => s.addEventListener('change', aplica));
+    inp.addEventListener('input', aplica);
+    new MutationObserver(atualiza).observe(tb, { childList: true });
+    atualiza();
+  })();
 })();
