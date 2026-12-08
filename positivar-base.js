@@ -70,7 +70,13 @@
   .kh-bv-vit header .fx { position: absolute; top: -4px; right: -6px; border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: var(--kh-muted); padding: 4px 8px; border-radius: 8px; }
   .kh-bv-vit header .fx:hover { background: #f0f2f5; }
   .kh-bv-vit .lins button[aria-pressed="true"] { background: #b42318; border-color: #b42318; }
-  .kh-bv-vit .cats button { font-weight: 600; font-size: 11px; }
+  .kh-bv-vit .cats { flex-wrap: nowrap; overflow: hidden; gap: 3px; }
+  .kh-bv-vit .cats button { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .kh-bv-vit .lins button { display: inline-flex; align-items: center; gap: 6px; }
+  .kh-bv-vit .lins button img { height: 16px; width: auto; max-width: 54px; object-fit: contain; }
+  .kh-bv-vit .lins button[aria-pressed="true"] img { filter: brightness(0) invert(1); }
+  .kh-bv-vit .cats button span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kh-bv-vit .cats button small { flex: none; font-size: 9px; opacity: .7; font-weight: 800; }
   .kh-bv-vit .cats[hidden] { display: none; }
   .kh-bv-vit .grade { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; align-content: start; padding: 2px 2px 8px; }
   .kh-bv-vit .card { border: 1px solid var(--kh-line); border-radius: 10px; padding: 7px 8px; display: grid; gap: 3px; align-content: start; background: #fff; }
@@ -90,6 +96,8 @@
   .kh-bv-vit .num b { font-size: 12px; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
   .kh-bv-vit .vazio { color: var(--kh-muted); font-size: 13px; }
   .kh-bv-lat p { margin: 0; font-size: 12px; color: var(--kh-muted); }
+  .kh-bv-ret summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--kh-muted); padding: 4px 0; }
+  .kh-bv-ret[open] summary { margin-bottom: 8px; }
   .kh-bv-chips input[type="search"] { border: 1px solid var(--kh-line); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12px; min-width: 200px; }
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -107,8 +115,8 @@
 
   function calcula() {
     const base = dash.data('base_8339'), hist = dash.data('hist_sem'), sem = dash.data('vendas_2026_sem'), com = dash.data('vendas_2026'), metas = dash.data('metas_rca');
-    const prods = dash.data('produtos'), est = dash.data('estoque');
-    const todos = [base, hist, sem, com, metas, prods, est];
+    const prods = dash.data('produtos'), est = dash.data('estoque'), ret = dash.data('clientes_retirados');
+    const todos = [base, hist, sem, com, metas, prods, est, ret];
     if (todos.some((d) => d.status === 'error')) return { erro: 'Não foi possível carregar a base 8339 ou o histórico sem integração.' };
     if (todos.some((d) => d.status !== 'ok')) return null;
     const mes = window.kh.mesSel(com.data);
@@ -157,13 +165,16 @@
       if (r.fantasia && !fant.has(r.cod_cliente)) fant.set(r.cod_cliente, r.fantasia);
     });
     const nomeRca = (cod) => (time.get(cod) || {}).rca || cod;
+    // clientes retirados da relação (planilha dados/clientes_retirados.csv)
+    const fora = new Set(ret.data.map((x) => String(x.cod_cliente || '').trim()).filter(Boolean));
     const linhas = [], resumo = [];
     const rcas = new Set([...baseRca.keys(), ...[...vend.values()].map((x) => x.rca)]);
     rcas.forEach((cod) => {
       if (!passa(cod)) return;
       const t = time.get(cod), carteira = baseRca.get(cod) || new Map();
-      const s = { cod, rca: t.rca, supervisor: t.supervisor, base: carteira.size, ativos: 0, base_ok: 0, base_sem: 0, fora: 0, mes: 0, v6: 0 };
+      const s = { cod, rca: t.rca, supervisor: t.supervisor, base: [...carteira.keys()].filter((c) => !fora.has(c)).length, ativos: 0, base_ok: 0, base_sem: 0, fora: 0, mes: 0, v6: 0 };
       carteira.forEach((b, cli) => {
+        if (fora.has(cli)) return;
         const x = vend.get(cod + '|' + cli), ok6 = x && (x.v6 > 0 || x.vMes > 0), noMes = x && x.vMes > 0;
         if (b.bloqueado !== '1') s.ativos++;
         if (ok6) s.base_ok++; else s.base_sem++;
@@ -171,7 +182,7 @@
         linhas.push({ cod, cli, sit: noMes ? 'base_ok' : ok6 ? 'base_6m' : 'base_sem', v6: x ? x.v6 : 0, meses: x ? x.meses.size : 0, vMes: x ? x.vMes : 0, pm: x ? x.pm : {}, bloq: b.bloqueado === '1', ult: b.ult_compra || '', outro: '' });
       });
       vend.forEach((x) => {
-        if (x.rca !== cod || carteira.has(x.cli) || !(x.v6 > 0 || x.vMes > 0)) return;
+        if (x.rca !== cod || carteira.has(x.cli) || fora.has(x.cli) || !(x.v6 > 0 || x.vMes > 0)) return;
         const d = (donos.get(x.cli) || []).filter((c) => c !== cod);
         s.fora++; if (x.vMes > 0) s.mes++;
         linhas.push({ cod, cli: x.cli, sit: d.length ? 'fora_outro' : 'fora_sem', v6: x.v6, meses: x.meses.size, vMes: x.vMes, pm: x.pm, bloq: false, ult: '', outro: d.map(nomeRca).join(', ') });
@@ -181,7 +192,7 @@
     });
     resumo.sort((a, b) => a.supervisor.localeCompare(b.supervisor) || b.base_sem - a.base_sem);
     linhas.forEach((l) => { const i = info.get(l.cli) || {}; l.cliente = i.cliente || l.cli; l.cidade = i.cidade || ''; l.fantasia = fant.get(l.cli) || ''; l.rca = nomeRca(l.cod); });
-    return { mes, janela, resumo, linhas, prodCli, nomeProd, cat, estq, pop };
+    return { mes, janela, resumo, linhas, prodCli, nomeProd, cat, estq, pop, retirados: ret.data };
   }
 
   // lateral do cliente: dados, mês a mês, produtos comprados e SKUs de oportunidade (com estoque) que ele não compra
@@ -284,7 +295,12 @@
         fm.replaceChildren(); fli.replaceChildren(); fc.replaceChildren(); gr.replaceChildren();
         [['', 'Todas as linhas']].concat(LINHAS).forEach(([v, x]) => {
           const n = skus.filter((s) => (!v || s.lin === v) && passaModo(s)).length;
-          const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.lin === v)); b.addEventListener('click', () => { filtro.lin = v; filtro.cat = ''; desenhaV(); barraLista(); lista(); }); fli.appendChild(b);
+          const b = el('button'); b.type = 'button';
+          // logo da linha antes do nome (Condimentos e INNO usam a logo Heinz)
+          const lg = v && LOGOS[{ HEINZ: 'HEINZ', QUERO: 'QUERO', HEMMER: 'HEMMER', CONDIMENTOS: 'HEINZ', INNO: 'HEINZ' }[v]];
+          if (lg) { const im = el('img'); im.src = lg; im.alt = ''; b.appendChild(im); }
+          b.appendChild(el('span', null, `${x} (${n})`));
+          b.setAttribute('aria-pressed', String(filtro.lin === v)); b.addEventListener('click', () => { filtro.lin = v; filtro.cat = ''; desenhaV(); barraLista(); lista(); }); fli.appendChild(b);
         });
         modos.forEach(([v, txt, n]) => { const b = el('button', null, `${txt} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.modo === v)); b.addEventListener('click', () => { filtro.modo = v; desenhaV(); barraLista(); lista(); }); fm.appendChild(b); });
         // categorias só aparecem depois de escolher uma linha
@@ -292,7 +308,9 @@
         if (filtro.lin) [['', 'Todas']].concat(cats.map((c) => [c, c])).forEach(([v, x]) => {
           const n = skus.filter((s) => (!v || s.cat === v) && passaModo(s) && (!filtro.lin || s.lin === filtro.lin)).length;
           if (v && !n && filtro.cat !== v) return;
-          const b = el('button', null, `${x} (${n})`); b.type = 'button'; b.setAttribute('aria-pressed', String(filtro.cat === v)); b.addEventListener('click', () => { filtro.cat = v; desenhaV(); barraLista(); lista(); }); fc.appendChild(b);
+          const b = el('button'); b.type = 'button'; b.title = `${x} (${n})`;
+          b.append(el('span', null, v ? x.charAt(0) + x.slice(1).toLowerCase() : x), el('small', null, String(n)));
+          b.setAttribute('aria-pressed', String(filtro.cat === v)); b.addEventListener('click', () => { filtro.cat = v; desenhaV(); barraLista(); lista(); }); fc.appendChild(b);
         });
         const vis = skus.filter(passaF);
         if (!vis.length) gr.appendChild(el('p', 'vazio', 'Nenhum produto para o filtro.'));
@@ -392,7 +410,20 @@
     if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 12; tr.appendChild(c); tb2.appendChild(tr); }
     t2.appendChild(tb2); tw2.appendChild(t2); wrap.appendChild(tw2);
     if (vis.length > 500) wrap.appendChild(el('p', 'kh-bv-d', `Mostrando 500 de ${fInt(vis.length)} clientes. Use a busca, os botões acima ou clique num vendedor para ver os demais.`));
-    host.appendChild(wrap);
+    // clientes retirados da relação: ficam numa planilha à parte (dados/clientes_retirados.csv)
+    if (r.retirados.length) {
+      const dt = el('details', 'kh-bv-ret'); dt.appendChild(el('summary', null, `Clientes retirados da relação (${r.retirados.length})`));
+      const tw3 = el('div', 'kh-tw kh-scroll'), t3 = el('table', 'kh-table'), h3 = el('tr');
+      [['Código', ''], ['Cliente', 'l'], ['Cidade', 'l'], ['Motivo', 'l'], ['Retirado em', '']].forEach(([x, c]) => h3.appendChild(el('th', c, x)));
+      t3.appendChild(el('thead')).appendChild(h3);
+      const tb3 = el('tbody');
+      r.retirados.forEach((x) => {
+        const tr = el('tr'), c = el('td', 'l'); c.appendChild(el('span', null, x.cliente || '')); if (x.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', x.fantasia)); }
+        tr.append(td(x.cod_cliente), c, td(x.cidade || '', 'l'), td(x.motivo || '', 'l'), td(x.retirado_em ? x.retirado_em.split('-').reverse().join('/') : '—'));
+        tb3.appendChild(tr);
+      });
+      t3.appendChild(tb3); tw3.appendChild(t3); dt.appendChild(tw3); wrap.appendChild(dt);
+    }    host.appendChild(wrap);
   }
   window.kh.baseVendedor = desenha;
 })();

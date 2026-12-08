@@ -1840,7 +1840,7 @@
   dash.calc('base_vendedor', {
     title: 'Base do vendedor x clientes atendidos',
     description: 'Base 8339 x atendidos em 6 meses.',
-    inputs: ['base_8339', 'hist_sem', 'vendas_2026_sem', 'vendas_2026', 'metas_rca', 'produtos', 'estoque'],
+    inputs: ['base_8339', 'hist_sem', 'vendas_2026_sem', 'vendas_2026', 'metas_rca', 'produtos', 'estoque', 'clientes_retirados'],
     fn: (b) => b.length
   });
   /* interno:fim */
@@ -1947,7 +1947,7 @@
     let bvJs = null;
     dash.draw('base_vend', (host) => {
       if (window.kh.baseVendedor) return window.kh.baseVendedor(host);
-      bvJs = bvJs || fetch('positivar-base.js?v=583a8d9c', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      bvJs = bvJs || fetch('positivar-base.js?v=6f040b2d', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       bvJs.then(() => window.kh.baseVendedor(host)).catch(() => { bvJs = null; host.textContent = 'Não foi possível carregar a base do vendedor.'; });
     });
     /* interno:fim */
