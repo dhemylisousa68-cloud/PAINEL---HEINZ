@@ -171,8 +171,10 @@
     const tb = tab.querySelector('tbody'), box = tab.closest('.kh-tw') || tab;
     const bar = el('div', 'kh-bv-chips'); bar.style.margin = '0 0 10px';
     const mkSel = (rot) => { const l = el('label', null, rot); const s = el('select'); s.style.cssText = 'border:1px solid var(--kh-line);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;max-width:220px'; l.appendChild(s); bar.appendChild(l); l.style.marginLeft = '0'; return s; };
-    const sVend = mkSel('Vendedor'), sCid = mkSel('Cidade'), s25 = mkSel('Comprou em 2025');
-    [['', 'Todos'], ['s', 'Sim'], ['n', 'Não']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s25.appendChild(o); });
+    // botões: todos / base 2025 (compraram em 2025) / clientes sem vendas (não compraram em 2025)
+    const s25 = { value: '' }, bts = {};
+    [['', 'Todos'], ['s', 'Base 2025'], ['n', 'Clientes sem vendas']].forEach(([v, t]) => { const b = el('button', null, t); b.type = 'button'; b.dataset.rot = t; b.addEventListener('click', () => { s25.value = v; aplica(); }); bts[v] = b; bar.appendChild(b); });
+    const sVend = mkSel('Vendedor'), sCid = mkSel('Cidade');
     const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Cliente ou cidade'; lb.appendChild(inp); bar.appendChild(lb);
     const cont = el('span', 'kh-bv-d'); bar.appendChild(cont);
     box.parentNode.insertBefore(bar, box);
@@ -187,6 +189,8 @@
         const ok = (!sVend.value || c[2].textContent === sVend.value) && (!sCid.value || c[1].textContent === sCid.value) && (!s25.value || (s25.value === 's') === comprou) && (!q || norm(c[0].textContent).includes(q) || norm(c[1].textContent).includes(q));
         r.hidden = !ok; if (ok) n++;
       });
+      const base = rows.filter((r) => (!sVend.value || r.cells[2].textContent === sVend.value) && (!sCid.value || r.cells[1].textContent === sCid.value)), com = base.filter((r) => r.cells[4].textContent.trim() !== '—').length;
+      [['', base.length], ['s', com], ['n', base.length - com]].forEach(([v, k]) => { bts[v].textContent = bts[v].dataset.rot + ' (' + fInt(k) + ')'; bts[v].setAttribute('aria-pressed', String(s25.value === v)); });
       cont.textContent = rows.length ? `Mostrando ${fInt(n)} de ${fInt(rows.length)} clientes` : '';
     }
     function atualiza() {
@@ -196,7 +200,7 @@
       opcoes(sVend, uniq(2)); opcoes(sCid, uniq(1)); aplica();
       ocupado = false;
     }
-    [sVend, sCid, s25].forEach((s) => s.addEventListener('change', aplica));
+    [sVend, sCid].forEach((s) => s.addEventListener('change', aplica));
     inp.addEventListener('input', aplica);
     new MutationObserver(atualiza).observe(tb, { childList: true });
     atualiza();
