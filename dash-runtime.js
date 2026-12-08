@@ -24,7 +24,9 @@
     produtos: 'dados/produtos.csv',
     historico_2026: 'dados/historico_2026.csv',
     shelf_life: 'dados/shelf_life.csv',
-    cidades_heinz: 'dados/cidades_heinz.csv'
+    cidades_heinz: 'dados/cidades_heinz.csv',
+    base_8339: 'dados/base_8339.csv',
+    hist_sem: 'dados/hist_sem.csv'
   };
   // o link do executivo pode apontar algumas bases para outra pasta (dados/executivo), definida antes deste script
   if (window.KH_DADOS) Object.keys(window.KH_DADOS).forEach(function (k) { DATASETS[k] = window.KH_DADOS[k]; });

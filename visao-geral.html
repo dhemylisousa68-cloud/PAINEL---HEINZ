@@ -1139,6 +1139,7 @@
             <tbody data-draw="t_positivar"></tbody>
           </table>
         </div>
+        
       </section>
 
       <section class="kh-page" id="mix-obrigatorio" hidden>
@@ -1459,7 +1460,7 @@
 
   dash.calc('categorias_ano', {
     title: 'Crescimento vs 2025 por categoria',
-    description: 'Sell-out, positivação (clientes) e caixas vendidas por categoria no mês, em 2026 e no ano anterior, como a tabela VS ANO ANTERIOR da planilha. Categorias sem sobreposição: INNO; Condimentos (exceto Promopack); o resto pela marca (Heinz, Hemmer, Quero). A última linha é o total.',
+    description: 'Sell-out, positivação (clientes) e caixas vendidas por categoria no mês, em 2026 e no ano anterior, como a tabela VS ANO ANTERIOR da planilha. A última linha é o total.',
     inputs: ['vendas_mes', 'vendas_2025'],
     fn: (vendas, vendas2025) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -1515,7 +1516,7 @@
 
   dash.calc('resumo_dia', {
     title: 'Resumo de vendas e positivação por dia',
-    description: 'Para cada dia do mês e cada marca (Heinz, Quero, Hemmer): sell-out (faturado + a faturar − devolução; no mês fechado, só o faturado) e clientes positivados (clientes distintos com quantidade maior que zero), só linhas com FILTRO GERÊNCIA = 1, com os filtros de gerência e equipe. A linha dia = 0 traz o total do mês (positivação: clientes distintos no mês).',
+    description: 'Para cada dia do mês e cada marca (Heinz, Quero, Hemmer): sell-out e clientes positivados (FILTRO GERÊNCIA = 1). A linha dia = 0 traz o total do mês.',
     inputs: ['vendas_mes'],
     fn: (vendas) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2297,7 +2298,7 @@
 
   dash.calc('cat_mix', {
     title: 'Mix, SKUs e top contas',
-    description: 'Mix obrigatório geral (soma dos clientes de cada um dos 8 SKUs do mix geral ÷ cobertura, contra meta de 3 mix e 5.000 SKUs), top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs).',
+    description: 'Mix obrigatório geral, top contas (sell-out e positivação contra a meta) e mix das top contas (SKUs obrigatórios positivados nas top contas, contra 6 mix e 600 SKUs).',
     inputs: ['vendas_mes', 'top_mes'],
     fn: (vendas, topContas) => {
       const SKUS_GERAL = ['109615', '109612', '112936', '109598', '109608', '109611', '109596', '110448'];
@@ -2454,7 +2455,7 @@
 <script>
   dash.calc('pbp', {
     title: 'Linha foco PBP',
-    description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Também a soma dos SKUs, a cobertura total (clientes distintos com compra) e o sell-out por dia. Só linhas com FILTRO GERÊNCIA = 1 e, na positivação, quantidade maior que zero.',
+    description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
     inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       // metas de cobertura de cada SKU foco por mês (o mês sem meta própria usa a do último mês cadastrado antes dele)
@@ -2554,7 +2555,7 @@
 <script>
   dash.calc('mix_inno', {
     title: 'Mix obrigatório INNO',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, total de clientes distintos com qualquer um deles, base total e base ativa; mais o estoque atual em caixas das filiais Oeste (9) e Extremo Sul (11).',
+    description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, base total e ativa, e o estoque em caixas por filial.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'];
@@ -2593,7 +2594,7 @@
 
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório (condimentos, obrigatórios Heinz e obrigatórios Quero) no mês, total de clientes distintos com qualquer um deles, base total e base ativa; mais o estoque atual em caixas das filiais Oeste (9) e Extremo Sul (11).',
+    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório (condimentos, obrigatórios Heinz e obrigatórios Quero) no mês, base total e ativa, e o estoque em caixas por filial.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
@@ -2994,7 +2995,7 @@
   // PEX e JBP 2026: meses fechados da planilha de fechamento (historico_2026.csv) + mês atual da base do painel
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
-    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX (sell-out Kraft Heinz e cobertura de Condimentos): meta e realizado de sell-out e de positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
+    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX: meta e realizado de sell-out e positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
     inputs: ['historico_2026', 'vendas_2026', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));
