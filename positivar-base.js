@@ -6,7 +6,7 @@
   'use strict';
   const { fInt, fBrl } = window.kh;
   const css = `
-  .kh-bv { display: grid; gap: 12px; margin-top: 26px; }
+  .kh-bv { display: grid; gap: 12px; }
   .kh-bv-t { margin: 0; font-family: var(--font-anthropic-serif); font-size: 20px; font-weight: 800; color: var(--kh-fg); }
   .kh-bv-d { margin: 0; font-size: 13px; color: var(--kh-muted); }
   .kh-bv-k { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -161,48 +161,77 @@
     if (vis.length > 500) wrap.appendChild(el('p', 'kh-bv-d', `Mostrando 500 de ${fInt(vis.length)} clientes. Use a busca, os botões acima ou clique num vendedor para ver os demais.`));
     host.appendChild(wrap);
   }
-  window.kh.baseVendedor = desenha;
+  // na aba Clientes a positivar o gancho (data-modo="filtro") desenha a lista de clientes a positivar (abaixo)
+  window.kh.baseVendedor = (host) => { if (host.dataset.modo === 'filtro') listaPositivar(); else desenha(host); };
 
-  // Filtro da lista "Clientes a positivar" (tabela da página): vendedor, cidade, comprou em 2025 e busca.
-  // A lista vem inteira do cálculo a_positivar; aqui só escondemos as linhas que não passam no filtro.
-  (function filtroPositivar() {
-    const tab = document.getElementById('tabela-a-positivar'); if (!tab || tab.dataset.filtro) return;
-    tab.dataset.filtro = '1';
-    const tb = tab.querySelector('tbody'), box = tab.closest('.kh-tw') || tab;
+  // Lista "Clientes a positivar" no painel interno: código, cliente (nome fantasia embaixo, quando houver), código do RCA
+  // e quanto o cliente comprou em cada um dos últimos 6 meses, sem integração (8404). A tabela da página fica escondida;
+  // a lista de clientes vem do cálculo a_positivar (mesmos clientes, filtros de gerência/equipe e base com/sem integração do topo).
+  const lp = { v: '', b: '', q: '', host: null };
+  function listaPositivar() {
+    const tab = document.getElementById('tabela-a-positivar'); if (!tab) return;
+    const box = tab.closest('.kh-tw') || tab;
+    if (!lp.host) {
+      box.style.display = 'none';
+      lp.host = el('div'); box.parentNode.insertBefore(lp.host, box.nextSibling);
+      new MutationObserver(() => listaPositivar()).observe(tab.querySelector('tbody'), { childList: true });
+    }
+    const ap = dash.data('a_positivar'), cart = dash.data('mix_obrigatorio'), base = dash.data('base_8339'), hist = dash.data('hist_sem'), sem = dash.data('vendas_2026_sem'), com = dash.data('vendas_2026');
+    const ds = [ap, cart, base, hist, sem, com];
+    const host = lp.host; host.replaceChildren();
+    if (ds.some((d) => d.status === 'error')) { host.appendChild(el('p', 'kh-empty', 'Não foi possível carregar a lista.')); return; }
+    if (ds.some((d) => d.status !== 'ok')) { host.appendChild(el('p', 'kh-empty', 'Carregando…')); return; }
+    const mes = window.kh.mesSel(com.data), janela = [6, 5, 4, 3, 2, 1].map((n) => mesAntes(mes, n));
+    const rcaDe = new Map(cart.data.map((c) => [c.cod_cliente, { cod: c.cod_rca, nome: c.rca }]));
+    const fant = new Map(); base.data.forEach((b) => { if (b.fantasia && !fant.has(b.cod_cliente)) fant.set(b.cod_cliente, b.fantasia); });
+    // compras por cliente e mês (todos os vendedores), sem integração
+    const noPainel = new Set(sem.data.map((r) => String(r.data || '').slice(0, 7)));
+    const porMes = new Map();
+    const soma = (cli, m, v) => { let x = porMes.get(cli); if (!x) porMes.set(cli, (x = {})); x[m] = (x[m] || 0) + v; };
+    hist.data.forEach((r) => { if (janela.includes(r.mes) && !noPainel.has(r.mes)) soma(r.cod_cliente, r.mes, +r.valor_real || 0); });
+    sem.data.forEach((r) => { const m = String(r.data || '').slice(0, 7); if (r.filtro_gerencia === '1' && janela.includes(m)) soma(r.cod_cliente, m, +r.valor_real || 0); });
+    const lin = ap.data.map((r) => {
+      const x = porMes.get(r.cod_cliente) || {}, rc = rcaDe.get(r.cod_cliente) || { cod: '', nome: r.rca };
+      const meses = janela.map((m) => x[m] || 0);
+      return { cod: r.cod_cliente, cliente: r.cliente, fantasia: fant.get(r.cod_cliente) || '', rca: rc.cod, rcaNome: rc.nome, meses, total: meses.reduce((a, b) => a + b, 0), b25: r.valor_2025 > 0 };
+    });
+    // filtros: botões (todos / base 2025 / sem vendas em 2025), vendedor e busca
     const bar = el('div', 'kh-bv-chips'); bar.style.margin = '0 0 10px';
-    const mkSel = (rot) => { const l = el('label', null, rot); const s = el('select'); s.style.cssText = 'border:1px solid var(--kh-line);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;max-width:220px'; l.appendChild(s); bar.appendChild(l); l.style.marginLeft = '0'; return s; };
-    // botões: todos / base 2025 (compraram em 2025) / clientes sem vendas (não compraram em 2025)
-    const s25 = { value: '' }, bts = {};
-    [['', 'Todos'], ['s', 'Base 2025'], ['n', 'Clientes sem vendas']].forEach(([v, t]) => { const b = el('button', null, t); b.type = 'button'; b.dataset.rot = t; b.addEventListener('click', () => { s25.value = v; aplica(); }); bts[v] = b; bar.appendChild(b); });
-    const sVend = mkSel('Vendedor'), sCid = mkSel('Cidade');
-    const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Cliente ou cidade'; lb.appendChild(inp); bar.appendChild(lb);
-    const cont = el('span', 'kh-bv-d'); bar.appendChild(cont);
-    box.parentNode.insertBefore(bar, box);
-    const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const opcoes = (s, vals) => { const atual = s.value; s.replaceChildren(); const o = el('option', null, 'Todos'); o.value = ''; s.appendChild(o); vals.forEach((v) => { const x = el('option', null, v); x.value = v; s.appendChild(x); }); s.value = vals.includes(atual) ? atual : ''; };
-    let ocupado = false;
-    function aplica() {
-      const rows = [...tb.rows].filter((r) => r.cells.length >= 5);
-      const q = norm(inp.value.trim()); let n = 0;
-      rows.forEach((r) => {
-        const c = r.cells, comprou = c[4].textContent.trim() !== '—';
-        const ok = (!sVend.value || c[2].textContent === sVend.value) && (!sCid.value || c[1].textContent === sCid.value) && (!s25.value || (s25.value === 's') === comprou) && (!q || norm(c[0].textContent).includes(q) || norm(c[1].textContent).includes(q));
-        r.hidden = !ok; if (ok) n++;
-      });
-      const base = rows.filter((r) => (!sVend.value || r.cells[2].textContent === sVend.value) && (!sCid.value || r.cells[1].textContent === sCid.value)), com = base.filter((r) => r.cells[4].textContent.trim() !== '—').length;
-      [['', base.length], ['s', com], ['n', base.length - com]].forEach(([v, k]) => { bts[v].textContent = bts[v].dataset.rot + ' (' + fInt(k) + ')'; bts[v].setAttribute('aria-pressed', String(s25.value === v)); });
-      cont.textContent = rows.length ? `Mostrando ${fInt(n)} de ${fInt(rows.length)} clientes` : '';
-    }
-    function atualiza() {
-      if (ocupado) return; ocupado = true;
-      const rows = [...tb.rows].filter((r) => r.cells.length >= 5);
-      const uniq = (i) => [...new Set(rows.map((r) => r.cells[i].textContent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-      opcoes(sVend, uniq(2)); opcoes(sCid, uniq(1)); aplica();
-      ocupado = false;
-    }
-    [sVend, sCid].forEach((s) => s.addEventListener('change', aplica));
-    inp.addEventListener('input', aplica);
-    new MutationObserver(atualiza).observe(tb, { childList: true });
-    atualiza();
-  })();
+    const doVend = lin.filter((l) => !lp.v || l.rca === lp.v), n25 = doVend.filter((l) => l.b25).length;
+    [['', 'Todos', doVend.length], ['s', 'Base 2025', n25], ['n', 'Clientes sem vendas', doVend.length - n25]].forEach(([v, t, n]) => {
+      const b = el('button', null, `${t} (${fInt(n)})`); b.type = 'button'; b.setAttribute('aria-pressed', String(lp.b === v));
+      b.addEventListener('click', () => { lp.b = v; listaPositivar(); }); bar.appendChild(b);
+    });
+    const lv = el('label', null, 'Vendedor'); lv.style.marginLeft = '0';
+    const sv = el('select'); sv.style.cssText = 'border:1px solid var(--kh-line);border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;max-width:240px';
+    const vends = [...new Map(lin.filter((l) => l.rca).map((l) => [l.rca, l.rcaNome])).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+    [['', 'Todos']].concat(vends.map(([c, n]) => [c, c + ' · ' + n])).forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sv.appendChild(o); });
+    sv.value = vends.some(([c]) => c === lp.v) ? lp.v : '';
+    sv.addEventListener('change', () => { lp.v = sv.value; listaPositivar(); });
+    lv.appendChild(sv); bar.appendChild(lv);
+    const lb = el('label', null, 'Buscar'); const inp = el('input'); inp.type = 'search'; inp.placeholder = 'Código, cliente ou fantasia'; inp.value = lp.q;
+    inp.addEventListener('input', () => { lp.q = inp.value; clearTimeout(lp.t); lp.t = setTimeout(() => { listaPositivar(); const n = lp.host.querySelector('input[type="search"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
+    lb.appendChild(inp); bar.appendChild(lb);
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), q = norm(lp.q.trim());
+    const vis = doVend.filter((l) => (!lp.b || (lp.b === 's') === l.b25) && (!q || l.cod.includes(q) || norm(l.cliente).includes(q) || norm(l.fantasia).includes(q)))
+      .sort((a, b) => b.total - a.total || b.b25 - a.b25 || a.cliente.localeCompare(b.cliente));
+    bar.appendChild(el('span', 'kh-bv-d', `Mostrando ${fInt(Math.min(vis.length, 1000))} de ${fInt(vis.length)} clientes`));
+    host.appendChild(bar);
+    const tw = el('div', 'kh-tw kh-scroll'), t = el('table', 'kh-table');
+    const hr = el('tr');
+    [['Código', ''], ['Cliente', 'l'], ['RCA', '']].concat(janela.map((m) => [nomeMes(m), '']), [['Total 6 meses', '']]).forEach(([x, c]) => hr.appendChild(el('th', c, x)));
+    const th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    const tb = el('tbody');
+    vis.slice(0, 1000).forEach((l) => {
+      const tr = el('tr'); tr.setAttribute('data-key', l.cod);
+      const c = el('td', 'l'); c.appendChild(el('span', null, l.cliente));
+      if (l.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', l.fantasia)); }
+      const r = td(l.rca || '—'); if (l.rcaNome) r.title = l.rcaNome;
+      tr.append(td(l.cod), c, r, ...l.meses.map((v) => td(v ? fBrl(v) : '—', '', v < 0 ? 'bad' : '')), td(l.total ? fBrl(l.total) : '—', '', l.total > 0 ? 'ok' : ''));
+      tb.appendChild(tr);
+    });
+    if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 10; tr.appendChild(c); tb.appendChild(tr); }
+    t.appendChild(tb); tw.appendChild(t); host.appendChild(tw);
+    if (vis.length > 1000) host.appendChild(el('p', 'kh-bv-d', 'Mostrando os 1.000 primeiros (maior compra nos 6 meses). Use a busca ou o filtro de vendedor para ver os demais.'));
+  }
 })();

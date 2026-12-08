@@ -1141,6 +1141,7 @@
         </div>
         
       </section>
+      
 
       <section class="kh-page" id="mix-obrigatorio" hidden>
         <h2 class="kh-page-t">Mix obrigatório</h2>
@@ -2454,7 +2455,7 @@
 <script>
   dash.calc('pbp', {
     title: 'Linha foco PBP',
-    description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
+    description: 'Para cada SKU foco: clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
     inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       // metas de cobertura de cada SKU foco por mês (o mês sem meta própria usa a do último mês cadastrado antes dele)
@@ -2593,7 +2594,7 @@
 
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório (condimentos, obrigatórios Heinz e obrigatórios Quero) no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório no mês, base total e ativa, e o estoque em caixas por filial.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
@@ -2894,7 +2895,7 @@
 <script>
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
-    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra as metas da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
     inputs: ['vendas_mes', 'metas_mes', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();

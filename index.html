@@ -788,12 +788,12 @@
         <li>
           <button type="button" class="kh-item" data-group="g-oportunidades" aria-expanded="false" aria-controls="g-oportunidades">
             <span class="kh-ico v"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
-            <span class="kh-txt"><b>Oportunidades</b><small>7 abas</small></span>
+            <span class="kh-txt"><b>Oportunidades</b><small>8 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-oportunidades" hidden>
             <li><button type="button" class="kh-subitem" data-page="top-contas">Top contas</button></li>
-            <li><button type="button" class="kh-subitem" data-page="a-positivar">Clientes a positivar</button></li>
+            <li><button type="button" class="kh-subitem" data-page="a-positivar">Clientes a positivar</button></li><!-- interno:inicio --><li><button type="button" class="kh-subitem" data-page="sem-vendas">Clientes sem vendas</button></li><!-- interno:fim -->
             <li><button type="button" class="kh-subitem" data-page="mix-obrigatorio">Mix obrigatório</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-cliente">MSL por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-inno">Mix INNO por cliente</button></li>
@@ -1204,8 +1204,9 @@
             <tbody data-draw="t_positivar"></tbody>
           </table>
         </div>
-        <!-- interno:inicio --><div data-draw="base_vend"></div><!-- interno:fim -->
+        <!-- interno:inicio --><div data-draw="base_vend" data-modo="filtro"></div><!-- interno:fim -->
       </section>
+      <!-- interno:inicio --><section class="kh-page" id="sem-vendas" hidden><h2 class="kh-page-t">Clientes sem vendas</h2><div data-draw="base_vend"></div></section><!-- interno:fim -->
 
       <section class="kh-page" id="mix-obrigatorio" hidden>
         <h2 class="kh-page-t">Mix obrigatório</h2>
@@ -1947,7 +1948,7 @@
     let bvJs = null;
     dash.draw('base_vend', (host) => {
       if (window.kh.baseVendedor) return window.kh.baseVendedor(host);
-      bvJs = bvJs || fetch('positivar-base.js?v=36bd3767', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      bvJs = bvJs || fetch('positivar-base.js?v=c9d21156', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       bvJs.then(() => window.kh.baseVendedor(host)).catch(() => { bvJs = null; host.textContent = 'Não foi possível carregar a base do vendedor.'; });
     });
     /* interno:fim */
@@ -2690,7 +2691,7 @@
 <script>
   dash.calc('pbp', {
     title: 'Linha foco PBP',
-    description: 'Para cada SKU foco (Extrato de tomate Heinz SC 240 g, Ketchup Heinz Zero FP 373 g e Maionese Heinz FP 400 g): clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
+    description: 'Para cada SKU foco: clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
     inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       // metas de cobertura de cada SKU foco por mês (o mês sem meta própria usa a do último mês cadastrado antes dele)
@@ -2829,7 +2830,7 @@
 
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório (condimentos, obrigatórios Heinz e obrigatórios Quero) no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório no mês, base total e ativa, e o estoque em caixas por filial.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
@@ -3130,7 +3131,7 @@
 <script>
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
-    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra a meta de sell-out e a meta de positivação da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra as metas da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
     inputs: ['vendas_mes', 'metas_mes', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();
