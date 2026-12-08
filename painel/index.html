@@ -1325,6 +1325,7 @@
             <tbody data-draw="t_cidades"></tbody>
           </table>
         </div>
+        <!-- interno:inicio -->
         <h2 class="kh-page-t" style="margin-top:22px">Cidades de atuação Heinz</h2>
         <p class="kh-page-d" data-draw="cid_resumo" data-source="cidades_atuacao">Cidades que podemos atender com a indústria, por filial.</p>
         <div class="kh-tw">
@@ -1333,6 +1334,7 @@
             <tbody data-draw="t_cid_atuacao"></tbody>
           </table>
         </div>
+        <!-- interno:fim -->
       </section>
 
       <section class="kh-page" id="devol-rca" hidden>
@@ -1732,6 +1734,7 @@
     }
   });
 
+  /* interno:inicio */
   dash.calc('cidades_atuacao', {
     title: 'Cidades de atuação Heinz',
     description: 'Cidades que podemos atender com a Kraft Heinz (base cidades_heinz), com vendas do mês e de 2025; no fim, as com venda fora da lista.',
@@ -1753,6 +1756,7 @@
       return out.concat(fora.sort((p, q) => q.real - p.real));
     }
   });
+  /* interno:fim */
 
   dash.calc('mix', {
     title: 'Mix obrigatório por supervisão',
@@ -1956,6 +1960,7 @@
       tr.append(td(r.cidade, 'l'), td(fBrl(r.real_2026)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), td(ok(r.cresc) ? fPctS(r.cresc) : 'nova', '', ok(r.cresc) ? (r.cresc >= 0 ? 'ok' : 'bad') : ''), td(fInt(r.pos_2026)), td(fInt(r.pos_2025)));
       return tr;
     }, 6);
+    /* interno:inicio */
     const cidTone = { 'Com venda': 'ok', 'Sem venda': 'bad', 'Fora da lista': 'warn' };
     tableDraw('t_cid_atuacao', 'cidades_atuacao', (r) => {
       const tr = document.createElement('tr'); tr.setAttribute('data-key', r.cidade);
@@ -1968,6 +1973,7 @@
       const l = d.data.filter((r) => r.situacao !== 'Fora da lista'), com = l.filter((r) => r.pos).length, f = d.data.filter((r) => r.situacao === 'Fora da lista');
       el.textContent = `Cidades que podemos atender com a indústria: ${com} de ${l.length} compraram no mês, ${l.length - com} sem venda (oportunidade).` + (f.length ? ` Venda fora da lista: ${fBrl(d3.sum(f, (r) => r.real))} em ${f.length} cidade${f.length > 1 ? 's' : ''}.` : '');
     });
+    /* interno:fim */
     tableDraw('t_devol_rca', 'devol_rca', (r) => { const tr = document.createElement('tr'); tr.append(td(r.rca, 'l'), td(r.supervisor, 'l'), td(fBrl(r.valor)), td(fInt(r.clientes))); return tr; }, 4);
     tableDraw('t_devol_prod', 'devol_produto', (r) => { const tr = document.createElement('tr'); tr.append(td(r.produto, 'l'), td(fInt(r.qtd)), td(fBrl(r.valor))); return tr; }, 3);
 

@@ -1596,27 +1596,7 @@
     }
   });
 
-  dash.calc('cidades_atuacao', {
-    title: 'Cidades de atuação Heinz',
-    description: 'Cidades que podemos atender com a Kraft Heinz (base cidades_heinz), com vendas do mês e de 2025; no fim, as com venda fora da lista.',
-    inputs: ['cidades_heinz', 'vendas_mes', 'vendas_2025'],
-    fn: (lista, vendas, v25) => {
-      const { gerente = '', supervisor = '' } = dash.params();
-      const sa = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
-      const nomes = lista.map((r) => sa(r.cidade));
-      // nome da venda sem acento; nome cortado (ex.: SAO JOSE DA VIT) casa com a cidade da lista que começa igual
-      const casa = (c) => { c = sa(c); if (nomes.includes(c)) return c; const p = c.length >= 6 ? nomes.filter((n) => n.startsWith(c)) : []; return p.length === 1 ? p[0] : c; };
-      const ag = (rows) => d3.rollup(rows.filter((r) => r.filtro_gerencia === '1' && (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor)), (g) => ({ real: d3.sum(g, (r) => +r.valor_real || 0), pos: new Set(g.map((r) => r.cod_cliente)).size }), (r) => casa(r.cidade));
-      const a = ag(vendas), b = ag(v25), fil = { 9: 'Oeste', 11: 'Sul / Extremo Sul' };
-      let out = lista.map((r) => { const c = sa(r.cidade), x = a.get(c) || { real: 0, pos: 0 }; return { filial: fil[r.filial] || r.filial, cidade: c, real: x.real, pos: x.pos, real_2025: (b.get(c) || {}).real || 0, situacao: x.pos ? 'Com venda' : 'Sem venda' }; });
-      // com filtro de gerência ou equipe, some a filial em que o filtro não vendeu nada
-      if (gerente || supervisor) { const f = new Set(out.filter((r) => r.pos).map((r) => r.filial)); out = out.filter((r) => f.has(r.filial)); }
-      out.sort((p, q) => p.filial.localeCompare(q.filial) || q.real - p.real);
-      const fora = [];
-      a.forEach((x, c) => { if (c && c !== '0' && !nomes.includes(c)) fora.push({ filial: 'Fora da lista', cidade: c, real: x.real, pos: x.pos, real_2025: (b.get(c) || {}).real || 0, situacao: 'Fora da lista' }); });
-      return out.concat(fora.sort((p, q) => q.real - p.real));
-    }
-  });
+  
 
   dash.calc('mix', {
     title: 'Mix obrigatório por supervisão',
@@ -1795,18 +1775,7 @@
       tr.append(td(r.cidade, 'l'), td(fBrl(r.real_2026)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), td(ok(r.cresc) ? fPctS(r.cresc) : 'nova', '', ok(r.cresc) ? (r.cresc >= 0 ? 'ok' : 'bad') : ''), td(fInt(r.pos_2026)), td(fInt(r.pos_2025)));
       return tr;
     }, 6);
-    const cidTone = { 'Com venda': 'ok', 'Sem venda': 'bad', 'Fora da lista': 'warn' };
-    tableDraw('t_cid_atuacao', 'cidades_atuacao', (r) => {
-      const tr = document.createElement('tr'); tr.setAttribute('data-key', r.cidade);
-      const s = td('', 'l'), p = document.createElement('span'); p.className = 'kh-pill'; p.setAttribute('data-tone', cidTone[r.situacao]); p.textContent = r.situacao; s.appendChild(p);
-      tr.append(td(r.filial, 'l'), td(r.cidade, 'l'), td(r.pos ? fBrl(r.real) : '—'), td(fInt(r.pos)), td(r.real_2025 ? fBrl(r.real_2025) : '—'), s);
-      return tr;
-    }, 6);
-    dash.draw('cid_resumo', (el) => {
-      const d = dash.data('cidades_atuacao'); if (d.status !== 'ok') return;
-      const l = d.data.filter((r) => r.situacao !== 'Fora da lista'), com = l.filter((r) => r.pos).length, f = d.data.filter((r) => r.situacao === 'Fora da lista');
-      el.textContent = `Cidades que podemos atender com a indústria: ${com} de ${l.length} compraram no mês, ${l.length - com} sem venda (oportunidade).` + (f.length ? ` Venda fora da lista: ${fBrl(d3.sum(f, (r) => r.real))} em ${f.length} cidade${f.length > 1 ? 's' : ''}.` : '');
-    });
+    
     tableDraw('t_devol_rca', 'devol_rca', (r) => { const tr = document.createElement('tr'); tr.append(td(r.rca, 'l'), td(r.supervisor, 'l'), td(fBrl(r.valor)), td(fInt(r.clientes))); return tr; }, 4);
     tableDraw('t_devol_prod', 'devol_produto', (r) => { const tr = document.createElement('tr'); tr.append(td(r.produto, 'l'), td(fInt(r.qtd)), td(fBrl(r.valor))); return tr; }, 3);
 
