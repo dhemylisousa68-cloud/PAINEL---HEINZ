@@ -1923,7 +1923,7 @@
     let bvJs = null;
     dash.draw('base_vend', (host) => {
       if (window.kh.baseVendedor) return window.kh.baseVendedor(host);
-      bvJs = bvJs || fetch('/_blob/dfeb060a5c273910fccf37af99407a10', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      bvJs = bvJs || fetch('/_blob/6a1cd3b277c0c7b232e7b6c7d6697037', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       bvJs.then(() => window.kh.baseVendedor(host)).catch(() => { bvJs = null; host.textContent = 'Não foi possível carregar a base do vendedor.'; });
     });
     /* interno:fim */

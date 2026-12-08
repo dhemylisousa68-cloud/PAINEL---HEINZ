@@ -275,6 +275,8 @@
       sl.addEventListener('change', () => { filtro.lin = sl.value; lista(); if (atualizaV) atualizaV(); }); fl.insertBefore(sl, sc);
     };
     barraLista(); lista();
+    // a relação de SKUs saiu da lateral (pedido do usuário): os produtos ficam só na vitrine com fotos
+    s1.remove();
     // botão flutuante: vitrine com foto de cada produto
     const fab = el('button', 'kh-bv-fab'); fab.type = 'button';
     fab.append(el('span', 'ic', '▦'), el('span', null, 'Ver produtos com foto'));
