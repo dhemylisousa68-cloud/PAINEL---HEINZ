@@ -69,10 +69,15 @@
   .kh-bv-vit header small { font-size: 12px; color: var(--kh-muted); }
   .kh-bv-vit header .fx { position: absolute; top: -4px; right: -6px; border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: var(--kh-muted); padding: 4px 8px; border-radius: 8px; }
   .kh-bv-vit header .fx:hover { background: #f0f2f5; }
-  .kh-bv-vit .lins button[aria-pressed="true"] { background: #b42318; border-color: #b42318; }
   .kh-bv-vit .cats { flex-wrap: nowrap; overflow: hidden; gap: 3px; }
   .kh-bv-vit .cats button { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-  .kh-bv-vit .lins button { display: inline-flex; align-items: center; gap: 6px; }
+  .kh-bv-vit .lins button[data-lin] { border-color: var(--lc); background: var(--lb); color: var(--lc); }
+  .kh-bv-vit .lins button[data-lin][aria-pressed="true"] { background: var(--lc); border-color: var(--lc); color: #fff; }
+  .kh-bv-vit .lins button[data-lin="HEINZ"] { --lc: #c0392b; --lb: #fdecee; }
+  .kh-bv-vit .lins button[data-lin="QUERO"] { --lc: #1b7f3e; --lb: #e6f4ea; }
+  .kh-bv-vit .lins button[data-lin="CONDIMENTOS"] { --lc: #c25e00; --lb: #fff0e0; }
+  .kh-bv-vit .lins button[data-lin="INNO"] { --lc: #9a6b00; --lb: #fff6d6; }
+  .kh-bv-vit .lins button[data-lin="HEMMER"] { --lc: #1f4d82; --lb: #e7eef8; }  .kh-bv-vit .lins button { display: inline-flex; align-items: center; gap: 6px; }
   .kh-bv-vit .lins button img { height: 16px; width: auto; max-width: 54px; object-fit: contain; }
   .kh-bv-vit .lins button[aria-pressed="true"] img { filter: brightness(0) invert(1); }
   .kh-bv-vit .cats button span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -297,7 +302,7 @@
         fm.replaceChildren(); fli.replaceChildren(); fc.replaceChildren(); gr.replaceChildren();
         [['', 'Todas as linhas']].concat(LINHAS).forEach(([v, x]) => {
           const n = skus.filter((s) => (!v || s.lin === v) && passaModo(s)).length;
-          const b = el('button'); b.type = 'button';
+          const b = el('button'); b.type = 'button'; if (v) b.setAttribute('data-lin', v);
           // logo da linha antes do nome (Condimentos e INNO usam a logo Heinz)
           const lg = v && LOGOS[{ HEINZ: 'HEINZ', QUERO: 'QUERO', HEMMER: 'HEMMER', CONDIMENTOS: 'HEINZ', INNO: 'HEINZ' }[v]];
           if (lg) { const im = el('img'); im.src = lg; im.alt = ''; b.appendChild(im); }
