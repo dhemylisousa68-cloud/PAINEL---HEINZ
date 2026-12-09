@@ -111,6 +111,8 @@
   const nomeMes = (m) => MES_N[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
   // valor curto para caber na tabela: 33,4 mil / 850 / —
   const fK = (v) => (!v ? '—' : Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : String(Math.round(v)));
+  // data curta: 2026-11-13 -> 13/11/26; 2026-08 (só o mês) -> ago/26; vazio -> —
+  const fData = (d) => (!d ? '—' : d.length === 7 ? nomeMes(d) : d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4));
   const mesAntes = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 - n, 1)); return d.toISOString().slice(0, 7); };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const td = (t, cls, tone) => { const c = el('td', cls, t); if (tone) c.setAttribute('data-tone', tone); return c; };
@@ -158,9 +160,14 @@
     const cat = new Map(); prods.data.forEach((p) => { cat.set(p.cod_produto, p); if (p.produto) nomeProd.set(p.cod_produto, p.produto); });
     const estq = new Map(); est.data.forEach((e) => { estq.set(e.cod_produto, (estq.get(e.cod_produto) || 0) + (+e.caixas || 0)); if (e.produto && !nomeProd.has(e.cod_produto)) nomeProd.set(e.cod_produto, e.produto); });
     // quantos clientes compraram cada produto (popularidade)
+    // última compra Heinz de cada cliente (qualquer RCA): data exata da 8404/8401 do painel; mês do histórico (jun a out)
+    const ultH = new Map(), maisNova = (c, d) => { if (d && (!ultH.has(c) || d > ultH.get(c))) ultH.set(c, d); };
+    hist.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, r.mes); });
+    sem.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, String(r.data || '').slice(0, 10)); });
+    com.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, String(r.data || '').slice(0, 10)); });
     const pop = new Map(); prodCli.forEach((pc) => pc.forEach((p) => { if (p.v6 + p.vMes > 0) pop.set(p.cp, (pop.get(p.cp) || 0) + 1); }));
     // base: RCA -> clientes; cliente -> RCAs que o têm na base
-    const baseRca = new Map(), donos = new Map(), fant = new Map();
+    const baseRca = new Map(), donos = new Map(), fant = new Map(), ultG = new Map();
     base.data.forEach((r) => {
       if (!baseRca.has(r.cod_rca)) baseRca.set(r.cod_rca, new Map());
       baseRca.get(r.cod_rca).set(r.cod_cliente, r);
@@ -168,6 +175,7 @@
       donos.get(r.cod_cliente).push(r.cod_rca);
       if (!info.has(r.cod_cliente)) info.set(r.cod_cliente, { cliente: r.cliente, cidade: r.cidade });
       if (r.fantasia && !fant.has(r.cod_cliente)) fant.set(r.cod_cliente, r.fantasia);
+      if (r.ult_compra && r.ult_compra > (ultG.get(r.cod_cliente) || '')) ultG.set(r.cod_cliente, r.ult_compra);
     });
     const nomeRca = (cod) => (time.get(cod) || {}).rca || cod;
     // clientes retirados da relação (planilha dados/clientes_retirados.csv)
@@ -196,7 +204,7 @@
       if (s.base || s.fora) resumo.push(s);
     });
     resumo.sort((a, b) => a.supervisor.localeCompare(b.supervisor) || b.base_sem - a.base_sem);
-    linhas.forEach((l) => { const i = info.get(l.cli) || {}; l.cliente = i.cliente || l.cli; l.cidade = i.cidade || ''; l.fantasia = fant.get(l.cli) || ''; l.rca = nomeRca(l.cod); });
+    linhas.forEach((l) => { const i = info.get(l.cli) || {}; l.cliente = i.cliente || l.cli; l.cidade = i.cidade || ''; l.fantasia = fant.get(l.cli) || ''; l.rca = nomeRca(l.cod); l.ultG = ultG.get(l.cli) || ''; l.ultH = ultH.get(l.cli) || ''; });
     return { mes, janela, resumo, linhas, prodCli, nomeProd, cat, estq, pop, retirados: ret.data };
   }
 
@@ -219,9 +227,9 @@
     // números
     const dd = el('div', 'dados');
     const dado = (t, v) => { const c = el('div'); c.append(el('span', null, t), el('b', null, v)); dd.appendChild(c); };
-    const ultC = l.ult ? l.ult.split('-').reverse().join('/') : '—';
+    const ultC = fData(l.ultG), ultHz = fData(l.ultH) === '—' ? 'antes de ' + nomeMes(r.janela[0]) : fData(l.ultH);
     dado('Média/mês (6m)', fK(l.v6 / 6)); dado(nomeMes(r.mes) + ' (mês)', fK(l.vMes)); dado('Meses com compra', `${l.meses} de 6`);
-    dado('Total 6 meses', fK(l.v6)); dado('Última compra C&S', ultC); dado('Bloqueado', l.bloq ? 'Sim' : 'Não');
+    dado('Total 6 meses', fK(l.v6)); dado('Última compra geral', ultC); dado('Última compra Heinz', ultHz);
     sec('Resumo').appendChild(dd);
     // mês a mês
     const ms = r.janela.concat([r.mes]), vals = ms.map((m) => (m === r.mes ? l.vMes : l.pm[m] || 0)), mx = Math.max(1, ...vals);
@@ -402,7 +410,7 @@
       .sort((a, b) => (estado.sit ? 0 : ordem[a.sit] - ordem[b.sit]) || a.bloq - b.bloq || (b.ult || '').localeCompare(a.ult || '') || b.v6 - a.v6 || a.cliente.localeCompare(b.cliente));
     const tw2 = el('div', 'kh-tw kh-scroll'), t2 = el('table', 'kh-table'); t2.setAttribute('data-row-key', 'cod_cliente');
     const h2 = el('tr');
-    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Média/mês', ''], [nomeMes(r.mes) + ' (mês)', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
+    [['Código', ''], ['Cliente', 'l'], ['RCA', ''], ['Situação', 'l']].concat(r.janela.map((m) => [nomeMes(m), '']), [['Média/mês', ''], [nomeMes(r.mes) + ' (mês)', ''], ['Últ. compra geral', ''], ['Últ. compra Heinz', '']]).forEach(([x, c]) => h2.appendChild(el('th', c, x)));
     const th2 = el('thead'); th2.appendChild(h2); t2.appendChild(th2);
     const tb2 = el('tbody');
     vis.slice(0, 500).forEach((l) => {
@@ -411,22 +419,22 @@
       const s = SIT[l.sit]; const p = pill(s[0], s[1]); if (l.outro) p.title = 'Na base de: ' + l.outro;
       const c = el('td', 'l'); c.appendChild(el('span', null, l.cliente)); if (l.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', l.fantasia)); }
       const rc = td(l.cod); rc.title = l.rca;
-      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6 / 6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)));
+      tr.append(td(l.cli), c, rc, p, ...r.janela.map((m) => td(fK(l.pm[m]), '', l.pm[m] < 0 ? 'bad' : '')), td(fK(l.v6 / 6), '', l.v6 > 0 ? 'ok' : ''), td(fK(l.vMes)), td(fData(l.ultG)), td(fData(l.ultH)));
       tb2.appendChild(tr);
     });
-    if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 12; tr.appendChild(c); tb2.appendChild(tr); }
+    if (!vis.length) { const tr = el('tr'); const c = td('Nenhum cliente para o filtro escolhido.', 'l kh-empty'); c.colSpan = 14; tr.appendChild(c); tb2.appendChild(tr); }
     t2.appendChild(tb2); tw2.appendChild(t2); wrap.appendChild(tw2);
     if (vis.length > 500) wrap.appendChild(el('p', 'kh-bv-d', `Mostrando 500 de ${fInt(vis.length)} clientes. Use a busca, os botões acima ou clique num vendedor para ver os demais.`));
     // clientes retirados da relação: ficam numa planilha à parte (dados/clientes_retirados.csv)
     if (r.retirados.length) {
       const dt = el('details', 'kh-bv-ret'); dt.appendChild(el('summary', null, `Clientes retirados da relação (${r.retirados.length})`));
       const tw3 = el('div', 'kh-tw kh-scroll'), t3 = el('table', 'kh-table'), h3 = el('tr');
-      [['Código', ''], ['Cliente', 'l'], ['Cidade', 'l'], ['Motivo', 'l'], ['Retirado em', '']].forEach(([x, c]) => h3.appendChild(el('th', c, x)));
+      [['Código', ''], ['Cliente', 'l'], ['Cidade', 'l'], ['Motivo', 'l'], ['RCA', ''], ['Últ. atend.', ''], ['Ramo', 'l'], ['Retirado em', '']].forEach(([x, c]) => h3.appendChild(el('th', c, x)));
       t3.appendChild(el('thead')).appendChild(h3);
       const tb3 = el('tbody');
       r.retirados.forEach((x) => {
         const tr = el('tr'), c = el('td', 'l'); c.appendChild(el('span', null, x.cliente || '')); if (x.fantasia) { c.appendChild(el('br')); c.appendChild(el('small', 'kh-bv-d', x.fantasia)); }
-        tr.append(td(x.cod_cliente), c, td(x.cidade || '', 'l'), td(x.motivo || '', 'l'), td(x.retirado_em ? x.retirado_em.split('-').reverse().join('/') : '—'));
+        tr.append(td(x.cod_cliente), c, td(x.cidade || '', 'l'), td(x.motivo || '', 'l'), td(x.cod_rca || '—'), td(x.ult_atend || '—'), td(x.ramo || '', 'l'), td(x.retirado_em ? x.retirado_em.split('-').reverse().join('/') : '—'));
         tb3.appendChild(tr);
       });
       t3.appendChild(tb3); tw3.appendChild(t3); dt.appendChild(tw3); wrap.appendChild(dt);
