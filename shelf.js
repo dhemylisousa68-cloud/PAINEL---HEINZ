@@ -74,7 +74,7 @@
   }
 
   window.kh.shelf = function (host) {
-    const d = dash.data('shelf_plano'), v26 = dash.data('vendas_2026'), v25 = dash.data('vendas_2025');
+    const d = dash.data('shelf_plano'), v26 = dash.data('base26'), v25 = dash.data('vendas_2025');
     const estados = [d, v26, v25].map((x) => x.status);
     if (estados.some((s) => s !== 'ok')) {
       host.replaceChildren(h('p', { class: 'kh-empty', text: estados.includes('error') ? 'Não foi possível carregar a base de shelf life.' : 'Carregando…' }));

@@ -1441,10 +1441,12 @@
   // No visao-geral.html este bloco sai e entra o bloco executivo.
   dash.calc('vendas_mes', {
     title: 'Vendas do mês (com ou sem integração)',
-    description: 'Com integração: base da rotina 8401 (vendas_2026). Sem integração: rotina 8281 (vendas_2026_sem), no mesmo formato. Escolha no botão do topo do painel interno.',
+    description: '8401 ou 8404, pelo botão Base.',
     inputs: ['vendas_2026', 'vendas_2026_sem'],
     fn: (com, sem) => { const m = window.kh.mesSel(com); return window.kh.fechaMes(window.kh.doMes(dash.params().integ === 'sem' ? sem : com, m)); }
   });
+  // todas as vendas de 2026 na base escolhida no botão (devoluções, PEX e Shelf life)
+  dash.calc('base26', { title: 'Vendas 2026 (base do botão)', inputs: ['vendas_2026', 'vendas_2026_sem'], fn: (c, s) => (dash.params().integ === 'sem' ? s : c) });
   /* interno:fim */
   /* executivo:inicio
   dash.calc('vendas_mes', {
@@ -1453,6 +1455,7 @@
     inputs: ['vendas_2026'],
     fn: (com) => window.kh.fechaMes(window.kh.doMes(com, window.kh.mesSel(com)))
   });
+  dash.calc('base26', { title: 'Vendas 2026', inputs: ['vendas_2026'], fn: (c) => c });
   executivo:fim */
 
   // metas do mês escolhido: com a coluna "mes" (AAAA-MM) no metas_rca.csv, usa as metas daquele mês (ou do último mês com metas antes dele); sem a coluna, as mesmas metas para todos os meses
@@ -1470,7 +1473,7 @@
   });
   dash.calc('top_mes', {
     title: 'Top contas do mês',
-    description: 'Lista de top contas e metas do mês escolhido no filtro de mês (coluna mes do top_contas.csv; sem ela, a mesma lista para todos os meses).',
+    description: 'Top contas do mês escolhido.',
     inputs: ['top_contas', 'vendas_2026'],
     fn: (top, vendas) => {
       if (!top.length || !('mes' in top[0])) return top;
@@ -1483,8 +1486,8 @@
   dash.calc('devol_mes', {
     title: 'Devoluções do mês',
     description: 'Devoluções do mês escolhido no filtro de mês.',
-    inputs: ['devolucoes', 'vendas_2026'],
-    fn: (dev, vendas) => window.kh.doMes(dev, window.kh.mesSel(vendas))
+    inputs: ['devolucoes', 'vendas_2026', 'base26'],
+    fn: (dev, vendas, b) => window.kh.doMes(dash.params().integ === 'sem' ? b.filter((r) => r.origem === 'DEVOLUCAO').map((r) => ({ ...r, qtd: -r.qtd, valor: -r.valor_real })) : dev, window.kh.mesSel(vendas))
   });
 
   dash.calc('calendario', {
@@ -1808,8 +1811,8 @@
   // Shelf life: a conta e o desenho ficam em shelf.js; aqui só a base, para o painel carregar o relatório de validade e as vendas
   dash.calc('shelf_plano', {
     title: 'Shelf life',
-    description: 'Relatório de validade de Itabuna e Barreiras (base shelf_life), usado pela aba Shelf life junto com o histórico de vendas por cliente e produto.',
-    inputs: ['shelf_life', 'vendas_2026', 'vendas_2025'],
+    description: 'Relatório de validade (aba Shelf life).',
+    inputs: ['shelf_life', 'base26', 'vendas_2025'],
     fn: (shelf) => shelf
   });
   // Base do vendedor (8339) x clientes atendidos em 6 meses sem integração: a conta e o desenho ficam em positivar-base.js
@@ -1916,7 +1919,7 @@
     dash.draw('shelf_page', (host) => {
       if (window.kh.shelf) return window.kh.shelf(host);
       host.replaceChildren(Object.assign(document.createElement('p'), { className: 'kh-empty', textContent: 'Carregando…' }));
-      shelfJs = shelfJs || fetch('/_blob/4394fb78ee3726675064d9ffa4233c4b', { cache: 'no-cache' }).then((r) => r.text())
+      shelfJs = shelfJs || fetch('/_blob/547ce28425038ea0f8a09140484b3130', { cache: 'no-cache' }).then((r) => r.text())
         .then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       shelfJs.then(() => window.kh.shelf(host)).catch(() => { shelfJs = null; host.firstChild.textContent = 'Não foi possível carregar a aba Shelf life.'; });
     });
@@ -3439,7 +3442,7 @@
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
     description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX: meta e realizado de sell-out e positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
-    inputs: ['historico_2026', 'vendas_2026', 'metas_rca'],
+    inputs: ['historico_2026', 'base26', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));
       const naBase = new Set(meses.map((m) => +m.slice(5, 7)));

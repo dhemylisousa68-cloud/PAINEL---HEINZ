@@ -1314,6 +1314,7 @@
     inputs: ['vendas_2026'],
     fn: (com) => window.kh.fechaMes(window.kh.doMes(com, window.kh.mesSel(com)))
   });
+  dash.calc('base26', { title: 'Vendas 2026', inputs: ['vendas_2026'], fn: (c) => c });
   
 
   // metas do mês escolhido: com a coluna "mes" (AAAA-MM) no metas_rca.csv, usa as metas daquele mês (ou do último mês com metas antes dele); sem a coluna, as mesmas metas para todos os meses
@@ -1331,7 +1332,7 @@
   });
   dash.calc('top_mes', {
     title: 'Top contas do mês',
-    description: 'Lista de top contas e metas do mês escolhido no filtro de mês (coluna mes do top_contas.csv; sem ela, a mesma lista para todos os meses).',
+    description: 'Top contas do mês escolhido.',
     inputs: ['top_contas', 'vendas_2026'],
     fn: (top, vendas) => {
       if (!top.length || !('mes' in top[0])) return top;
@@ -1344,8 +1345,8 @@
   dash.calc('devol_mes', {
     title: 'Devoluções do mês',
     description: 'Devoluções do mês escolhido no filtro de mês.',
-    inputs: ['devolucoes', 'vendas_2026'],
-    fn: (dev, vendas) => window.kh.doMes(dev, window.kh.mesSel(vendas))
+    inputs: ['devolucoes', 'vendas_2026', 'base26'],
+    fn: (dev, vendas, b) => window.kh.doMes(dash.params().integ === 'sem' ? b.filter((r) => r.origem === 'DEVOLUCAO').map((r) => ({ ...r, qtd: -r.qtd, valor: -r.valor_real })) : dev, window.kh.mesSel(vendas))
   });
 
   dash.calc('calendario', {
@@ -2996,7 +2997,7 @@
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
     description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX: meta e realizado de sell-out e positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
-    inputs: ['historico_2026', 'vendas_2026', 'metas_rca'],
+    inputs: ['historico_2026', 'base26', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));
       const naBase = new Set(meses.map((m) => +m.slice(5, 7)));
