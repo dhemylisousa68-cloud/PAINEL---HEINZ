@@ -106,7 +106,7 @@
   .kh-bv-chips button.img { background: #163a63; border-color: #163a63; color: #fff; }
   .kh-bv-chips button.img:disabled { opacity: .45; cursor: not-allowed; }
   .kh-bv-im { position: fixed; inset: 0; z-index: 9999; background: rgba(10, 20, 35, .72); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; }
-  .kh-bv-im canvas { max-width: min(96vw, 900px); max-height: calc(100vh - 80px); width: auto; height: auto; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.45); background: #fff; }
+  .kh-bv-im canvas { max-width: 97vw; max-height: calc(100vh - 80px); width: auto; height: auto; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.45); background: #fff; }
   .kh-bv-im .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
   .kh-bv-im .bar button { border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: #fff; color: #163a63; }
   .kh-bv-im .bar button.pri { background: #c8102e; color: #fff; }
@@ -370,41 +370,37 @@
   // imagem da relação para mandar ao RCA (print / copiar / baixar): páginas de 20 clientes, agrupados por cidade
   const SIT_CURTO = { base_sem: ['Sem compra 6m', '#b42318', '#fdecee'], base_6m: ['Falta no mês', '#9a6b00', '#fff6d6'], base_ok: ['Comprou no mês', '#1b7f3e', '#e6f4ea'], fora_outro: ['Fora da base', '#475467', '#eef1f5'], fora_sem: ['Fora da base', '#475467', '#eef1f5'] };
   function imagemRca(sel, lista, r, sitTxt) {
-    const POR = 20, W = 1080, ESC = 2, cidN = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim(), linhas = lista.slice().sort((a, b) => cidN(a.cidade).localeCompare(cidN(b.cidade)) || a.cliente.localeCompare(b.cliente));
+    const POR = 20, W = 1600, ESC = 2, cidN = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim(), linhas = lista.slice().sort((a, b) => cidN(a.cidade).localeCompare(cidN(b.cidade)) || a.cliente.localeCompare(b.cliente));
     const pags = Math.max(1, Math.ceil(linhas.length / POR)); let pg = 0;
     const hoje = new Date().toLocaleDateString('pt-BR');
     const fundo = el('div', 'kh-bv-im'), cv = el('canvas'), bar = el('div', 'bar');
     const corta = (ctx, s, w) => { s = String(s || ''); if (ctx.measureText(s).width <= w) return s; while (s.length > 1 && ctx.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
     const F = (peso, tam) => `${peso} ${tam}px "Segoe UI", Arial, sans-serif`;
     function pinta() {
-      const parte = linhas.slice(pg * POR, pg * POR + POR), RH = 62, TOPO = 250, H = TOPO + 44 + Math.max(1, parte.length) * RH + 70;
+      const parte = linhas.slice(pg * POR, pg * POR + POR), RH = 84, TOPO = 190, COLW = 740, XS = [40, 820], H = TOPO + 10 * RH + 56;
       cv.width = W * ESC; cv.height = H * ESC; const c = cv.getContext('2d'); c.scale(ESC, ESC);
       c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-      c.fillStyle = '#163a63'; c.fillRect(0, 0, W, 150); c.fillStyle = '#c8102e'; c.fillRect(0, 150, W, 6);
-      c.fillStyle = '#fff'; c.font = F(800, 20); c.fillText('CABRAL & SOUSA  ·  KRAFT HEINZ', 40, 48);
-      c.font = F(800, 38); c.fillText('Clientes para visitar', 40, 100);
-      c.font = F(600, 18); c.fillStyle = '#c9d6e6'; c.fillText(`Atualizado em ${hoje}  ·  base sem integração (8404)`, 40, 132);
-      c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = F(800, 22); c.fillText(pags > 1 ? `Página ${pg + 1} de ${pags}` : '', W - 40, 48); c.textAlign = 'left';
-      c.fillStyle = '#101828'; c.font = F(800, 28); c.fillText(corta(c, `RCA ${sel.cod} · ${sel.rca}`, W - 80), 40, 200);
-      c.fillStyle = '#475467'; c.font = F(600, 19); c.fillText(`${sitTxt}  ·  ${fInt(linhas.length)} cliente${linhas.length === 1 ? '' : 's'}`, 40, 232);
-      const X = { cod: 40, cli: 140, cid: 540, sit: 735, ult: 910 }, y0 = TOPO + 10;
-      c.fillStyle = '#f2f4f7'; c.fillRect(24, y0, W - 48, 40); c.fillStyle = '#475467'; c.font = F(800, 15);
-      [['CÓDIGO', X.cod], ['CLIENTE / FANTASIA', X.cli], ['CIDADE', X.cid], ['SITUAÇÃO', X.sit], ['ÚLT. HEINZ', X.ult]].forEach(([t, x]) => c.fillText(t, x, y0 + 26));
-      let y = y0 + 40;
-      if (!parte.length) { c.fillStyle = '#667085'; c.font = F(600, 20); c.fillText('Nenhum cliente para o filtro escolhido.', X.cod, y + 40); }
+      c.fillStyle = '#163a63'; c.fillRect(0, 0, W, 124); c.fillStyle = '#c8102e'; c.fillRect(0, 124, W, 6);
+      c.fillStyle = '#c9d6e6'; c.font = F(800, 18); c.fillText('CABRAL & SOUSA  ·  KRAFT HEINZ  ·  CLIENTES PARA VISITAR', 40, 42);
+      c.fillStyle = '#fff'; c.font = F(800, 38); c.fillText(corta(c, `RCA ${sel.cod} · ${sel.rca}`, 1000), 40, 94);
+      c.textAlign = 'right'; c.font = F(800, 24); c.fillText(pags > 1 ? `Página ${pg + 1} de ${pags}` : '', W - 40, 44);
+      c.font = F(700, 20); c.fillText(`${sitTxt}  ·  ${fInt(linhas.length)} cliente${linhas.length === 1 ? '' : 's'}`, W - 40, 80);
+      c.fillStyle = '#c9d6e6'; c.font = F(600, 16); c.fillText(`Atualizado em ${hoje}  ·  sem integração (8404)`, W - 40, 106); c.textAlign = 'left';
+      XS.forEach((x) => { c.fillStyle = '#f2f4f7'; c.fillRect(x - 12, 146, COLW + 12, 38); c.fillStyle = '#475467'; c.font = F(800, 15); c.fillText('CÓDIGO', x, 171); c.fillText('CLIENTE  ·  CIDADE / FANTASIA', x + 110, 171); c.fillText('ÚLT. HEINZ', x + 598, 171); });
+      if (!parte.length) { c.fillStyle = '#667085'; c.font = F(600, 22); c.fillText('Nenhum cliente para o filtro escolhido.', 40, TOPO + 50); }
       parte.forEach((l, i) => {
-        if (i % 2) { c.fillStyle = '#fafbfc'; c.fillRect(24, y, W - 48, RH); }
-        c.strokeStyle = '#eaecf0'; c.beginPath(); c.moveTo(24, y + RH); c.lineTo(W - 24, y + RH); c.stroke();
-        c.fillStyle = '#101828'; c.font = F(800, 18); c.fillText(l.cli, X.cod, y + 37);
-        c.font = F(700, 18); c.fillText(corta(c, l.cliente, X.cid - X.cli - 16), X.cli, l.fantasia ? y + 27 : y + 37);
-        if (l.fantasia) { c.fillStyle = '#667085'; c.font = F(600, 15); c.fillText(corta(c, l.fantasia, X.cid - X.cli - 16), X.cli, y + 49); }
-        c.fillStyle = '#344054'; c.font = F(600, 16); c.fillText(corta(c, cidN(l.cidade), X.sit - X.cid - 12), X.cid, y + 37);
-        const s = SIT_CURTO[l.sit] || ['', '#475467', '#eef1f5']; c.font = F(800, 14); const tw = c.measureText(s[0]).width + 20;
-        c.fillStyle = s[2]; c.beginPath(); c.roundRect ? c.roundRect(X.sit, y + 18, tw, 26, 13) : c.rect(X.sit, y + 18, tw, 26); c.fill(); c.fillStyle = s[1]; c.fillText(s[0], X.sit + 10, y + 36);
-        c.fillStyle = '#101828'; c.font = F(700, 17); c.fillText(l.ultH ? fData(l.ultH) : 'antes de ' + nomeMes(r.janela[0]), X.ult, y + 37);
-        y += RH;
+        const x = XS[i < 10 ? 0 : 1], y = TOPO + (i % 10) * RH;
+        if (i % 2) { c.fillStyle = '#f8fafc'; c.fillRect(x - 12, y, COLW + 12, RH); }
+        c.strokeStyle = '#e4e7ec'; c.beginPath(); c.moveTo(x - 12, y + RH); c.lineTo(x + COLW, y + RH); c.stroke();
+        c.fillStyle = '#101828'; c.font = F(800, 22); c.fillText(l.cli, x, y + 36);
+        c.fillText(corta(c, l.cliente, 478), x + 110, y + 36);
+        c.font = F(800, 17); c.fillStyle = '#163a63'; const cid = corta(c, cidN(l.cidade), 200); c.fillText(cid, x + 110, y + 64);
+        if (l.fantasia) { const wc = c.measureText(cid).width; c.fillStyle = '#667085'; c.font = F(600, 17); c.fillText(corta(c, '·  ' + l.fantasia, 478 - wc - 10), x + 110 + wc + 10, y + 64); }
+        c.fillStyle = '#101828'; c.font = F(800, 20); c.fillText(l.ultH ? fData(l.ultH) : 'antes de ' + nomeMes(r.janela[0]), x + 598, y + 36);
+        const s = SIT_CURTO[l.sit] || ['', '#475467', '#eef1f5']; c.font = F(800, 14); const tw = c.measureText(s[0]).width + 18;
+        c.fillStyle = s[2]; c.beginPath(); c.roundRect ? c.roundRect(x + 598, y + 47, tw, 25, 12) : c.rect(x + 598, y + 47, tw, 25); c.fill(); c.fillStyle = s[1]; c.fillText(s[0], x + 607, y + 65);
       });
-      c.fillStyle = '#98a2b3'; c.font = F(600, 14); c.fillText('Últ. Heinz = última compra de produtos Kraft Heinz pela C&S (qualquer vendedor).', 40, H - 30);
+      c.fillStyle = '#98a2b3'; c.font = F(600, 15); c.fillText('Últ. Heinz = última compra de produtos Kraft Heinz pela C&S (qualquer vendedor).', 40, H - 20);
       ant.disabled = pg === 0; prox.disabled = pg >= pags - 1; info.textContent = pags > 1 ? `Página ${pg + 1} de ${pags}` : '';
     }
     const btn = (t, cls, fn) => { const b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
