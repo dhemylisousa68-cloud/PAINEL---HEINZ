@@ -141,7 +141,7 @@
     const time = new Map();
     // só vendedores com meta Heinz no mês escolhido (ou no último mês com metas)
     const mesesMeta = metas.data.map((r) => r.mes).filter(Boolean).sort(), mm = mesesMeta.includes(mes) ? mes : mesesMeta[mesesMeta.length - 1];
-    metas.data.forEach((r) => { if (r.mes === mm && +r.meta_heinz > 0) time.set(r.cod_rca, { rca: r.rca, supervisor: r.supervisor, gerente: r.gerente }); });
+    metas.data.forEach((r) => { if (r.mes === mm && (+r.meta_heinz > 0 || !(+r.meta_sellout > 0))) time.set(r.cod_rca, { rca: r.rca, supervisor: r.supervisor, gerente: r.gerente }); });
     const passa = (cod) => { const t = time.get(cod); return t && (!gerente || t.gerente === gerente) && (!supervisor || t.supervisor === supervisor); };
     // vendas por RCA + cliente nos 6 meses (hist_sem para meses fora do painel; vendas_2026_sem para os que estão nele) e no mês escolhido
     const noPainel = new Set(sem.data.map((r) => String(r.data || '').slice(0, 7)));
@@ -426,7 +426,7 @@
     wrap.appendChild(el('h3', 'kh-bv-t', 'Base do vendedor × clientes atendidos'));
     if (!r) { wrap.appendChild(el('p', 'kh-empty', 'Carregando…')); host.appendChild(wrap); return; }
     if (r.erro) { wrap.appendChild(el('p', 'kh-empty', r.erro)); host.appendChild(wrap); return; }
-    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais); "Média/mês" = total dos 6 meses ÷ 6. Só vendedores com meta Heinz. Clique num vendedor para ver os clientes e num cliente para ver os produtos dele.`));
+    wrap.appendChild(el('p', 'kh-bv-d', `Sem integração (8404). Para cada vendedor, os clientes da base dele (8339) e os que ele atendeu de ${nomeMes(r.janela[0])} a ${nomeMes(r.janela[5])}, dentro ou fora da base. "Comprou no mês" = ${nomeMes(r.mes)}. Valores arredondados (mil = milhares de reais); "Média/mês" = total dos 6 meses ÷ 6. Só vendedores com meta Heinz (e os incluídos no time ainda sem meta). Clique num vendedor para ver os clientes e num cliente para ver os produtos dele.`));
     const tot = (k) => d3.sum(r.resumo, (s) => s[k]);
     const k = el('div', 'kh-bv-k');
     const card = (t, v, sub) => { const c = el('div'); c.append(el('span', null, t), el('b', null, v), el('small', null, sub)); k.appendChild(c); };
