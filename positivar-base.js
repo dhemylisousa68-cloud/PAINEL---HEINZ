@@ -169,11 +169,10 @@
     const cat = new Map(); prods.data.forEach((p) => { cat.set(p.cod_produto, p); if (p.produto) nomeProd.set(p.cod_produto, p.produto); });
     const estq = new Map(); est.data.forEach((e) => { estq.set(e.cod_produto, (estq.get(e.cod_produto) || 0) + (+e.caixas || 0)); if (e.produto && !nomeProd.has(e.cod_produto)) nomeProd.set(e.cod_produto, e.produto); });
     // quantos clientes compraram cada produto (popularidade)
-    // última compra Heinz de cada cliente (qualquer RCA): data exata da 8404/8401 do painel; mês do histórico (jun a out)
+    // última compra Heinz de cada cliente (qualquer RCA), só sem integração (8404): data exata nos meses do painel; mês do histórico (jun a out). A 8401 fica de fora (traz itens soltos que não aparecem nos pedidos).
     const ultH = new Map(), maisNova = (c, d) => { if (d && (!ultH.has(c) || d > ultH.get(c))) ultH.set(c, d); };
     hist.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, r.mes); });
     sem.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, String(r.data || '').slice(0, 10)); });
-    com.data.forEach((r) => { if (+r.valor_real > 0) maisNova(r.cod_cliente, String(r.data || '').slice(0, 10)); });
     const pop = new Map(); prodCli.forEach((pc) => pc.forEach((p) => { if (p.v6 + p.vMes > 0) pop.set(p.cp, (pop.get(p.cp) || 0) + 1); }));
     // base: RCA -> clientes; cliente -> RCAs que o têm na base
     const baseRca = new Map(), donos = new Map(), fant = new Map(), ultG = new Map();
@@ -400,7 +399,7 @@
         const s = SIT_CURTO[l.sit] || ['', '#475467', '#eef1f5']; c.font = F(800, 14); const tw = c.measureText(s[0]).width + 18;
         c.fillStyle = s[2]; c.beginPath(); c.roundRect ? c.roundRect(x + 598, y + 47, tw, 25, 12) : c.rect(x + 598, y + 47, tw, 25); c.fill(); c.fillStyle = s[1]; c.fillText(s[0], x + 607, y + 65);
       });
-      c.fillStyle = '#98a2b3'; c.font = F(600, 15); c.fillText('Últ. Heinz = última compra de produtos Kraft Heinz pela C&S (qualquer vendedor).', 40, H - 20);
+      c.fillStyle = '#98a2b3'; c.font = F(600, 15); c.fillText('Últ. Heinz = última compra de produtos Kraft Heinz pela C&S (qualquer vendedor), pela 8404; até out/26 aparece só o mês.', 40, H - 20);
       ant.disabled = pg === 0; prox.disabled = pg >= pags - 1; info.textContent = pags > 1 ? `Página ${pg + 1} de ${pags}` : '';
     }
     const btn = (t, cls, fn) => { const b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); bar.appendChild(b); return b; };
