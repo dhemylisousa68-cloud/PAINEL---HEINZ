@@ -97,7 +97,7 @@
       h.appendChild(el('small', null, `${ls.length} ${ls.length > 1 ? 'itens' : 'item'}${cxAlerta ? ` · ${cxAlerta} em alerta` : ''}`));
       sec.appendChild(h);
       const t = el('table', 'kh-ac-t'), th = el('thead'), trh = el('tr'); trh.style.background = cor[2];
-      const cab = ['Cód.', 'Foto', 'Descrição', 'Embalagem', 'Classe', 'Últ. entrada', 'Estoque (un)', 'Estoque (CX)', 'Preço sistema']
+      const cab = ['Cód.', 'Foto', 'Descrição', 'Estoque (un)', 'Estoque (CX)', 'Preço sistema']
         .concat(tipo === 'preco' ? ['Por (R$)'] : ['1 a 5 CX', '5 a 30 CX', '31 a 300 CX ★'], ['Vendido no mês', 'Clientes', 'Status']);
       cab.forEach((c, i) => trh.appendChild(el('th', i === 2 ? 'l' : null, c)));
       th.appendChild(trh); t.appendChild(th);
@@ -107,9 +107,6 @@
         tr.appendChild(el('td', 'cod', cp));
         const tf = el('td', 'foto'); if (FOTOS[cp]) { const im = el('img'); im.src = FOTOS[cp]; im.alt = ''; im.loading = 'lazy'; tf.appendChild(im); } else tf.textContent = '—'; tr.appendChild(tf);
         tr.appendChild(el('td', 'l desc', l.e.produto || l.a.produto));
-        tr.appendChild(el('td', null, l.e.embalagem || '—'));
-        tr.appendChild(el('td', null, l.e.classe || ''));
-        tr.appendChild(el('td', null, dataBr(l.e.ult_entrada)));
         tr.appendChild(el('td', null, l.e.cod_produto ? fInt(l.un) : '—'));
         tr.appendChild(el('td', 'cx', l.cx > 0 ? fInt(l.cx) : '-'));
         tr.appendChild(el('td', 'sis', l.e.preco ? preco(l.e.preco) : '—'));
