@@ -764,7 +764,7 @@
         <li>
           <button type="button" class="kh-item" data-group="g-oportunidades" aria-expanded="false" aria-controls="g-oportunidades">
             <span class="kh-ico v"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
-            <span class="kh-txt"><b>Oportunidades</b><small>8 abas</small></span>
+            <span class="kh-txt"><b>Oportunidades</b><small>9 abas</small></span>
             <span class="kh-chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
           </button>
           <ul class="kh-sub" id="g-oportunidades" hidden>
@@ -774,7 +774,7 @@
             <li><button type="button" class="kh-subitem" data-page="msl-cliente">MSL por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-inno">Mix INNO por cliente</button></li>
             <li><button type="button" class="kh-subitem" data-page="msl-top">Mix top contas por cliente</button></li>
-            <!-- interno:inicio --><li><button type="button" class="kh-subitem" data-page="shelf-life">Shelf life</button></li><!-- interno:fim -->
+            <!-- interno:inicio --><li><button type="button" class="kh-subitem" data-page="shelf-life">Shelf life</button></li><li><button type="button" class="kh-subitem" data-page="acoes">Ações · Oeste</button></li><!-- interno:fim -->
           </ul>
         </li>
         <li>
@@ -1367,6 +1367,11 @@
         <div data-draw="shelf_page"></div>
         <p class="kh-note">Base: relatório de validade de 01/12/2026. Itabuna = equipes Sul, Extremo Sul e Express Sul; Barreiras = Oeste II, Oeste III e Express Oeste. Dias para vencer contados a partir de hoje. Em vermelho, os produtos marcados como urgentes no relatório. Cobertura = quantidade a vencer ÷ venda média diária (só Itabuna traz a média); em vermelho quando o estoque não acaba antes da validade. Clientes que já compram: quem comprou cada produto nas equipes da unidade nos meses da base de vendas. Os filtros de gerência e equipe valem aqui.</p>
       </section>
+      <section class="kh-page" id="acoes" hidden>
+        <h2 class="kh-page-t">Ações · Oeste</h2>
+        <p class="kh-page-d">Ações e campanhas ativas com o estoque disponível de cada item e o que já foi vendido no mês nas equipes da região.</p>
+        <div data-draw="acoes_page"></div>
+      </section>
       <!-- interno:fim -->
 
       <details class="kh-defs" id="definicoes">
@@ -1822,6 +1827,7 @@
     inputs: ['base_8339', 'hist_sem', 'vendas_2026_sem', 'vendas_2026', 'metas_rca', 'produtos', 'estoque', 'clientes_retirados'],
     fn: (b) => b.length
   });
+  dash.calc('acoes_plano', { title: 'Ações · Oeste', description: 'Ações ativas x estoque.', inputs: ['acoes', 'estoque', 'base26'], fn: (a) => a });
   /* interno:fim */
 </script>
 
@@ -1928,6 +1934,12 @@
       if (window.kh.baseVendedor) return window.kh.baseVendedor(host);
       bvJs = bvJs || fetch('/_blob/7c681737b51330326458ff5139308814', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       bvJs.then(() => window.kh.baseVendedor(host)).catch(() => { bvJs = null; host.textContent = 'Não foi possível carregar a base do vendedor.'; });
+    });
+    let acJs = null;
+    dash.draw('acoes_page', (host) => {
+      if (window.kh.acoes) return window.kh.acoes(host);
+      acJs = acJs || fetch('/_blob/b38cb902c8a5ac5b32ea4a72da56dfc9', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      acJs.then(() => window.kh.acoes(host)).catch(() => { acJs = null; host.textContent = 'Não foi possível carregar as ações.'; });
     });
     /* interno:fim */
     dash.onData(() => { const p = dash.params(); document.querySelectorAll('#f-limpar').forEach((b) => { b.hidden = !(p.gerente || p.supervisor); }); });
@@ -2483,7 +2495,7 @@
 <script>
   dash.calc('cat_pilares', {
     title: 'Dashboard geral por categoria',
-    description: 'Para o total Kraft Heinz e para Heinz, Condimentos, Hemmer, Quero e INNO: meta, realizado, evolução (% da meta), gap e tendência do mês, em sell-out e em cobertura (clientes com FILTRO GERÊNCIA = 1). Tendência = realizado ÷ dias úteis decorridos × dias úteis do mês.',
+    description: 'Meta, realizado, gap e tendência do mês por categoria (sell-out e cobertura).',
     inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2770,7 +2782,7 @@
 <script>
   dash.calc('mix_inno', {
     title: 'Mix obrigatório INNO',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Mix obrigatório INNO por RCA e supervisor, com estoque.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'];
@@ -2809,7 +2821,7 @@
 
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Mix obrigatório por RCA e supervisor, com estoque.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
@@ -3110,7 +3122,7 @@
 <script>
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
-    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra as metas da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    description: 'Sell-out e positivados por RCA contra as metas.',
     inputs: ['vendas_mes', 'metas_mes', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -3441,7 +3453,7 @@
   // PEX e JBP 2026: meses fechados da planilha de fechamento (historico_2026.csv) + mês atual da base do painel
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
-    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX: meta e realizado de sell-out e positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
+    description: 'Meta e realizado por mês e categoria, e PEX.',
     inputs: ['historico_2026', 'base26', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));

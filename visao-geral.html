@@ -2269,7 +2269,7 @@
 <script>
   dash.calc('cat_pilares', {
     title: 'Dashboard geral por categoria',
-    description: 'Para o total Kraft Heinz e para Heinz, Condimentos, Hemmer, Quero e INNO: meta, realizado, evolução (% da meta), gap e tendência do mês, em sell-out e em cobertura (clientes com FILTRO GERÊNCIA = 1). Tendência = realizado ÷ dias úteis decorridos × dias úteis do mês.',
+    description: 'Meta, realizado, gap e tendência do mês por categoria (sell-out e cobertura).',
     inputs: ['vendas_mes', 'metas_mes', 'calendario'],
     fn: (vendas, metas, calendario) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2556,7 +2556,7 @@
 <script>
   dash.calc('mix_inno', {
     title: 'Mix obrigatório INNO',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO INNO RCA) e por supervisor: clientes distintos que compraram cada um dos 12 SKUs do mix obrigatório de inovações no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Mix obrigatório INNO por RCA e supervisor, com estoque.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_inno_rca', 'mix_inno_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['116610', '115459', '117029', '109610', '117030', '116979', '117028', '113263', '113264', '113265', '115460', '117031'];
@@ -2595,7 +2595,7 @@
 
   dash.calc('mix_obrig', {
     title: 'Mix obrigatório',
-    description: 'Por RCA (carteira da aba MIX OBRIGATORIO RCA) e por supervisor: clientes distintos que compraram cada um dos 8 SKUs do mix obrigatório no mês, base total e ativa, e o estoque em caixas por filial.',
+    description: 'Mix obrigatório por RCA e supervisor, com estoque.',
     inputs: ['vendas_mes', 'metas_mes', 'mix_obrig_rca', 'mix_obrig_sup', 'estoque'],
     fn: (vendas, metas, carteira, sups, estoque) => {
       const SKUS = ['109596', '109612', '109611', '112936', '109598', '109608', '109615', '110448'];
@@ -2896,7 +2896,7 @@
 <script>
   dash.calc('pex', {
     title: 'Ranking programa de excelência',
-    description: 'Para cada RCA (sem os supervisores): sell-out e clientes positivados no mês (FILTRO GERÊNCIA = 1) contra as metas da aba METAS RCA; % de aproveitamento = média dos dois atingimentos. Ordenado do maior para o menor.',
+    description: 'Sell-out e positivados por RCA contra as metas.',
     inputs: ['vendas_mes', 'metas_mes', 'pex_rca'],
     fn: (vendas, metas, pex) => {
       const { gerente = '', supervisor = '' } = dash.params();
@@ -2996,7 +2996,7 @@
   // PEX e JBP 2026: meses fechados da planilha de fechamento (historico_2026.csv) + mês atual da base do painel
   dash.calc('pex_jbp', {
     title: 'PEX e JBP 2026 (mês a mês)',
-    description: 'Para cada mês de 2026 e cada categoria (Heinz, Condimentos, Hemmer, Quero, INNO, Total) e para o PEX: meta e realizado de sell-out e positivação. Meses da base do painel vêm dela; os outros, de historico_2026.csv. Sem filtro de gerência ou equipe.',
+    description: 'Meta e realizado por mês e categoria, e PEX.',
     inputs: ['historico_2026', 'base26', 'metas_rca'],
     fn: (hist, vendasTodas, metasTodas) => {
       const meses = window.kh.meses(vendasTodas).filter((m) => m.startsWith('2026-'));

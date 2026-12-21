@@ -286,23 +286,26 @@ try {
       $copia = Join-Path $tmp ('est_' + $a.Name)
       $in = [IO.File]::Open($a.FullName, 'Open', 'Read', [IO.FileShare]'ReadWrite, Delete'); $out = [IO.File]::Create($copia); $in.CopyTo($out); $in.Close(); $out.Close()
       $wb = $xl.Workbooks.Open($copia, 0, $true); $ue = $wb.Worksheets.Item(1).UsedRange.Value2
-      for ($i = 2; $i -le $ue.GetLength(0); $i++) { $linhas += , @($ue[$i, 2], $ue[$i, 3], $ue[$i, 9]) }
+      for ($i = 2; $i -le $ue.GetLength(0); $i++) { $linhas += , @($ue[$i, 2], $ue[$i, 3], $ue[$i, 9], $ue[$i, 8], $ue[$i, 4], $ue[$i, 7], $ue[$i, 5], $ue[$i, 10]) }
       $wb.Close($false)
     } else {
       $bytes = [IO.File]::ReadAllBytes($a.FullName)
       $txt = try { (New-Object Text.UTF8Encoding($false, $true)).GetString($bytes) } catch { [Text.Encoding]::GetEncoding(1252).GetString($bytes) }
-      foreach ($l in ($txt -split "\r?\n" | Select-Object -Skip 1)) { $c = $l -split "`t"; if ($c.Count -ge 9) { $linhas += , @($c[1], $c[2], $c[8]) } }
+      foreach ($l in ($txt -split "\r?\n" | Select-Object -Skip 1)) { $c = $l -split "`t"; if ($c.Count -ge 9) { $linhas += , @($c[1], $c[2], $c[8], $c[7], $c[3], $c[6], $c[4], $c[9]) } }
     }
     $n = 0
     foreach ($x in $linhas) {
       $cod = "$($x[0])".Trim(); if ($cod -notmatch '^\d+$') { continue }
       $cx = $x[2]; if (-not ($cx -is [double])) { $cx = N ("$cx".Trim() -replace '\.', '' -replace ',', '.') }
-      $estLines += ((@($fil, [double]$cod, "$($x[1])".Trim(), [double]$cx) | ForEach-Object { Q $_ }) -join ','); $n++
+      $un = $x[3]; if (-not ($un -is [double])) { $un = N ("$un".Trim() -replace '\.', '' -replace ',', '.') }
+      $pv = $x[7]; if (-not ($pv -is [double])) { $pv = N ("$pv".Trim() -replace '\.', '' -replace ',', '.') }
+      $de = $x[6]; $de = if ($de -is [double]) { [DateTime]::FromOADate($de).ToString('yyyy-MM-dd') } elseif ("$de" -match '^(\d{2})/(\d{2})/(\d{2,4})') { $a4 = if ($Matches[3].Length -eq 2) { '20' + $Matches[3] } else { $Matches[3] }; "$a4-$($Matches[2])-$($Matches[1])" } else { '' }
+      $estLines += ((@($fil, [double]$cod, "$($x[1])".Trim(), [double]$cx, [double]$un, "$($x[4])".Trim(), "$($x[5])".Trim(), $de, [double]$pv) | ForEach-Object { Q $_ }) -join ','); $n++
     }
     $estArq += "$($a.Name) (filial $fil): $n produtos"
   }
   if ($estLines.Count) {
-    Write-Csv "$OutDir\estoque.csv" @('filial','cod_produto','produto','caixas') $estLines
+    Write-Csv "$OutDir\estoque.csv" @('filial','cod_produto','produto','caixas','unidades','embalagem','classe','ult_entrada','preco') $estLines
     "estoque: " + ($estArq -join '; ')
   } else { 'estoque: nenhum arquivo na pasta, estoque.csv mantido' }
 } finally {
