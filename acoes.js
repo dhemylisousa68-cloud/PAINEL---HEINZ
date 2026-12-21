@@ -59,11 +59,11 @@
     if (!filiais.includes(filSel)) filSel = filiais[0];
     const meus = acoes.filter((r) => +r.filial === filSel);
     const estMap = new Map(est.filter((r) => +r.filial === filSel).map((r) => [String(r.cod_produto), r]));
-    // vendas do mês escolhido nas equipes da região (segue o botão com / sem integração)
-    const mes = window.kh.mesSel(vendas), eqs = new Set(EQUIPES[filSel] || []), cods = new Set(meus.map((r) => String(r.cod_produto)));
+    // vendas do mês escolhido nas equipes da região, respeitando os filtros de gerência e equipe do topo (e o botão com / sem integração)
+    const pr = dash.params(), mes = window.kh.mesSel(vendas), eqs = new Set(EQUIPES[filSel] || []), cods = new Set(meus.map((r) => String(r.cod_produto)));
     const vend = new Map();
     vendas.forEach((v) => {
-      if (!eqs.has(v.supervisor) || !cods.has(String(v.cod_produto)) || String(v.data).slice(0, 7) !== mes) return;
+      if (!eqs.has(v.supervisor) || (pr.supervisor && v.supervisor !== pr.supervisor) || (pr.gerente && v.gerente !== pr.gerente) || !cods.has(String(v.cod_produto)) || String(v.data).slice(0, 7) !== mes) return;
       const k = String(v.cod_produto), o = vend.get(k) || { valor: 0, un: 0, cli: new Set() };
       o.valor += num(v.valor_real); o.un += num(v.qtd); if (num(v.valor_real) > 0) o.cli.add(v.cod_cliente); vend.set(k, o);
     });
@@ -126,7 +126,7 @@
       const w = el('div', 'kh-ac-wrap'); w.appendChild(t); sec.appendChild(w);
       out.push(sec);
     });
-    out.push(el('p', 'kh-note', 'Estoque: planilha de estoque da filial (pasta HEINZ). Alerta abaixo de 30 caixas; Crítico = sem caixa fechada. Vendido no mês e Clientes: equipes da região (Oeste II, Oeste III e Express Oeste) no mês escolhido, conforme o botão com / sem integração.'));
+    out.push(el('p', 'kh-note', 'Estoque: planilha de estoque da filial (pasta HEINZ). Alerta abaixo de 30 caixas; Crítico = sem caixa fechada. Vendido no mês e Clientes: equipes da região (Oeste II, Oeste III e Express Oeste) no mês escolhido; seguem os filtros de gerência e equipe do topo e o botão com / sem integração. O estoque é o da filial toda.'));
     host.replaceChildren(...out);
   };
 })();
