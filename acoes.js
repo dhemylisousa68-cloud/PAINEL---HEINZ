@@ -18,25 +18,25 @@
   .kh-ac-k b { font-family: var(--font-anthropic-serif); font-size: 22px; font-weight: 800; color: var(--kh-fg); font-variant-numeric: tabular-nums; }
   .kh-ac-k.mau b { color: var(--kh-bad); }
   .kh-ac-sec { margin: 0 0 22px; border-radius: 14px; overflow: hidden; background: var(--kh-card); box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06); }
-  .kh-ac-sec > h3 { margin: 0; padding: 10px 16px; font-size: 14px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .kh-ac-sec > h3 { margin: 0; padding: 12px 16px; font-size: 16px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
   .kh-ac-sec > h3 small { font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; opacity: .85; }
   .kh-ac-wrap { overflow-x: auto; }
-  .kh-ac-t { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .kh-ac-t th { font-size: 11.5px; font-weight: 800; color: var(--kh-fg); text-align: center; padding: 8px 8px; white-space: nowrap; }
-  .kh-ac-t td { padding: 6px 8px; border-top: 1px solid var(--kh-line); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kh-ac-t { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .kh-ac-t th { font-size: 13.5px; font-weight: 800; color: var(--kh-fg); text-align: center; padding: 10px 12px; white-space: nowrap; }
+  .kh-ac-t td { padding: 10px 12px; border-top: 1px solid var(--kh-line); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .kh-ac-t td.l, .kh-ac-t th.l { text-align: left; }
   .kh-ac-t td.cod { color: var(--kh-muted); }
   .kh-ac-t td.desc { font-weight: 800; white-space: normal; min-width: 220px; }
-  .kh-ac-t td.foto img { width: 46px; height: 46px; object-fit: contain; display: block; margin: 0 auto; }
-  .kh-ac-t td.cx { font-weight: 800; min-width: 90px; }
+  .kh-ac-t td.foto img { width: 60px; height: 60px; object-fit: contain; display: block; margin: 0 auto; }
+  .kh-ac-t td.cx { font-weight: 800; min-width: 90px; font-size: 18px; }
   .kh-ac-t td.sis { color: var(--kh-muted); }
   .kh-ac-t td.fx { color: #2346c7; font-weight: 700; }
   .kh-ac-t td.top { background: #fdecee; color: #c8102e; font-weight: 800; }
-  .kh-ac-t td.st { font-weight: 800; min-width: 80px; }
+  .kh-ac-t td.st { font-weight: 800; min-width: 90px; font-size: 16px; }
   .kh-ac-t td.st.ok { background: #e6f0e2; color: #2f6b2f; }
   .kh-ac-t td.st.baixo { background: #fff4c7; color: #7a5b00; }
   .kh-ac-t td.st.critico { background: #fdecee; color: #c8102e; }
-  .kh-ac-t td.vd { font-weight: 700; }
+  .kh-ac-t td.vd { font-weight: 800; font-size: 18px; }
   .kh-ac-t td.vd.zero { color: var(--kh-muted); font-weight: 400; }
   .kh-ac-fil { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
   .kh-ac-fil button { border: 1px solid var(--kh-line); background: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--kh-muted); cursor: pointer; }
@@ -98,7 +98,7 @@
       sec.appendChild(h);
       const t = el('table', 'kh-ac-t'), th = el('thead'), trh = el('tr'); trh.style.background = cor[2];
       const cab = ['Cód.', 'Foto', 'Descrição', 'Estoque (un)', 'Estoque (CX)']
-        .concat(tipo === 'preco' ? ['Por (R$)'] : ['1 a 5 CX', '5 a 30 CX', '31 a 300 CX ★'], ['Vendido no mês', 'Clientes', 'Status']);
+        .concat(['Vendido no mês', 'Clientes', 'Status']);
       cab.forEach((c, i) => trh.appendChild(el('th', i === 2 ? 'l' : null, c)));
       th.appendChild(trh); t.appendChild(th);
       const tb = el('tbody');
@@ -109,14 +109,6 @@
         tr.appendChild(el('td', 'l desc', l.e.produto || l.a.produto));
         tr.appendChild(el('td', null, l.e.cod_produto ? fInt(l.un) : '—'));
         tr.appendChild(el('td', 'cx', l.cx > 0 ? fInt(l.cx) : '-'));
-        if (tipo === 'preco') {
-          tr.appendChild(el('td', 'top', preco(l.a.por)));
-
-        } else {
-          tr.appendChild(el('td', l.a.f1_5 ? 'fx' : null, preco(l.a.f1_5)));
-          tr.appendChild(el('td', l.a.f5_30 ? 'fx' : null, preco(l.a.f5_30)));
-          tr.appendChild(el('td', l.a.f31_300 ? 'top' : null, preco(l.a.f31_300)));
-        }
         tr.appendChild(el('td', 'vd' + (l.v.valor > 0 ? '' : ' zero'), l.v.valor > 0 ? fBrl(l.v.valor) : '—'));
         tr.appendChild(el('td', 'vd' + (l.v.cli.size ? '' : ' zero'), l.v.cli.size ? fInt(l.v.cli.size) : '—'));
         tr.appendChild(el('td', 'st ' + l.st[1], l.st[0]));
