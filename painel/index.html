@@ -1938,7 +1938,7 @@
     let acJs = null;
     dash.draw('acoes_page', (host) => {
       if (window.kh.acoes) return window.kh.acoes(host);
-      acJs = acJs || fetch('/_blob/3cda9168e7b29d8dfe9b3fa3db959365', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
+      acJs = acJs || fetch('/_blob/e0f1c18864bd5878ef822abfd420e257', { cache: 'no-cache' }).then((r) => r.text()).then((js) => { const s = document.createElement('script'); s.textContent = js; document.head.appendChild(s); });
       acJs.then(() => window.kh.acoes(host)).catch(() => { acJs = null; host.textContent = 'Não foi possível carregar as ações.'; });
     });
     /* interno:fim */
