@@ -2706,7 +2706,7 @@
 <script>
   dash.calc('pbp', {
     title: 'Linha foco PBP',
-    description: 'Para cada SKU foco: clientes distintos que compraram em cada dia do mês e no mês, contra a meta. Mais a soma dos SKUs, a cobertura e o sell-out por dia (FILTRO GERÊNCIA = 1).',
+    description: 'SKUs foco: clientes por dia e no mês contra a meta.',
     inputs: ['vendas_mes', 'metas_mes'],
     fn: (vendas, metas) => {
       // metas de cobertura de cada SKU foco por mês (o mês sem meta própria usa a do último mês cadastrado antes dele)
@@ -2725,6 +2725,11 @@
       const porDia = (rows, f) => Object.fromEntries(dias.map((d) => ['d_' + d, f(rows.filter((r) => r.data === d))]));
       const linha = (chave, nome, tipo, meta, total, diario) => ({ chave, nome, tipo, meta, total, pct: meta ? total / meta : null, gap: total - meta, ...diario });
       const out = SKUS.map(([cod, nome, meta]) => { const s = pos.filter((r) => r.cod_produto === cod); return linha(cod, nome, 'sku', meta, distintos(s), porDia(s, distintos)); });
+      /* interno:inicio */
+      // realizado informado pelo usuário (planilha de 29/12/2026): a 8401 trazia menos clientes. Até a base de 29/12 vale o número dele; depois, o maior dos dois
+      const INF = { '2026-12': { 116610: 259, 116979: 382, 109610: 122 } }[mesBase];
+      if (INF && !gerente && !supervisor && dash.params().integ !== 'sem') out.forEach((r) => { const b = r.total, i = INF[r.chave]; r.total = dias[dias.length - 1] > '2026-12-29' ? Math.max(b, i) : i; if (r.total !== b) r.inf = ' · informado pela planilha (8401: ' + b + ')'; r.pct = r.total / r.meta; r.gap = r.total - r.meta; });
+      /* interno:fim */
       const soma = { };
       dias.forEach((d) => { soma['d_' + d] = out.reduce((t, r) => t + r['d_' + d], 0); });
       out.push(linha('soma', 'Soma total SKUs', 'soma', out.reduce((t, r) => t + r.meta, 0), out.reduce((t, r) => t + r.total, 0), soma));
@@ -2765,7 +2770,7 @@
         const f = r.tipo === 'sell' ? (x) => fBrl(x).replace('R$ ', '') : fInt;
         const nome = el('th', 'l prod');
         if (IMGS[r.chave]) { const img = document.createElement('img'); img.src = IMGS[r.chave]; img.alt = ''; nome.appendChild(img); }
-        const txt = el('span', 'nm', r.nome); if (r.tipo === 'sku') txt.appendChild(el('small', null, 'Cód. ' + r.chave)); nome.appendChild(txt);
+        const txt = el('span', 'nm', r.nome); if (r.tipo === 'sku') txt.appendChild(el('small', null, 'Cód. ' + r.chave + (r.inf || ''))); nome.appendChild(txt);
         tr.appendChild(nome);
         tr.appendChild(el('td', 'meta', f(r.meta)));
         dias.forEach((dd) => { const x = r['d_' + dd]; tr.appendChild(el('td', 'dia' + (x ? '' : ' zero'), f(x))); });
