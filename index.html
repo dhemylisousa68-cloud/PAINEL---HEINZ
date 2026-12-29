@@ -2717,7 +2717,10 @@
       const SKUS = [['116610', 'Ext. de tomate Heinz SC 240 g', MP[116610]], ['116979', 'Ketchup Heinz Zero FP 373 g', MP[116979]], ['109610', 'Maionese Heinz FP 400 g', MP[109610]]];
       const { gerente = '', supervisor = '' } = dash.params();
       const noFiltro = (r) => (!gerente || r.gerente === gerente) && (!supervisor || r.supervisor === supervisor);
-      const v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
+      let v = vendas.filter(noFiltro).filter((r) => r.filtro_gerencia === '1');
+      /* interno:inicio */
+      if (mesBase === '2026-12') v = v.filter((r) => r.data <= '2026-12-27'); // corte pedido pelo usuário em 29/12
+      /* interno:fim */
       const pos = v.filter((r) => +r.qtd > 0);
       const m = metas.filter(noFiltro);
       const dias = Array.from(new Set(v.map((r) => r.data))).sort();
@@ -2757,7 +2760,11 @@
       const hr = el('tr');
       [['Produto', 'l prod'], ['Meta', 'meta']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
       dias.forEach((dd) => { const [, mo, da] = dd.split('-'); const th = el('th', 'dia', da + '/' + mo); th.setAttribute('data-field', 'd_' + dd); hr.appendChild(th); });
-      [['Realizado mês', 'tot'], ['%', 'pc'], ['Gap', 'gp']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
+      let rot = 'Realizado mês';
+      /* interno:inicio */
+      if (dias.length && dias[0].startsWith('2026-12')) rot = 'Realizado até 27/12';
+      /* interno:fim */
+      [[rot, 'tot'], ['%', 'pc'], ['Gap', 'gp']].forEach(([x, c]) => hr.appendChild(el('th', c, x)));
       const th = el('thead'); th.appendChild(hr); t.appendChild(th);
       const tb = el('tbody');
       d.data.forEach((r) => {
